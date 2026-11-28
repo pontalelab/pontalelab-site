@@ -55,6 +55,31 @@ html,body{height:100%;overflow:hidden;background:var(--sky);color:var(--ink);fon
   display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
 .title b{white-space:nowrap;font-family:var(--display);font-weight:400;font-size:17px;letter-spacing:.04em;text-shadow:0 2px 0 rgba(0,0,0,.25)}
 .stats{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+/* nav: back to the select screen (race HUD) / to the pontalelab game list (title screen) */
+.lcol{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-width:0}
+.navbtns{display:flex;gap:7px;pointer-events:auto}
+.nbtn{appearance:none;display:inline-flex;align-items:center;gap:5px;padding:3px 11px 3px 3px;border-radius:999px;cursor:pointer;text-decoration:none;white-space:nowrap;
+  font-family:var(--body);font-weight:900;font-size:12px;letter-spacing:.04em;color:#1b62b8;background:var(--chip);border:3px solid var(--chip-edge);
+  box-shadow:0 4px 0 rgba(24,58,92,.28),0 8px 14px rgba(10,50,100,.18);transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent}
+.nbtn i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:linear-gradient(180deg,#5fb2ff,#2a78d4);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18),0 0 0 2px #fff}
+.nbtn i.hm{background:linear-gradient(180deg,#ffb36b,#f0742a)}
+.nbtn svg{width:15px;height:15px}
+.nbtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(24,58,92,.28)}
+.nbtn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.tohome{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 12px);left:max(16px,env(safe-area-inset-left,0px));animation:navIn .5s .3s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes navIn{from{transform:translateX(-30px);opacity:0}}
+#title{padding-top:calc(env(safe-area-inset-top,0px) + max(4vh,62px))}
+/* quit confirm */
+.quit{z-index:40;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.quit .card{max-width:320px;animation:qIn .32s cubic-bezier(.2,1.5,.4,1)}
+@keyframes qIn{from{transform:scale(.7);opacity:0}}
+.qico{width:64px;height:64px;margin:6px auto 8px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#fff7c8,#ffd23f 55%,#f29a1d);box-shadow:0 5px 0 #b86a0c,inset 0 -4px 0 rgba(0,0,0,.12),0 0 0 4px #fff}
+.qico svg{width:34px;height:34px}
+.qmsg{margin:0 0 4px;font-family:var(--display);font-size:22px;color:#1b62b8;letter-spacing:.04em}
+.qsub{margin:0 0 16px;font-weight:900;font-size:12px;color:#4b7aa6}
+@media (prefers-reduced-motion:reduce){.tohome,.quit .card{animation:none}}
 .dist{min-width:118px;padding:4px 14px 6px;border-radius:16px;background:var(--chip);border:3px solid var(--chip-edge);
   box-shadow:0 4px 0 rgba(24,58,92,.25),0 8px 18px rgba(10,50,100,.2);text-align:right}
 .dist small{display:block;font-size:10px;font-weight:900;letter-spacing:.12em;color:#4b7aa6}
@@ -98,7 +123,12 @@ html,body{height:100%;overflow:hidden;background:var(--sky);color:var(--ink);fon
 <canvas id="game" aria-label="アゲハチョウが空を飛ぶ画面。タップするとはばたきます"></canvas>
 <div class="hud">
   <div class="top">
+    <div class="lcol">
     <div class="title"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 6c-2-4-9-5-9 0 0 3 3 5 6 5-3 1-5 4-3 6s5-1 6-4c1 3 4 6 6 4s0-5-3-6c3 0 6-2 6-5 0-5-7-4-9 0z" fill="#1d2433"/><path d="M12 6v12" stroke="#1d2433" stroke-width="1.6"/></svg></span><b>アゲハのそら</b></div>
+    <div class="navbtns">
+      <button class="nbtn" id="backBtn" type="button" aria-label="モードと ちょうを えらびなおす"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></i>もどる</button>
+    </div>
+    </div>
     <div class="stats">
       <div class="dist" id="rankbox"><small>じゅんい</small><span id="rank">100</span><em>い</em><b class="time" id="time">0:00.0</b></div>
       <div class="duelbox" id="duelbox" hidden><small><span>ゴールまで</span><span id="dleft">800m</span></small><div class="trk"><i class="fl"></i><i class="op" id="dop"></i><i class="me" id="dme"></i></div><small class="vs"><span id="dvs">あいて</span></small></div>
@@ -146,6 +176,7 @@ html,body{height:100%;overflow:hidden;background:var(--sky);color:var(--ink);fon
 <div class="combo" id="combo"></div>
 <div class="titlescr art" id="title" role="button" tabindex="0" aria-label="タップして スタート">
   <i class="artsharp"></i>
+  <a class="nbtn tohome" id="titleHome" href="../" aria-label="ぽんたーれらぼの ゲームいちらんへ"><i class="hm"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3.2 2.8 11.1c-.6.5-.2 1.4.5 1.4H5v7.2c0 .7.6 1.3 1.3 1.3h3.6v-5.4h4.2V21h3.6c.7 0 1.3-.6 1.3-1.3v-7.2h1.7c.7 0 1.1-.9.5-1.4z"/></svg></i>ゲームいちらん</a>
   <div class="logo">
     <span class="sub">アゲハの</span>
     <h1 class="main">そら</h1>
@@ -178,6 +209,16 @@ html,body{height:100%;overflow:hidden;background:var(--sky);color:var(--ink);fon
   </div>
 </div>
 <div class="count" id="count"><span id="countnum"></span></div>
+<div class="overlay quit" id="quit" hidden role="dialog" aria-modal="true" aria-labelledby="qmsg">
+  <div class="card">
+    <div class="ribbon">ちょっと まって！</div>
+    <div class="qico"><svg viewBox="0 0 24 24" fill="none" stroke="#7a3d00" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></div>
+    <p class="qmsg" id="qmsg">レースを やめて もどる？</p>
+    <p class="qsub" id="qsub">いまの レースは おしまいに なるよ</p>
+    <div class="rbtns"><button class="big" id="qno" type="button">つづける</button></div>
+    <button class="sub" id="qyes" type="button">やめて もどる</button>
+  </div>
+</div>
 <div class="overlay" id="result" hidden>
   <div class="card">
     <div class="ribbon" id="rribbon">ゴール！</div>
@@ -483,9 +524,10 @@ const ART="data:image/webp;base64,UklGRohOAQBXRUJQVlA4IHxOAQCQmgWdASrAAvEFPm0ylU
 const fmt=t=>{const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 function bumpRank(){const b=$('rankbox');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}
 function showCount(txt,go){const c=$('countnum');c.textContent=txt;c.className=go?'go':'';void c.offsetWidth;c.classList.add('show')}
-function startCountdown(){$('start').hidden=true;$('result').hidden=true;st.race='count';
+let raceGen=0;
+function startCountdown(){$('start').hidden=true;$('result').hidden=true;st.race='count';const g=++raceGen;
   if(st.mode==='duel'){const bn=$('banner');bn.textContent='あいては '+SPECIES[R.kind].name+'！';bn.classList.remove('show');void bn.offsetWidth;bn.classList.add('show')}
-  [['3'],['2'],['1'],['スタート！',1]].forEach(([t,go],i)=>setTimeout(()=>{showCount(t,go);sfx(go?'cut':'flap');if(go){st.race='run';st.power=.3;st.idle=0}},i*800))}
+  [['3'],['2'],['1'],['スタート！',1]].forEach(([t,go],i)=>setTimeout(()=>{if(g!==raceGen)return;showCount(t,go);sfx(go?'cut':'flap');if(go){st.race='run';st.power=.3;st.idle=0}},i*800))}
 function resetRace(){Object.assign(st,{victory:null,stun:0,rank:100,rt:0,passes:0,tape:null,trick:null,clone:null,warp:null,cut:null,power:.15,dist:0,combo:0,ty:H*.45});
   pals.forEach(b=>{b.init=1;b.off=0});parts.length=0;
   const duel=st.mode==='duel';$('duelbox').hidden=!duel;
@@ -496,7 +538,7 @@ function finish(){st.race='done';sfx('cut');victory('1い！');
   for(let i=0;i<70;i++){const a=Math.random()*7,v=120+Math.random()*320;parts.push({x:bx()+20*S,y:st.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,life:1.6,r:3+Math.random()*4,star:i%2===0})}
   let best=null,rec=false;try{best=parseFloat(localStorage.getItem('ageha-race-best'))}catch(e){}
   if(st.rank===1&&(!(best>0)||st.rt<best)){rec=true;best=st.rt;try{localStorage.setItem('ageha-race-best',String(st.rt))}catch(e){}}
-  setTimeout(()=>{$('rribbon').textContent='ゴール！';$('r3l').textContent='おいこした かず';$('rrank').textContent=st.rank;$('medal').className='medal'+(st.rank===1?'':st.rank<=3?' silver':' bronze');
+  const g=raceGen;setTimeout(()=>{if(g!==raceGen)return;$('rribbon').textContent='ゴール！';$('r3l').textContent='おいこした かず';$('rrank').textContent=st.rank;$('medal').className='medal'+(st.rank===1?'':st.rank<=3?' silver':' bronze');
     $('rtime').textContent=fmt(st.rt);$('rbest').textContent=best>0?fmt(best):'-';$('rpass').textContent=(100-st.rank)+'ひき';
     $('newrec').hidden=!rec;const nr=revealNext(),nf=nr&&nr.k;$('toDuel').hidden=!nf;showUnlock(nf?[`あたらしい あいて <b>${SPECIES[nf].name}</b> が あらわれた！`].concat(nr.old?[`${SPECIES[nr.old].name} は かえって いった…`]:[],['いっきうちで かつと つかえるよ']):[]);$('result').hidden=false},3200)}
 /* ---------- PROGRESSION: only アゲハ at first; each finished race reveals a new duel rival; beat it to unlock it ---------- */
@@ -636,7 +678,7 @@ function finishDuel(win){if(st.race==='done')return;st.race='done';sfx(win?'cut'
   if(win)for(let i=0;i<70;i++){const a=Math.random()*7,v=120+Math.random()*320;parts.push({x:bx()+20*S,y:st.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,life:1.6,r:3+Math.random()*4,star:i%2===0})}
   const gap=Math.abs(st.dist-R.d)|0;let best=null,rec=false;try{best=parseFloat(localStorage.getItem('ageha-duel-best'))}catch(e){}
   if(win&&(!(best>0)||st.rt<best)){rec=true;best=st.rt;try{localStorage.setItem('ageha-duel-best',String(st.rt))}catch(e){}}
-  setTimeout(()=>{$('rribbon').textContent=win?'かち！':'まけ…';$('rrank').textContent=win?1:2;$('medal').className='medal'+(win?'':' silver');
+  const g=raceGen;setTimeout(()=>{if(g!==raceGen)return;$('rribbon').textContent=win?'かち！':'まけ…';$('rrank').textContent=win?1:2;$('medal').className='medal'+(win?'':' silver');
     $('rtime').textContent=fmt(st.rt);$('rbest').textContent=best>0?fmt(best):'-';$('r3l').textContent=SPECIES[R.kind].name+' との さ';$('rpass').textContent=gap+'m';
     st.rematch=null;$('toDuel').hidden=true;const lines=[];if(win&&unlock(R.kind))lines.push(`<b>${SPECIES[R.kind].name}</b> が レースで つかえるように なった！`);
     showUnlock(lines);$('newrec').hidden=!rec;$('result').hidden=false},win?3200:1400)}
@@ -670,6 +712,19 @@ function drawTape(T,hy){const x=T.x,top=H*.26,bot=H*.84,w=9*S,seg=18*S;
 $('slow').onclick=()=>{st.slow=!st.slow;$('slow').classList.toggle('on',st.slow)};
 $('pause').onclick=()=>{st.paused=!st.paused;$('pause').classList.toggle('on',st.paused);$('pause').querySelector('span').textContent=st.paused?'さいかい':'ていし';bgmSync()};
 $('snd').onclick=()=>{st.sound=!st.sound;$('snd').classList.toggle('on',!st.sound);bgmSync()};
+/* nav: もどる (to the select screen); confirm while a race is going */
+const inRace=()=>st.race==='count'||st.race==='run'||st.race==='goal';
+let quitWasPaused=false;
+function setPaused(v){st.paused=v;$('pause').classList.toggle('on',v);$('pause').querySelector('span').textContent=v?'さいかい':'ていし';bgmSync()}
+function backToSelect(){raceGen++;setPaused(false);resetRace();st.race='ready';renderPicks();$('countnum').className='';$('result').hidden=true;$('start').hidden=false}
+function askBack(){if(!inRace()){sfx('chime');backToSelect();return}
+  quitWasPaused=st.paused;st.paused=true;bgmSync();sfx('flap');$('quit').hidden=false;$('qno').focus()}
+$('backBtn').onclick=askBack;
+$('qno').onclick=()=>{$('quit').hidden=true;st.paused=quitWasPaused;bgmSync()};
+$('qyes').onclick=()=>{$('quit').hidden=true;sfx('chime');backToSelect()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('quit').hidden)$('qno').click()});
+/* the title screen is one big "tap to start" button: keep its list link from starting the game */
+['click','keydown','pointerdown'].forEach(ev=>$('titleHome').addEventListener(ev,e=>e.stopPropagation()));
 /* BGM: obfuscated AAC (bgm.dat) decoded into Web Audio; starts on the first touch, follows おと / ていし / tab visibility */
 let bgmBuf=null,bgmSrc=null,bgmGain=null,bgmAt=0,bgmPos=0,bgmOK=false,bgmLS=0,bgmLE=0;
 const bgmRaw=fetch('bgm.dat').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
