@@ -55,7 +55,7 @@ html,body{height:100%;overflow:hidden;background:var(--sky);color:var(--ink);fon
   display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
 .title b{white-space:nowrap;font-family:var(--display);font-weight:400;font-size:17px;letter-spacing:.04em;text-shadow:0 2px 0 rgba(0,0,0,.25)}
 .stats{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-/* nav: back to select / to the pontalelab game list */
+/* nav: back to the select screen (race HUD) / to the pontalelab game list (title screen) */
 .lcol{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-width:0}
 .navbtns{display:flex;gap:7px;pointer-events:auto}
 .nbtn{appearance:none;display:inline-flex;align-items:center;gap:5px;padding:3px 11px 3px 3px;border-radius:999px;cursor:pointer;text-decoration:none;white-space:nowrap;
@@ -69,11 +69,6 @@ html,body{height:100%;overflow:hidden;background:var(--sky);color:var(--ink);fon
 .nbtn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .tohome{position:absolute;z-index:2;top:calc(env(safe-area-inset-top,0px) + 12px);left:max(16px,env(safe-area-inset-left,0px));animation:navIn .5s .3s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes navIn{from{transform:translateX(-30px);opacity:0}}
-/* phones: compact icon-over-label buttons so they fit next to the rank / power chips */
-@media (max-width:520px){
-  .navbtns .nbtn{flex-direction:column;gap:1px;min-width:50px;padding:4px 6px 3px;border-radius:15px;font-size:10px;letter-spacing:0}
-  .navbtns .nbtn i{width:26px;height:26px}
-}
 #title{padding-top:calc(env(safe-area-inset-top,0px) + max(4vh,62px))}
 /* quit confirm */
 .quit{z-index:40;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
@@ -132,7 +127,6 @@ html,body{height:100%;overflow:hidden;background:var(--sky);color:var(--ink);fon
     <div class="title"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 6c-2-4-9-5-9 0 0 3 3 5 6 5-3 1-5 4-3 6s5-1 6-4c1 3 4 6 6 4s0-5-3-6c3 0 6-2 6-5 0-5-7-4-9 0z" fill="#1d2433"/><path d="M12 6v12" stroke="#1d2433" stroke-width="1.6"/></svg></span><b>アゲハのそら</b></div>
     <div class="navbtns">
       <button class="nbtn" id="backBtn" type="button" aria-label="モードと ちょうを えらびなおす"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></i>もどる</button>
-      <a class="nbtn" id="homeBtn" href="../" aria-label="ぽんたーれらぼの ゲームいちらんへ"><i class="hm"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3.2 2.8 11.1c-.6.5-.2 1.4.5 1.4H5v7.2c0 .7.6 1.3 1.3 1.3h3.6v-5.4h4.2V21h3.6c.7 0 1.3-.6 1.3-1.3v-7.2h1.7c.7 0 1.1-.9.5-1.4z"/></svg></i>いちらん</a>
     </div>
     </div>
     <div class="stats">
@@ -218,7 +212,7 @@ html,body{height:100%;overflow:hidden;background:var(--sky);color:var(--ink);fon
 <div class="overlay quit" id="quit" hidden role="dialog" aria-modal="true" aria-labelledby="qmsg">
   <div class="card">
     <div class="ribbon">ちょっと まって！</div>
-    <div class="qico" id="qico"></div>
+    <div class="qico"><svg viewBox="0 0 24 24" fill="none" stroke="#7a3d00" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></div>
     <p class="qmsg" id="qmsg">レースを やめて もどる？</p>
     <p class="qsub" id="qsub">いまの レースは おしまいに なるよ</p>
     <div class="rbtns"><button class="big" id="qno" type="button">つづける</button></div>
@@ -718,23 +712,16 @@ function drawTape(T,hy){const x=T.x,top=H*.26,bot=H*.84,w=9*S,seg=18*S;
 $('slow').onclick=()=>{st.slow=!st.slow;$('slow').classList.toggle('on',st.slow)};
 $('pause').onclick=()=>{st.paused=!st.paused;$('pause').classList.toggle('on',st.paused);$('pause').querySelector('span').textContent=st.paused?'さいかい':'ていし';bgmSync()};
 $('snd').onclick=()=>{st.sound=!st.sound;$('snd').classList.toggle('on',!st.sound);bgmSync()};
-/* nav: もどる (to the select screen) / いちらん (to the pontalelab game list); confirm while a race is going */
-const QICO={back:'<svg viewBox="0 0 24 24" fill="none" stroke="#7a3d00" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg>',home:'<svg viewBox="0 0 24 24" fill="#7a3d00"><path d="M12 3.2 2.8 11.1c-.6.5-.2 1.4.5 1.4H5v7.2c0 .7.6 1.3 1.3 1.3h3.6v-5.4h4.2V21h3.6c.7 0 1.3-.6 1.3-1.3v-7.2h1.7c.7 0 1.1-.9.5-1.4z"/></svg>'};
-let quitKind=null,quitWasPaused=false;
+/* nav: もどる (to the select screen); confirm while a race is going */
 const inRace=()=>st.race==='count'||st.race==='run'||st.race==='goal';
+let quitWasPaused=false;
 function setPaused(v){st.paused=v;$('pause').classList.toggle('on',v);$('pause').querySelector('span').textContent=v?'さいかい':'ていし';bgmSync()}
 function backToSelect(){raceGen++;setPaused(false);resetRace();st.race='ready';renderPicks();$('countnum').className='';$('result').hidden=true;$('start').hidden=false}
-function goHome(){location.href=$('homeBtn').href}
-function doNav(kind){kind==='home'?goHome():backToSelect()}
-function askNav(kind){if(!inRace()){sfx('chime');doNav(kind);return}
-  quitKind=kind;quitWasPaused=st.paused;st.paused=true;bgmSync();sfx('flap');
-  $('qico').innerHTML=QICO[kind];$('qmsg').textContent=kind==='home'?'ゲームいちらんに もどる？':'レースを やめて もどる？';
-  $('qyes').textContent=kind==='home'?'いちらんへ もどる':'やめて もどる';$('quit').hidden=false;$('qno').focus()}
-function closeQuit(){$('quit').hidden=true;const k=quitKind;quitKind=null;return k}
-$('backBtn').onclick=()=>askNav('back');
-$('homeBtn').addEventListener('click',e=>{e.preventDefault();askNav('home')});
-$('qno').onclick=()=>{closeQuit();st.paused=quitWasPaused;bgmSync()};
-$('qyes').onclick=()=>{const k=closeQuit();sfx('chime');doNav(k)};
+function askBack(){if(!inRace()){sfx('chime');backToSelect();return}
+  quitWasPaused=st.paused;st.paused=true;bgmSync();sfx('flap');$('quit').hidden=false;$('qno').focus()}
+$('backBtn').onclick=askBack;
+$('qno').onclick=()=>{$('quit').hidden=true;st.paused=quitWasPaused;bgmSync()};
+$('qyes').onclick=()=>{$('quit').hidden=true;sfx('chime');backToSelect()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('quit').hidden)$('qno').click()});
 /* the title screen is one big "tap to start" button: keep its list link from starting the game */
 ['click','keydown','pointerdown'].forEach(ev=>$('titleHome').addEventListener(ev,e=>e.stopPropagation()));
