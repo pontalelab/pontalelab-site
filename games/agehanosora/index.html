@@ -185,6 +185,7 @@ html,body{height:100%;overflow:hidden;background:var(--sky);color:var(--ink);fon
   <p class="bestline" id="bestline" hidden></p>
 </div>
 <div class="overlay art dim" id="start" hidden>
+  <button class="nbtn tohome" id="toTitle" type="button" aria-label="タイトルがめんへ もどる"><i><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3.2 2.8 11.1c-.6.5-.2 1.4.5 1.4H5v7.2c0 .7.6 1.3 1.3 1.3h3.6v-5.4h4.2V21h3.6c.7 0 1.3-.6 1.3-1.3v-7.2h1.7c.7 0 1.1-.9.5-1.4z"/></svg></i>ホーム</button>
   <div class="card">
     <div class="ribbon" id="modeRibbon">みんなで レース</div>
     <div class="modes" role="tablist" aria-label="モード">
@@ -586,7 +587,10 @@ document.documentElement.style.setProperty('--art','url('+ART+')');
 function openSelect(){if($('title').hidden)return;sfx('chime');$('title').hidden=true;$('start').hidden=false}
 $('title').addEventListener('click',openSelect);
 $('title').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSelect()}});
-try{const bt=parseFloat(localStorage.getItem('ageha-race-best'));if(bt>0){$('bestline').textContent='ベストタイム '+fmt(bt);$('bestline').hidden=false}}catch(e){}
+function refreshBest(){try{const bt=parseFloat(localStorage.getItem('ageha-race-best'));if(bt>0){$('bestline').textContent='ベストタイム '+fmt(bt);$('bestline').hidden=false}}catch(e){}}
+refreshBest();
+/* select screen → back to the title screen */
+$('toTitle').onclick=()=>{sfx('chime');refreshBest();$('start').hidden=true;$('title').hidden=false;$('title').focus()};
 /* ---------- VICTORY: zoom the player's butterfly to centre stage before the result card ---------- */
 function victory(label){st.victory={t:0,p:st.p,x0:bx()+20*S,y0:st.y+10*S,label,stars:Array.from({length:26},()=>({a:Math.random()*7,r:.35+Math.random()*.75,s:.6+Math.random()*1.2,ph:Math.random()*7}))};
   setTimeout(()=>sfx('chime'),500);setTimeout(()=>sfx('chime'),900)}
