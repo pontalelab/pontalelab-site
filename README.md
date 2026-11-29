@@ -71,6 +71,10 @@ npx serve games/fishinggame
 
 `main`ブランチへのpushをトリガーに、GitHub Pagesが自動的にビルド・公開します（Actionsタブの `pages build and deployment` ワークフロー）。追加のビルドステップは無く、リポジトリ内のファイルがそのまま配信されるため、**静的アセットは配信したい状態のままコミットする必要があります**。
 
+## テスト環境（プレビューURL）
+
+ブランチを push / PR を作成すると、Cloudflare Pages が確認用URL（`https://<ブランチ名>.pontalelab-site.pages.dev`）を自動発行します。本番（GitHub Pages）の公開方法は変わりません。初回セットアップ手順と仕組みは [docs/test-environment.md](docs/test-environment.md) を参照してください。
+
 ## 開発ワークフロー
 
 現状はGitHub Web UIからの直接アップロードで`main`に反映する運用ですが、今後は以下を基本フローとします。
@@ -80,7 +84,7 @@ npx serve games/fishinggame
    - 良い例: `fix: あみあみうみのリセットボタンが反応しない不具合を修正`
    - 避けたい例: `Add files via upload`, `ｃ２`, `upし直し`
 3. `main`向けにPull Requestを作成し、変更内容を簡単に説明する
-4. 動作確認（できればスクリーンショットや実機確認）をしてからマージする
+4. PRに付くプレビューURL（テスト環境）で動作確認（できればスクリーンショットや実機確認）をしてからマージする
 
 不具合報告・要望は [Issues](https://github.com/pontalelab/pontalelab-site/issues) にテンプレートを用意しているので、そちらを使って登録してください。
 
