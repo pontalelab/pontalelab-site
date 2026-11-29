@@ -47,6 +47,9 @@ function pageShell({ title, description, url, ogImage, bodyClass, jsonLd, main }
   <meta property="og:type" content="article">
   <meta property="og:url" content="${esc(url)}">
   <meta property="og:image" content="${esc(ogImage)}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
 
   <!-- Home screen icons -->
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -82,6 +85,12 @@ ${main}
         <div class="footer-brand">
           <div class="footer-logo">Pontalelab</div>
           <p class="footer-tagline">親子で楽しむ、発見の研究所</p>
+          <a class="footer-sns" href="https://www.instagram.com/pontalelab/" target="_blank" rel="noopener"
+             aria-label="Instagram @pontalelab（新しいタブで開きます）"
+             data-ga-event="sns_click" data-ga-cta="instagram" data-ga-location="footer">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+            <span>Instagram <span class="footer-sns-id">@pontalelab</span></span>
+          </a>
         </div>
         <nav class="footer-nav" aria-label="フッターナビゲーション">
           <a href="/games/">ゲーム一覧</a>
@@ -196,7 +205,7 @@ function renderDetailPage(insect, all) {
     title: `${insect.name}（${insect.reading}）| 昆虫図鑑 | Pontalelab`,
     description: `${insect.oneLiner} 対象年齢の目安：${insect.ageRange}。`,
     url,
-    ogImage: `${SITE_ORIGIN}/icons/icon-512.png`,
+    ogImage: `${SITE_ORIGIN}/ogp/site.jpg`,
     bodyClass: "zukan-detail",
     jsonLd,
     main
@@ -237,7 +246,7 @@ function renderListPage(category, insects, meta) {
     title: meta.title + " | Pontalelab",
     description: meta.desc,
     url,
-    ogImage: `${SITE_ORIGIN}/icons/icon-512.png`,
+    ogImage: `${SITE_ORIGIN}/ogp/site.jpg`,
     bodyClass: "zukan-list",
     jsonLd,
     main
