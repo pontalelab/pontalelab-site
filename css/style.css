@@ -1094,3 +1094,24 @@ body[data-page="games"] .game-card-desc { flex: none; max-height: calc(2 * 1.45e
   bottom: clamp(18px, 3vw, 30px);
   margin-top: 0 !important;
 }
+
+/* Footer: SNS link (Instagram) */
+.footer-sns {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 7px 14px 7px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(255,255,255,0.28);
+  color: rgba(255,255,255,0.9);
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.footer-sns:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.5); color: #fff; }
+.footer-sns:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.footer-sns svg { flex: none; }
+.footer-sns-id { font-weight: 500; color: rgba(255,255,255,0.65); margin-left: 2px; }
+.footer-sns { white-space: nowrap; }
+.footer-brand { flex: none; }
