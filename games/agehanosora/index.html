@@ -528,8 +528,8 @@ function showCount(txt,go){const c=$('countnum');c.textContent=txt;c.className=g
 let raceGen=0;
 function startCountdown(){$('start').hidden=true;$('result').hidden=true;st.race='count';const g=++raceGen;
   if(st.mode==='duel'){const bn=$('banner');bn.textContent='あいては '+SPECIES[R.kind].name+'！';bn.classList.remove('show');void bn.offsetWidth;bn.classList.add('show')}
-  [['3'],['2'],['1'],['スタート！',1]].forEach(([t,go],i)=>setTimeout(()=>{if(g!==raceGen)return;showCount(t,go);sfx(go?'cut':'flap');if(go){st.race='run';st.power=.3;st.idle=0}},i*800))}
-function resetRace(){Object.assign(st,{victory:null,stun:0,rank:100,rt:0,passes:0,tape:null,trick:null,clone:null,warp:null,cut:null,power:.15,dist:0,combo:0,ty:H*.45});
+  [['3'],['2'],['1'],['スタート！',1]].forEach(([t,go],i)=>setTimeout(()=>{if(g!==raceGen)return;showCount(t,go);sfx(go?'cut':'flap');if(go){st.race='run';st.power=.3;st.idle=0;bgmRace(true)}},i*800))}
+function resetRace(){bgmRace(false);Object.assign(st,{victory:null,stun:0,rank:100,rt:0,passes:0,tape:null,trick:null,clone:null,warp:null,cut:null,power:.15,dist:0,combo:0,ty:H*.45});
   pals.forEach(b=>{b.init=1;b.off=0});parts.length=0;
   const duel=st.mode==='duel';$('duelbox').hidden=!duel;
   if(duel){st.rank=1;
@@ -720,7 +720,7 @@ $('snd').onclick=()=>{st.sound=!st.sound;$('snd').classList.toggle('on',!st.soun
 const inRace=()=>st.race==='count'||st.race==='run'||st.race==='goal';
 let quitWasPaused=false;
 function setPaused(v){st.paused=v;$('pause').classList.toggle('on',v);$('pause').querySelector('span').textContent=v?'さいかい':'ていし';bgmSync()}
-function backToSelect(){raceGen++;setPaused(false);resetRace();st.race='ready';renderPicks();$('countnum').className='';$('result').hidden=true;$('start').hidden=false}
+function backToSelect(){raceGen++;bgmRace(false);setPaused(false);resetRace();st.race='ready';renderPicks();$('countnum').className='';$('result').hidden=true;$('start').hidden=false}
 function askBack(){if(!inRace()){sfx('chime');backToSelect();return}
   quitWasPaused=st.paused;st.paused=true;bgmSync();sfx('flap');$('quit').hidden=false;$('qno').focus()}
 $('backBtn').onclick=askBack;
@@ -729,14 +729,16 @@ $('qyes').onclick=()=>{$('quit').hidden=true;sfx('chime');backToSelect()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('quit').hidden)$('qno').click()});
 /* the title screen is one big "tap to start" button: keep its list link from starting the game */
 ['click','keydown','pointerdown'].forEach(ev=>$('titleHome').addEventListener(ev,e=>e.stopPropagation()));
-/* BGM: obfuscated AAC (bgm.dat) decoded into Web Audio; starts on the first touch, follows おと / ていし / tab visibility */
-let bgmBuf=null,bgmSrc=null,bgmGain=null,bgmAt=0,bgmPos=0,bgmOK=false,bgmLS=0,bgmLE=0;
+/* BGM: obfuscated AAC (bgm.dat) decoded into Web Audio (decoded on the first touch).
+   Plays from the top when a race starts (スタート！) until the next race / back to the select screen; follows おと / ていし / tab visibility */
+let bgmWant=false,bgmBuf=null,bgmSrc=null,bgmGain=null,bgmAt=0,bgmPos=0,bgmOK=false,bgmLS=0,bgmLE=0;
 const bgmRaw=fetch('bgm.dat').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
 function bgmDecode(b){const u=new Uint8Array(b),o=new Uint8Array(u.length-4);for(let i=0;i<o.length;i++)o[i]=u[i+4]^((i*31+90)&255);return o.buffer}
-function bgmSync(){if(!bgmOK||!bgmBuf)return;const a=audio,on=st.sound&&!st.paused&&!document.hidden;
+function bgmSync(){if(!bgmOK||!bgmBuf)return;const a=audio,on=bgmWant&&st.sound&&!st.paused&&!document.hidden;
   if(on){if(a.state!=='running')a.resume().catch(()=>{});if(!bgmSrc){const s=a.createBufferSource();s.buffer=bgmBuf;s.loop=true;s.loopStart=bgmLS;s.loopEnd=bgmLE;s.connect(bgmGain);
     const off=Math.max(bgmLS,bgmPos);s.start(0,off);bgmAt=a.currentTime-off;bgmSrc=s}}
   else if(bgmSrc){const t=a.currentTime-bgmAt,len=bgmLE-bgmLS;bgmPos=t<bgmLE?t:bgmLS+((t-bgmLS)%len);try{bgmSrc.stop()}catch(e){}bgmSrc.disconnect();bgmSrc=null}}
+function bgmRace(on){if(on){bgmPos=bgmLS;bgmWant=true;bgmSync()}else{bgmWant=false;bgmSync();bgmPos=bgmLS}}
 function bgmUnlock(){if(bgmOK)return;bgmOK=true;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state!=='running')audio.resume().catch(()=>{});
   bgmGain=audio.createGain();bgmGain.gain.value=.4;bgmGain.connect(audio.destination)}catch(e){return}
   bgmRaw.then(b=>b&&new Promise((res,rej)=>audio.decodeAudioData(bgmDecode(b),res,rej))).then(buf=>{if(!buf)return;
