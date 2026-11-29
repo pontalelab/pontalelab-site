@@ -47,6 +47,9 @@ function pageShell({ title, description, url, ogImage, bodyClass, jsonLd, main }
   <meta property="og:type" content="article">
   <meta property="og:url" content="${esc(url)}">
   <meta property="og:image" content="${esc(ogImage)}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
 
   <!-- Home screen icons -->
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -202,7 +205,7 @@ function renderDetailPage(insect, all) {
     title: `${insect.name}（${insect.reading}）| 昆虫図鑑 | Pontalelab`,
     description: `${insect.oneLiner} 対象年齢の目安：${insect.ageRange}。`,
     url,
-    ogImage: `${SITE_ORIGIN}/icons/icon-512.png`,
+    ogImage: `${SITE_ORIGIN}/ogp/site.jpg`,
     bodyClass: "zukan-detail",
     jsonLd,
     main
@@ -243,7 +246,7 @@ function renderListPage(category, insects, meta) {
     title: meta.title + " | Pontalelab",
     description: meta.desc,
     url,
-    ogImage: `${SITE_ORIGIN}/icons/icon-512.png`,
+    ogImage: `${SITE_ORIGIN}/ogp/site.jpg`,
     bodyClass: "zukan-list",
     jsonLd,
     main
