@@ -247,6 +247,44 @@
     </section>
 
     <!-- ======================================================
+         ADD TO HOME SCREEN
+         ホーム画面への追加の案内。js/main.js（initInstallCard）が
+         端末に合わせて中身を切り替えて表示する。ホーム画面から開いている人・
+         一度閉じた人・パソコンでは表示しない。
+         ====================================================== -->
+    <section class="sect-install" id="install-section" aria-labelledby="install-heading" hidden>
+      <div class="inner">
+        <div class="install-card">
+          <button type="button" class="install-close" id="install-close" aria-label="とじる" data-i18n-aria="install:close">×</button>
+          <img class="install-icon" src="icons/icon-192.png" alt="" width="72" height="72">
+          <div class="install-body">
+            <h2 class="install-title" id="install-heading" data-i18n="install:title">ホーム画面に置いておこう</h2>
+            <p class="install-desc" data-i18n="install:desc">アイコンをタップするだけで、アプリのようにすぐ遊べます。</p>
+
+            <!-- Android など：ボタン1つで追加 -->
+            <button type="button" class="btn-install" id="install-btn" hidden data-i18n="install:btn">ホーム画面に追加する</button>
+
+            <!-- iPhone / iPad（Safari）：手順の案内 -->
+            <ol class="install-steps" id="install-ios" hidden>
+              <li>
+                <span class="install-step-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+                </span>
+                <span data-i18n="install:ios1">画面の下（iPadは上）の「共有」ボタンをタップ</span>
+              </li>
+              <li>
+                <span class="install-step-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
+                </span>
+                <span data-i18n="install:ios2">「ホーム画面に追加」を選ぶ</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
          ABOUT (dark band)
          ====================================================== -->
     <section class="sect-about-dark" aria-labelledby="about-heading">
