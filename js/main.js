@@ -518,6 +518,15 @@ function isIosSafari() {
   return iOS && !notSafari;
 }
 
+// スマホ・タブレットだけを対象にする（パソコンでは案内を出さない）。
+// 指で操作する端末（pointer: coarse）か、端末名にスマホ・タブレットの印があるもの。
+function isMobileDevice() {
+  if (navigator.userAgentData && typeof navigator.userAgentData.mobile === "boolean" && navigator.userAgentData.mobile) return true;
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) return true;
+  if (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return true; // iPadOS（Mac として名乗る）
+  return window.matchMedia("(pointer: coarse)").matches && !window.matchMedia("(pointer: fine)").matches;
+}
+
 function initInstallCard() {
   const section = document.getElementById("install-section");
   if (!section) return;
@@ -528,6 +537,7 @@ function initInstallCard() {
     return;
   }
   if (isInstallDismissed()) return;
+  if (!isMobileDevice()) return;
 
   const btn  = document.getElementById("install-btn");
   const ios  = document.getElementById("install-ios");
