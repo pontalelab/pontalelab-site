@@ -66,6 +66,14 @@ const i18n = {
     "log3:text":  "親子向けデジタル研究所「Pontalelab」をオープンしました。これからもいろんなゲームを追加していきます！",
 
     /* --- About (top page snippet) --- */
+    /* --- Add to Home Screen --- */
+    "install:title": "ホーム画面に置いておこう",
+    "install:desc":  "アイコンをタップするだけで、アプリのようにすぐ遊べます。",
+    "install:btn":   "ホーム画面に追加する",
+    "install:ios1":  "画面の下（iPadは上）の「共有」ボタンをタップ",
+    "install:ios2":  "「ホーム画面に追加」を選ぶ",
+    "install:close": "とじる",
+
     "about:heading": "Pontalelabについて",
     "about:text":    "生き物や音や発見をテーマにした親子向けデジタル研究所です。子どもが自然に好奇心を持ち、親子で一緒に楽しめるゲームを作っています。",
 
@@ -252,6 +260,14 @@ const i18n = {
     "log3:text":  "Welcome to Pontalelab, a digital lab for families! We'll keep adding new games.",
 
     /* --- About (snippet) --- */
+    /* --- Add to Home Screen --- */
+    "install:title": "Keep us on your home screen",
+    "install:desc":  "Tap the icon to play right away, just like an app.",
+    "install:btn":   "Add to Home Screen",
+    "install:ios1":  "Tap the Share button at the bottom (top on iPad)",
+    "install:ios2":  "Choose \u201cAdd to Home Screen\u201d",
+    "install:close": "Close",
+
     "about:heading": "About Pontalelab",
     "about:text":    "A family-oriented digital lab themed around living things, sounds, and discovery. We create games that spark natural curiosity and invite parents and children to explore together.",
 
@@ -398,6 +414,12 @@ function applyLang(lang) {
     if (val !== undefined) el.textContent = val;
   });
 
+  /* Update aria-label (icon-only buttons) */
+  document.querySelectorAll("[data-i18n-aria]").forEach(el => {
+    const val = i18n[lang]?.[el.dataset.i18nAria];
+    if (val !== undefined) el.setAttribute("aria-label", val);
+  });
+
   /* Update <option> elements (select boxes) */
   document.querySelectorAll("[data-i18n-val]").forEach(el => {
     const key = el.dataset.i18nVal;
@@ -468,6 +490,99 @@ function initContactForm() {
 }
 
 /* ===========================
+   Add to Home Screen（ホーム画面への追加の案内）
+   - Android等（Chrome系）：beforeinstallprompt を受け取ったら「追加する」ボタンを出す
+   - iPhone / iPad の Safari：自動追加はできないため、手順を案内する
+   - ホーム画面から開いている・一度閉じた・パソコン等では出さない
+   =========================== */
+const INSTALL_DISMISS_KEY = "plab-install-dismissed";
+let deferredInstallPrompt = null;
+
+function trackInstall(eventName, params) {
+  if (typeof window.gtag === "function") window.gtag("event", eventName, params || {});
+}
+
+function isStandalone() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+function isInstallDismissed() {
+  try { return localStorage.getItem(INSTALL_DISMISS_KEY) === "1"; } catch { return false; }
+}
+
+function isIosSafari() {
+  const ua = navigator.userAgent;
+  const iOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  // Safari 以外（Chrome・アプリ内ブラウザ等）では「ホーム画面に追加」の手順が異なるため対象外
+  const notSafari = /CriOS|FxiOS|EdgiOS|Line\/|Instagram|FBAN|FBAV/.test(ua);
+  return iOS && !notSafari;
+}
+
+// スマホ・タブレットだけを対象にする（パソコンでは案内を出さない）。
+// 指で操作する端末（pointer: coarse）か、端末名にスマホ・タブレットの印があるもの。
+function isMobileDevice() {
+  if (navigator.userAgentData && typeof navigator.userAgentData.mobile === "boolean" && navigator.userAgentData.mobile) return true;
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)) return true;
+  if (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return true; // iPadOS（Mac として名乗る）
+  return window.matchMedia("(pointer: coarse)").matches && !window.matchMedia("(pointer: fine)").matches;
+}
+
+function initInstallCard() {
+  const section = document.getElementById("install-section");
+  if (!section) return;
+
+  // ホーム画面から開かれたことを記録（初回のみの判定は不要。開かれるたびに数える）
+  if (isStandalone()) {
+    trackInstall("pwa_open", { location: "home_screen" });
+    return;
+  }
+  if (isInstallDismissed()) return;
+  if (!isMobileDevice()) return;
+
+  const btn  = document.getElementById("install-btn");
+  const ios  = document.getElementById("install-ios");
+  const close = document.getElementById("install-close");
+
+  const show = (mode) => {
+    section.hidden = false;
+    trackInstall("install_card_view", { cta: mode });
+  };
+
+  close?.addEventListener("click", () => {
+    try { localStorage.setItem(INSTALL_DISMISS_KEY, "1"); } catch {}
+    section.hidden = true;
+    trackInstall("install_card_dismiss");
+  });
+
+  if (isIosSafari()) {
+    if (ios) ios.hidden = false;
+    show("ios");
+    return;
+  }
+
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (btn) btn.hidden = false;
+    show("android");
+  });
+
+  btn?.addEventListener("click", async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    trackInstall("install_prompt_result", { cta: choice.outcome });
+    deferredInstallPrompt = null;
+    if (choice.outcome === "accepted") section.hidden = true;
+  });
+
+  window.addEventListener("appinstalled", () => {
+    section.hidden = true;
+    trackInstall("pwa_installed");
+  });
+}
+
+/* ===========================
    Init
    =========================== */
 document.addEventListener("DOMContentLoaded", () => {
@@ -480,4 +595,5 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   initContactForm();
+  initInstallCard();
 });
