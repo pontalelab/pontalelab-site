@@ -644,7 +644,7 @@
       wrap.appendChild(el);
       const h = document.createElement("p");
       h.className = "st-hint";
-      h.textContent = "流し見している人の指を止めるための問いかけです。2行・10文字前後がおすすめ。空にすると表示しません。";
+      h.textContent = "流し見しているママ・パパの指を止める一言です。子育ての悩みや「うちの子に合いそう」と思える言葉がおすすめ（2行・10文字前後）。空にすると表示しません。";
       wrap.appendChild(h);
     }
     else if (kind === "endcard") {

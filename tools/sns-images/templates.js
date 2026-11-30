@@ -261,7 +261,7 @@ function zukanPost(z) {
     "ぽんたーれらぼの昆虫図鑑では、ほかの虫のくらしも読めます。",
     "▶ プロフィールのリンクから",
     "",
-    `#${z.name} #虫好きキッズ #昆虫好き #自然あそび #知育`
+    `#${z.name} #知育 #子育て #虫好きキッズ #自然あそび`
   ].join("\n");
   return { id: `zukan-${z.id}`, theme, slides, caption };
 }
@@ -419,37 +419,42 @@ const CSS = `
 
 
 /* ---------- ゲームデータ → 紹介投稿 ---------- */
+// 親向けの共通部品（届けたい相手：子どもにスマホを渡すママ・パパ）
+const PARENT_LABEL = "パパが作った知育ゲーム";
+function parentTags(g) { return ["#知育", "#子育て", ...((g && g.tags) || []).slice(0, 2), "#おうち遊び"].join(" "); }
+function outdoorLine(g) { return g && g.outdoor ? [`遊んだあとは、${g.outdoor}を探しに行くのもおすすめです🌿`] : []; }
 const GAME_THEME = { pokopokosea: "winter", fishinggame: "winter", kenkenchizu: "sunset", otonoehon: "sunset", osarunotaiko: "sunset" };
 function gamePost(g) {
   const plain = (t) => String(t || "").replace(/\*\*/g, "").replace(/\n/g, "");
   const slides = [
-    { type: "cover", eyebrow: "無料で遊べるゲーム", title: g.catch || g.name, sub: `${g.name}（${g.age}）\n${g.desc}`, image: { src: g.thumb, style: "card" } },
+    { type: "cover", eyebrow: PARENT_LABEL, title: g.catch || g.name, sub: `${g.name}（${g.age}）\n${g.desc}`, image: { src: g.thumb, style: "card" } },
     { type: "list", eyebrow: "あそびかた", heading: "3ステップで\nすぐ遊べる", items: g.steps || [] },
     { type: "screen", eyebrow: "ゲーム画面", heading: "こんな画面で\n遊べます", photo: null, ...(g.device ? { device: g.device } : {}), caption: "【画面の説明を一言で】" },
-    { type: "list", eyebrow: "ここがおすすめ", heading: "おうちの人にも\nうれしいポイント", items: [
-      ...(g.points || []),
-      { icon: "check", title: "無料・登録なし・広告なし", desc: "アプリのインストールもいりません" }
+    { type: "list", eyebrow: "おうちの人へ", heading: "安心して\n渡せるポイント", items: [
+      { icon: "check", title: "広告なし・課金なし・登録なし", desc: "子どもがひとりでさわっても安心" },
+      ...(g.points || [])
     ] },
-    { type: "cta", icon: "game", eyebrow: "スマホですぐ遊べる", heading: `${g.name}で\n遊んでみよう`,
+    { type: "cta", icon: "game", eyebrow: "親子で遊んでみてください", heading: `${g.name}で\n遊んでみよう`,
       badges: ["無料", "登録なし", "広告なし"], button: "プロフィールのリンクから", url: `pontalelab.com/games/${g.id}/` }
   ];
   const caption = [
-    `${plain(g.catch)}！「${g.name}」を紹介します🎮`,
+    g.lead || `「${g.name}」を紹介します🎮`,
     "",
-    g.desc,
+    `「${g.name}」は、${g.desc}`,
     "",
     "＼あそびかた／",
     ...(g.steps || []).map((st, i) => `${i + 1}. ${st.title}`),
     "",
-    "＼ここがおすすめ／",
+    "＼おうちの人へ／",
+    "・広告なし・課金なし・登録なしで、安心して渡せます",
     ...(g.points || []).map((p) => "・" + p.title),
-    "・無料・登録なし・広告なし",
+    ...(outdoorLine(g).length ? ["", ...outdoorLine(g)] : []),
     "",
     `🎮 対象年齢の目安：${g.age}`,
     "▶ プロフィールのリンクから、スマホですぐ遊べます",
     ...(g.credit ? ["", g.credit] : []),
     "",
-    ["#知育ゲーム", ...(g.tags || []).slice(0, 3), "#おうち遊び"].join(" ")
+    parentTags(g)
   ].join("\n");
   return { id: `game-${g.id}`, theme: GAME_THEME[g.id] || "forest", slides, caption };
 }
@@ -464,22 +469,23 @@ function reelPost(g) {
     theme: base ? base.theme : "forest",
     video: { start: 0, end: null, endCard: true, endSec: 2.5, hook: g && g.hook ? g.hook : "", hookSec: 2 },
     slides: [
-      { type: "screen", eyebrow: g ? "無料で遊べるゲーム" : "ゲーム紹介", heading: g ? g.catch : "見出しを\n**入力**",
-        photo: null, device: g && g.device ? g.device : "big", caption: g ? `${g.name}（${g.age}）` : "" },
-      { type: "cta", icon: "game", eyebrow: "スマホですぐ遊べる", heading: g ? `${g.name}で\n遊んでみよう` : "プロフィールのリンクから\n遊べます",
+      { type: "screen", eyebrow: g ? PARENT_LABEL : "ゲーム紹介", heading: g ? g.catch : "見出しを\n**入力**",
+        photo: null, device: g && g.device ? g.device : "big", caption: g ? `${g.name}（${g.age}）・広告なし` : "" },
+      { type: "cta", icon: "game", eyebrow: "親子で遊んでみてください", heading: g ? `${g.name}で\n遊んでみよう` : "プロフィールのリンクから\n遊べます",
         badges: ["無料", "登録なし", "広告なし"], button: "プロフィールのリンクから", url: g ? `pontalelab.com/games/${g.id}/` : "pontalelab.com" }
     ],
     caption: g ? [
-      `${plain(g.catch)}！「${g.name}」🎮`,
+      g.lead || `「${g.name}」🎮`,
       "",
-      g.desc,
+      `「${g.name}」は、${g.desc}`,
+      "広告なし・課金なし・登録なしなので、安心して渡せます。",
+      ...(outdoorLine(g).length ? ["", ...outdoorLine(g)] : []),
       "",
       `🎮 対象年齢の目安：${g.age}`,
-      "💡 無料・登録なし・広告なし",
       "▶ プロフィールのリンクから、スマホですぐ遊べます",
       ...(g.credit ? ["", g.credit] : []),
       "",
-      ["#知育ゲーム", ...(g.tags || []).slice(0, 3), "#おうち遊び"].join(" ")
+      parentTags(g)
     ].join("\n") : ""
   };
 }
@@ -498,7 +504,7 @@ function storyPost(g, mode) {
   }
   return Object.assign(base, {
     slides: [g
-      ? { type: "cover", eyebrow: "無料で遊べるゲーム", title: g.catch, sub: `${g.name}（${g.age}）`, image: { src: g.thumb, style: "card" } }
+      ? { type: "cover", eyebrow: PARENT_LABEL, title: g.catch, sub: `${g.name}（${g.age}）・広告なし`, image: { src: g.thumb, style: "card" } }
       : { type: "cover", eyebrow: "ラベル", title: "タイトルを\n**入力**", sub: "" }]
   });
 }
