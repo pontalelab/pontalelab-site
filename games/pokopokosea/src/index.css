@@ -1600,11 +1600,11 @@ button:focus-visible {
   top: 30%;
 }
 
-/* 右の画面外 → 左の画面外へ。少し上下にうねりながら */
+/* 左の画面外 → 右の画面外へ（魚は右向き）。少し上下にうねりながら */
 @keyframes shadowPass {
-  0%   { transform: translate(min(100vw, 480px), 6%) rotate(-3deg); }
-  50%  { transform: translate(calc(min(50vw, 240px) - 50%), -4%) rotate(2deg); }
-  100% { transform: translate(-100%, 6%) rotate(-2deg); }
+  0%   { transform: translate(-100%, 6%) rotate(3deg); }
+  50%  { transform: translate(calc(min(50vw, 240px) - 50%), -4%) rotate(-2deg); }
+  100% { transform: translate(min(100vw, 480px), 6%) rotate(2deg); }
 }
 
 .rare-intro-text {
