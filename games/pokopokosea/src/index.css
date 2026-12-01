@@ -886,3 +886,219 @@ body {
   transform: scale(0.93);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
 }
+
+/* ============================================================
+   難易度ごとの海のテーマ（プレイ画面）
+   shallow: 光あふれる浅瀬 / reef: サンゴ礁の青緑 / deep: 光る深海
+   ============================================================ */
+.play-screen {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.play-screen > * { position: relative; z-index: 1; }
+.play-screen > .sea-decor,
+.play-screen > .success-overlay { position: absolute; }
+.play-screen > .success-overlay { z-index: 5; }
+
+.sea-decor {
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* 水面から差し込む光の帯 */
+.sea-rays {
+  position: absolute;
+  top: -10%;
+  left: -30%;
+  width: 160%;
+  height: 75%;
+  background: repeating-linear-gradient(
+    100deg,
+    rgba(255, 255, 255, 0) 0px,
+    rgba(255, 255, 255, 0) 40px,
+    rgba(255, 255, 255, 0.22) 70px,
+    rgba(255, 255, 255, 0) 110px
+  );
+  mask-image: linear-gradient(180deg, #000 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 100%);
+  animation: raysSway 9s ease-in-out infinite alternate;
+}
+
+@keyframes raysSway {
+  from { transform: translateX(-4%) skewX(-3deg); }
+  to   { transform: translateX(4%) skewX(3deg); }
+}
+
+/* 下から上へのぼる小さな泡・光の粒 */
+.sea-particle {
+  position: absolute;
+  bottom: -24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), rgba(255,255,255,0.25) 60%, transparent 70%);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  animation-name: particleRise;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  opacity: 0;
+}
+
+@keyframes particleRise {
+  0%   { transform: translate(0, 0); opacity: 0; }
+  10%  { opacity: 0.8; }
+  50%  { transform: translate(10px, -55vh); }
+  90%  { opacity: 0.6; }
+  100% { transform: translate(-6px, -110vh); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sea-rays, .sea-particle { animation: none; }
+}
+
+/* ステージ名バッジ */
+.stage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px 6px 10px;
+  border-radius: 999px;
+  font-size: clamp(13px, 3.6vw, 15px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  background: rgba(255, 255, 255, 0.55);
+  color: #0d2e4f;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(6px);
+}
+
+.stage-badge-emoji { font-size: 1.25em; line-height: 1; }
+
+/* いま入力するマス：やさしく光って「ここだよ」と知らせる */
+.name-slot--current {
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.95);
+  animation: slotGlow 1.4s ease-in-out infinite;
+}
+
+@keyframes slotGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.0); }
+  50%      { box-shadow: 0 0 14px 3px rgba(255, 255, 255, 0.75); }
+}
+
+.name-slot-hint { animation: fadeIn 0.4s ease; }
+
+/* ---- shallow：はじめてのうみ ---- */
+.play-screen--shallow {
+  background:
+    radial-gradient(ellipse 120% 40% at 50% 0%, rgba(255, 255, 255, 0.7), transparent 70%),
+    linear-gradient(180deg, #8fdcff 0%, #5cc6f2 45%, #3aa8e0 80%, #f3dfae 100%);
+}
+
+/* ---- reef：おさかなたんけん ---- */
+.play-screen--reef {
+  background:
+    radial-gradient(ellipse 120% 35% at 50% 0%, rgba(160, 255, 240, 0.45), transparent 70%),
+    radial-gradient(circle at 10% 95%, rgba(255, 120, 150, 0.45), transparent 30%),
+    radial-gradient(circle at 90% 92%, rgba(255, 170, 90, 0.4), transparent 28%),
+    linear-gradient(180deg, #2ec4c9 0%, #1497b8 50%, #0b6c95 100%);
+}
+.play-screen--reef .sea-rays { opacity: 0.6; }
+.play-screen--reef .play-title { color: #fff; text-shadow: 0 2px 6px rgba(0, 40, 70, 0.4); }
+.play-screen--reef .fish-display { background: rgba(255, 255, 255, 0.35); border: 2px solid rgba(255,255,255,0.6); }
+.play-screen--reef .name-slot--empty { background: rgba(255, 255, 255, 0.25); border-color: rgba(255, 255, 255, 0.55); }
+.play-screen--reef .name-slot-hint { color: rgba(255, 255, 255, 0.6); }
+.play-screen--reef .bubble-button {
+  background: linear-gradient(145deg, #5ff0d6, #0f9fb0);
+}
+
+/* ---- deep：しんかいチャレンジ ---- */
+.play-screen--deep {
+  background:
+    radial-gradient(ellipse 90% 30% at 50% 0%, rgba(70, 120, 220, 0.35), transparent 70%),
+    radial-gradient(circle at 50% 42%, rgba(80, 200, 255, 0.12), transparent 45%),
+    linear-gradient(180deg, #0b1f4a 0%, #071237 45%, #03061a 100%);
+}
+.play-screen--deep .sea-rays { opacity: 0.12; }
+.play-screen--deep .sea-particle {
+  background: radial-gradient(circle, rgba(140, 255, 240, 0.95), rgba(80, 200, 255, 0.4) 50%, transparent 72%);
+  border: none;
+  box-shadow: 0 0 10px 2px rgba(110, 230, 255, 0.55);
+  animation-name: plankton;
+}
+
+@keyframes plankton {
+  0%   { transform: translate(0, 0); opacity: 0; }
+  15%  { opacity: 0.9; }
+  40%  { transform: translate(14px, -40vh); opacity: 0.3; }
+  60%  { transform: translate(-10px, -65vh); opacity: 0.9; }
+  100% { transform: translate(6px, -110vh); opacity: 0; }
+}
+
+.play-screen--deep .stage-badge {
+  background: rgba(20, 40, 90, 0.6);
+  color: #bff6ff;
+  border-color: rgba(120, 220, 255, 0.5);
+  box-shadow: 0 0 16px rgba(80, 200, 255, 0.35);
+}
+.play-screen--deep .play-title {
+  color: #e6fbff;
+  text-shadow: 0 0 12px rgba(100, 220, 255, 0.6);
+}
+.play-screen--deep .fish-display {
+  background: radial-gradient(circle, rgba(120, 220, 255, 0.28), rgba(20, 40, 90, 0.35) 70%);
+  border: 2px solid rgba(120, 220, 255, 0.4);
+  box-shadow: 0 0 30px rgba(80, 200, 255, 0.35), inset 0 0 20px rgba(120, 220, 255, 0.2);
+}
+.play-screen--deep .fish-emoji-large { filter: drop-shadow(0 0 10px rgba(150, 230, 255, 0.6)); }
+.play-screen--deep .name-slot--empty {
+  background: rgba(20, 40, 90, 0.5);
+  border-color: rgba(120, 220, 255, 0.45);
+}
+.play-screen--deep .name-slot--current { border-color: #7ff3ff; }
+.play-screen--deep .name-slot-hint { color: rgba(170, 240, 255, 0.55); }
+.play-screen--deep .name-slot--filled {
+  background: rgba(220, 250, 255, 0.95);
+  border-color: #4fe3ff;
+  box-shadow: 0 0 12px rgba(80, 220, 255, 0.6);
+}
+.play-screen--deep .bubble-button {
+  background: radial-gradient(circle at 32% 28%, #9ffcff 0%, #2bb7e6 35%, #3a3fb8 100%);
+  border-color: rgba(170, 245, 255, 0.85);
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+  box-shadow:
+    0 0 16px rgba(80, 220, 255, 0.55),
+    inset 0 2px 6px rgba(255, 255, 255, 0.5);
+}
+.play-screen--deep .bubble-button--selected {
+  background: linear-gradient(145deg, #3c4a6e, #2a3350);
+  box-shadow: none;
+}
+.play-screen--deep .success-overlay { background: rgba(5, 12, 40, 0.72); }
+.play-screen--deep .success-text { color: #ffe36e; text-shadow: 0 0 18px rgba(255, 220, 90, 0.8); }
+
+/* ============================================================
+   難易度カードのテーマ色
+   ============================================================ */
+.difficulty-card--shallow { background: linear-gradient(135deg, rgba(143, 220, 255, 0.35), rgba(58, 168, 224, 0.2)); }
+.difficulty-card--reef    { background: linear-gradient(135deg, rgba(46, 196, 201, 0.35), rgba(255, 120, 150, 0.18)); }
+.difficulty-card--deep    {
+  background: linear-gradient(135deg, rgba(11, 31, 74, 0.9), rgba(3, 6, 26, 0.9));
+  border-color: rgba(120, 220, 255, 0.4);
+  box-shadow: inset 0 0 18px rgba(80, 200, 255, 0.18);
+}
+.difficulty-card--active { border-color: #ffc832; box-shadow: 0 0 0 2px rgba(255, 200, 50, 0.4); }
+
+.difficulty-card-hint {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: clamp(11px, 3vw, 13px);
+  font-weight: 700;
+  color: #0d2e4f;
+  background: rgba(255, 255, 255, 0.85);
+}
+.difficulty-card--deep .difficulty-card-hint { background: #7ff3ff; }

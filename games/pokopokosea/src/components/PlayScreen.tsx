@@ -8,6 +8,18 @@ interface Props {
   onFishFound: (fishId: string) => void;
 }
 
+// ヒントなし・1文字ヒントのモードでも、同じマスで何度かまちがえたら
+// そのマスだけヒントを出して、子どもが行き詰まらないようにする
+const RESCUE_HINT_AFTER_MISSES = 2;
+
+// 背景に浮かぶ小さな泡・光の粒（位置は固定値にして描画ごとに動かないようにする）
+const PARTICLES = Array.from({ length: 14 }, (_, i) => ({
+  left: `${(i * 37 + 11) % 100}%`,
+  size: 6 + ((i * 7) % 12),
+  delay: `${(i * 0.9) % 7}s`,
+  duration: `${7 + (i % 5) * 1.6}s`,
+}));
+
 const HIRAGANA_POOL = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん'.split('');
 
 function shuffleArray<T>(arr: T[]): T[] {
@@ -55,6 +67,7 @@ export function PlayScreen({ fish, difficulty, onFishFound }: Props) {
   const [selectedLetters, setSelectedLetters] = useState<string[]>([]);
   const [wrongId, setWrongId] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [missCount, setMissCount] = useState(0);
   const playFoundSound = useSoundEffect(`${import.meta.env.BASE_URL}se-mitsuketa.wav`);
 
   const handleLetterTap = (tapped: BubbleLetter) => {
@@ -63,11 +76,13 @@ export function PlayScreen({ fish, difficulty, onFishFound }: Props) {
     const nextIndex = selectedLetters.length;
     if (tapped.index !== nextIndex) {
       setWrongId(tapped.id);
+      setMissCount(c => c + 1);
       setTimeout(() => setWrongId(null), 400);
       return;
     }
 
     const newSelected = [...selectedLetters, tapped.letter];
+    setMissCount(0);
     setSelectedLetters(newSelected);
     setBubbleLetters(prev =>
       prev.map(b => b.id === tapped.id ? { ...b, selected: true } : b),
@@ -80,8 +95,36 @@ export function PlayScreen({ fish, difficulty, onFishFound }: Props) {
     }
   };
 
+  const showHint = (i: number) => {
+    if (difficulty.hint === 'all') return true;
+    if (difficulty.hint === 'first' && i === 0) return true;
+    return i === selectedLetters.length && missCount >= RESCUE_HINT_AFTER_MISSES;
+  };
+
   return (
-    <div className="screen play-screen">
+    <div className={`screen play-screen play-screen--${difficulty.theme}`}>
+      <div className="sea-decor" aria-hidden="true">
+        <div className="sea-rays" />
+        {PARTICLES.map((p, i) => (
+          <span
+            key={i}
+            className="sea-particle"
+            style={{
+              left: p.left,
+              width: p.size,
+              height: p.size,
+              animationDelay: p.delay,
+              animationDuration: p.duration,
+            }}
+          />
+        ))}
+      </div>
+
+      <div className="stage-badge">
+        <span className="stage-badge-emoji">{difficulty.emoji}</span>
+        {difficulty.name}
+      </div>
+
       <h2 className="play-title">なんというさかな？</h2>
 
       <div className="fish-display">
@@ -99,9 +142,13 @@ export function PlayScreen({ fish, difficulty, onFishFound }: Props) {
         {fish.name.split('').map((char, i) => (
           <span
             key={i}
-            className={`name-slot ${selectedLetters[i] ? 'name-slot--filled' : 'name-slot--empty'}`}
+            className={[
+              'name-slot',
+              selectedLetters[i] ? 'name-slot--filled' : 'name-slot--empty',
+              !selectedLetters[i] && i === selectedLetters.length ? 'name-slot--current' : '',
+            ].filter(Boolean).join(' ')}
           >
-            {selectedLetters[i] ?? <span className="name-slot-hint">{char}</span>}
+            {selectedLetters[i] ?? (showHint(i) && <span className="name-slot-hint">{char}</span>)}
           </span>
         ))}
       </div>

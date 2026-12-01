@@ -15,6 +15,9 @@ export interface SeaDevelopmentLevel {
   background: 'sand' | 'seaweed' | 'coral';
 }
 
+export type HintMode = 'all' | 'first' | 'none';
+export type SeaTheme = 'shallow' | 'reef' | 'deep';
+
 export interface DifficultyLevel {
   id: number;
   name: string;
@@ -22,7 +25,10 @@ export interface DifficultyLevel {
   emoji: string;
   dummyMin: number;
   dummyMax: number;
-  showFishName: boolean;
+  /** 名前スロットに出す薄い文字ヒント。all=全部 / first=最初の1文字 / none=なし */
+  hint: HintMode;
+  /** プレイ画面の海の見た目 */
+  theme: SeaTheme;
   rareThreshold: number;
   rarityWeights: Record<string, number>;
 }

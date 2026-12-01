@@ -1,5 +1,11 @@
 import { DIFFICULTY_MASTER } from '../data/difficultyMaster';
-import type { DifficultyLevel } from '../types';
+import type { DifficultyLevel, HintMode } from '../types';
+
+const HINT_LABEL: Record<HintMode, string> = {
+  all: 'ヒント ぜんぶ',
+  first: 'ヒント さいしょの 1もじ',
+  none: 'ヒント なし',
+};
 
 interface Props {
   currentDifficultyId: number;
@@ -21,13 +27,14 @@ export function DifficultySelectScreen({ currentDifficultyId, onSelect, onBack }
           return (
             <button
               key={d.id}
-              className={`difficulty-card ${isActive ? 'difficulty-card--active' : ''}`}
+              className={`difficulty-card difficulty-card--${d.theme} ${isActive ? 'difficulty-card--active' : ''}`}
               onClick={() => onSelect(d)}
             >
               <span className="difficulty-card-emoji">{d.emoji}</span>
               <div className="difficulty-card-info">
                 <p className="difficulty-card-name">{d.name}</p>
                 <p className="difficulty-card-age">{d.targetAge}</p>
+                <span className="difficulty-card-hint">{HINT_LABEL[d.hint]}</span>
               </div>
               {isActive && <span className="difficulty-card-badge">まえかい</span>}
             </button>
