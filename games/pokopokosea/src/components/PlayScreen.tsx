@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Fish, BubbleLetter, DifficultyLevel } from '../types';
 import { useSoundEffect } from '../hooks/useSoundEffect';
 import { Icon, STAGE_ICON } from './Icon';
@@ -25,6 +25,12 @@ const PARTICLES = Array.from({ length: 14 }, (_, i) => ({
 const MAX_BUBBLES = 12;
 // これより泡が多いときは、泡を少し小さくして詰める
 const DENSE_BUBBLES = 10;
+
+// レア登場演出の長さ（ミリ秒）
+// shadow: 大きな影が画面の手前を横切る → reveal: まどの中に魚がピントを合わせるように現れる
+const RARE_SHADOW_MS = 2600;
+const RARE_REVEAL_MS = 1100;
+type IntroPhase = 'shadow' | 'reveal' | 'done';
 
 const HIRAGANA_POOL = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん'.split('');
 
@@ -75,10 +81,18 @@ export function PlayScreen({ fish, difficulty, onFishFound }: Props) {
   const [wrongId, setWrongId] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
   const [missCount, setMissCount] = useState(0);
+  const [introPhase, setIntroPhase] = useState<IntroPhase>(fish.rare ? 'shadow' : 'done');
+
+  useEffect(() => {
+    if (!fish.rare) return;
+    const t1 = setTimeout(() => setIntroPhase('reveal'), RARE_SHADOW_MS);
+    const t2 = setTimeout(() => setIntroPhase('done'), RARE_SHADOW_MS + RARE_REVEAL_MS);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, [fish.rare]);
   const playFoundSound = useSoundEffect(`${import.meta.env.BASE_URL}se-mitsuketa.wav`);
 
   const handleLetterTap = (tapped: BubbleLetter) => {
-    if (tapped.selected || isSuccess) return;
+    if (tapped.selected || isSuccess || introPhase !== 'done') return;
 
     // 同じ文字が名前に2回ある（例：りゅうぐうのつかい の「う」）場合でも、
     // どちらの泡をタップしても正解になるよう、位置ではなく文字で判定する
@@ -111,7 +125,14 @@ export function PlayScreen({ fish, difficulty, onFishFound }: Props) {
   };
 
   return (
-    <div className={`screen play-screen play-screen--${difficulty.theme} ${fish.rare ? 'play-screen--rare' : ''}`}>
+    <div
+      className={[
+        'screen play-screen',
+        `play-screen--${difficulty.theme}`,
+        fish.rare ? 'play-screen--rare' : '',
+        `intro-${introPhase}`,
+      ].filter(Boolean).join(' ')}
+    >
       <div className="sea-decor" aria-hidden="true">
         <div className="sea-rays" />
         {PARTICLES.map((p, i) => (
@@ -135,7 +156,8 @@ export function PlayScreen({ fish, difficulty, onFishFound }: Props) {
       </div>
 
       {fish.rare && (
-        <p className="rare-alert">
+        // 影が通りすぎるまでは場所だけ確保して隠し、reveal で key を変えて登場アニメを再生する
+        <p className="rare-alert" key={introPhase === 'shadow' ? 'wait' : 'show'}>
           <Icon name="star" size={18} />
           レアな さかなが あらわれた！
           <Icon name="star" size={18} />
@@ -150,13 +172,17 @@ export function PlayScreen({ fish, difficulty, onFishFound }: Props) {
         ))}
         {/* keyをselectedLetters.lengthにすることで、1文字正解するたびに
             要素を再マウントさせ、fishPulseアニメーションを毎回再生させる */}
+        {introPhase === 'shadow' ? (
+          <span className="porthole-unknown" aria-hidden="true">？</span>
+        ) : (
         <img
-          key={selectedLetters.length}
-          className="fish-emoji-large fish-emoji-large--pulse"
+          key={introPhase === 'reveal' ? 'reveal' : selectedLetters.length}
+          className={`fish-emoji-large ${introPhase === 'reveal' ? 'fish-emoji-large--reveal' : 'fish-emoji-large--pulse'}`}
           data-shape={fish.shape}
           src={`${import.meta.env.BASE_URL}${fish.image}`}
           alt={fish.name}
         />
+        )}
       </div>
 
       <div className="name-slots" style={{ '--n': fish.name.length } as React.CSSProperties}>
@@ -198,6 +224,18 @@ export function PlayScreen({ fish, difficulty, onFishFound }: Props) {
           </span>
         ))}
       </div>
+
+      {introPhase === 'shadow' && (
+        <div className="rare-intro" aria-live="polite">
+          <img
+            className="rare-shadow"
+            data-shape={fish.shape}
+            src={`${import.meta.env.BASE_URL}${fish.image}`}
+            alt=""
+          />
+          <p className="rare-intro-text">おおきな かげが…！</p>
+        </div>
+      )}
 
       {isSuccess && (
         <div className="success-overlay">
