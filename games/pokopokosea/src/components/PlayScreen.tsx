@@ -3,6 +3,7 @@ import type { Fish, BubbleLetter, DifficultyLevel } from '../types';
 import { useSoundEffect } from '../hooks/useSoundEffect';
 import { Icon, STAGE_ICON } from './Icon';
 import { speak } from '../hooks/speech';
+import { playCorrect, playWrong } from '../hooks/sfx';
 
 interface Props {
   fish: Fish;
@@ -40,6 +41,33 @@ const SEION = 'あいうえおかきくけこさしすせそたちつてとな�
 const DAKUTEN = 'がぎぐげござじずぜぞだでどばびぶべぼぱぴぷぺぽ'.split('');
 const SMALL = 'ゃゅょっ'.split('');
 
+// 形が似ていて まちがえやすい文字のグループ（むずかしいモードのダミーに使う）
+const SIMILAR_GROUPS: string[][] = [
+  ['め', 'ぬ', 'あ', 'お'], ['ね', 'れ', 'わ'], ['さ', 'ち', 'き'], ['は', 'ほ', 'ま', 'け'],
+  ['る', 'ろ', 'う', 'ら'], ['い', 'こ', 'り'], ['く', 'へ'], ['し', 'つ', 'も'],
+  ['た', 'な', 'に'], ['ぬ', 'の'], ['ゆ', 'よ'], ['そ', 'て'], ['み', 'よ'], ['え', 'ん'],
+];
+// 濁点・小さい文字は、もとの文字や仲間の文字とまぎらわしい（ぐ／く、ば／ぱ、ょ／よ）
+const VOICED_PAIRS: string[][] = [
+  ['か', 'が'], ['き', 'ぎ'], ['く', 'ぐ'], ['け', 'げ'], ['こ', 'ご'],
+  ['さ', 'ざ'], ['し', 'じ'], ['す', 'ず'], ['せ', 'ぜ'], ['そ', 'ぞ'],
+  ['た', 'だ'], ['て', 'で'], ['と', 'ど'],
+  ['は', 'ば', 'ぱ'], ['ひ', 'び', 'ぴ'], ['ふ', 'ぶ', 'ぷ'], ['へ', 'べ', 'ぺ'], ['ほ', 'ぼ', 'ぽ'],
+  ['や', 'ゃ'], ['ゆ', 'ゅ'], ['よ', 'ょ'], ['つ', 'っ'],
+];
+
+/** 名前の文字と見まちがえやすい文字の一覧（名前にない文字だけ） */
+function similarCandidates(fishName: string): string[] {
+  const nameChars = new Set(fishName.split(''));
+  const result = new Set<string>();
+  for (const c of nameChars) {
+    for (const group of [...SIMILAR_GROUPS, ...VOICED_PAIRS]) {
+      if (group.includes(c)) group.forEach(x => result.add(x));
+    }
+  }
+  return [...result].filter(c => !nameChars.has(c));
+}
+
 function shuffleArray<T>(arr: T[]): T[] {
   const result = [...arr];
   for (let i = result.length - 1; i > 0; i--) {
@@ -49,7 +77,7 @@ function shuffleArray<T>(arr: T[]): T[] {
   return result;
 }
 
-function generateDummies(fishName: string, count: number): string[] {
+function generateDummies(fishName: string, count: number, similarCount: number): string[] {
   if (count <= 0) return [];
   const nameChars = new Set(fishName.split(''));
   const notInName = (c: string) => !nameChars.has(c);
@@ -58,6 +86,9 @@ function generateDummies(fishName: string, count: number): string[] {
     const c = shuffleArray(pool.filter(x => notInName(x) && !picked.includes(x)))[0];
     if (c && picked.length < count) picked.push(c);
   };
+
+  // むずかしいモードでは、まず形の似た文字を入れる（め の答えに ぬ、ぐ の答えに く など）
+  for (let i = 0; i < similarCount; i++) take(similarCandidates(fishName));
 
   // 名前に濁点・半濁点の文字があれば、ダミーにも1つ入れる（「ぐ」があるのに濁点がひとつだけ、を防ぐ）
   if (fishName.split('').some(c => DAKUTEN.includes(c))) take(DAKUTEN);
@@ -83,7 +114,7 @@ function createBubbleLetters(fish: Fish, difficulty: DifficultyLevel): BubbleLet
     : dummyMin + Math.floor(Math.random() * (dummyMax - dummyMin + 1));
   const dummyCount = Math.max(0, Math.min(rolled, MAX_BUBBLES - fish.name.length));
 
-  const dummyLetters: BubbleLetter[] = generateDummies(fish.name, dummyCount).map((letter, i) => ({
+  const dummyLetters: BubbleLetter[] = generateDummies(fish.name, dummyCount, difficulty.similarDummies).map((letter, i) => ({
     id: `dummy-${i}`,
     letter,
     index: -1,  // -1 は「正解ではない」を意味する。タップすると誤タップ扱いになる
@@ -121,6 +152,7 @@ export function PlayScreen({ fish, difficulty, onFishFound, onQuit }: Props) {
     // どちらの泡をタップしても正解になるよう、位置ではなく文字で判定する
     const nextIndex = selectedLetters.length;
     if (tapped.index < 0 || tapped.letter !== fish.name[nextIndex]) {
+      playWrong();
       setWrongId(tapped.id);
       setMissCount(c => c + 1);
       setTimeout(() => setWrongId(null), 400);
@@ -128,6 +160,7 @@ export function PlayScreen({ fish, difficulty, onFishFound, onQuit }: Props) {
     }
 
     const newSelected = [...selectedLetters, tapped.letter];
+    playCorrect(nextIndex);
     setMissCount(0);
     setSelectedLetters(newSelected);
     setBubbleLetters(prev =>

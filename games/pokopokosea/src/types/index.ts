@@ -33,6 +33,8 @@ export interface DifficultyLevel {
   theme: SeaTheme;
   /** 1問ごとにレア深海魚が出る確率（0〜1）。0なら出ない */
   rareChance: number;
+  /** ダミーのうち、名前の文字と形が似ている文字（め／ぬ など）を入れる数 */
+  similarDummies: number;
   rareThreshold: number;
   rarityWeights: Record<string, number>;
 }
