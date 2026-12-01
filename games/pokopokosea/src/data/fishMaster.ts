@@ -34,4 +34,8 @@ export const FISH_MASTER: Fish[] = [
     id: 'ryuguunotsukai', name: 'りゅうぐうのつかい', displayName: 'リュウグウノツカイ', image: 'ryuguunotsukai.png', rare: true, shape: 'long',
     description: 'ぎんいろの からだが とても ながい しんかいぎょ。5メートルより ながく なる ことも あるよ。',
   },
+  {
+    id: 'chouchinankou', name: 'ちょうちんあんこう', displayName: 'チョウチンアンコウ', image: 'chouchinankou.png', rare: true,
+    description: 'あたまの ちょうちんを ひからせて、ちかよって きた えさを ぱくっと たべる しんかいぎょ。',
+  },
 ];
