@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Fish, BubbleLetter, DifficultyLevel } from '../types';
 import { useSoundEffect } from '../hooks/useSoundEffect';
+import { Icon, STAGE_ICON } from './Icon';
 
 interface Props {
   fish: Fish;
@@ -121,13 +122,16 @@ export function PlayScreen({ fish, difficulty, onFishFound }: Props) {
       </div>
 
       <div className="stage-badge">
-        <span className="stage-badge-emoji">{difficulty.emoji}</span>
+        <Icon name={STAGE_ICON[difficulty.theme]} size={20} className="stage-badge-icon" />
         {difficulty.name}
       </div>
 
       <h2 className="play-title">なんというさかな？</h2>
 
       <div className="fish-display">
+        {[0, 1, 2, 3, 4, 5, 6, 7].map(i => (
+          <span key={i} className="porthole-bolt" style={{ transform: `rotate(${i * 45}deg)` }} aria-hidden="true" />
+        ))}
         {/* keyをselectedLetters.lengthにすることで、1文字正解するたびに
             要素を再マウントさせ、fishPulseアニメーションを毎回再生させる */}
         <img
@@ -180,7 +184,7 @@ export function PlayScreen({ fish, difficulty, onFishFound }: Props) {
 
       {isSuccess && (
         <div className="success-overlay">
-          <span className="success-text">みつけた！🎉</span>
+          <span className="success-text">みつけた！</span>
         </div>
       )}
     </div>

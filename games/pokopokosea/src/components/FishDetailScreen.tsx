@@ -1,5 +1,6 @@
 import type { Fish } from '../types';
 import { useFishVoice } from '../hooks/useFishVoice';
+import { Icon } from './Icon';
 
 interface Props {
   fish: Fish;
@@ -11,31 +12,29 @@ export function FishDetailScreen({ fish, onBack }: Props) {
 
   return (
     <div className="screen detail-screen">
-      <header className="detail-header">
-        <button className="back-button" onClick={onBack}>
-          ← もどる
+      <header className="screen-header">
+        <button className="icon-btn back-button" onClick={onBack} aria-label="もどる">
+          <Icon name="back" size={26} />
         </button>
-        <h2 className="detail-header-title">ずかん</h2>
+        <h2 className="screen-title">ずかん</h2>
       </header>
 
       <div className="detail-content">
-        <img className="detail-emoji" src={`${import.meta.env.BASE_URL}${fish.image}`} alt={fish.name} />
-
-        <div className="detail-names">
-          <p className="detail-display-name">{fish.displayName}</p>
-          <p className="detail-name">{fish.name}</p>
-        </div>
-
-        {fish.description && (
-          <div className="detail-description-box">
-            <p className="detail-description">{fish.description}</p>
+        <article className="zukan-card">
+          <div className="zukan-tank">
+            <img className="detail-fish" src={`${import.meta.env.BASE_URL}${fish.image}`} alt={fish.name} />
+            <span className="zukan-stamp">
+              <Icon name="check" size={18} />
+              はっけん
+            </span>
           </div>
-        )}
 
-        <div className="detail-badge">
-          <span className="detail-badge-icon">✅</span>
-          <span className="detail-badge-text">はっけんずみ</span>
-        </div>
+          <div className="zukan-body">
+            <p className="detail-display-name">{fish.displayName}</p>
+            <p className="detail-name">{fish.name}</p>
+            {fish.description && <p className="detail-description">{fish.description}</p>}
+          </div>
+        </article>
       </div>
     </div>
   );

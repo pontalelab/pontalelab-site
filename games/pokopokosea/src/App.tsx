@@ -3,6 +3,7 @@ import { useBgm } from './hooks/useBgm';
 import { HomeScreen } from './components/HomeScreen';
 import { DifficultySelectScreen } from './components/DifficultySelectScreen';
 import { PlayScreen } from './components/PlayScreen';
+import { Icon } from './components/Icon';
 import { FoundScreen } from './components/FoundScreen';
 import { FishDetailScreen } from './components/FishDetailScreen';
 
@@ -30,11 +31,11 @@ export default function App() {
   return (
     <div className="app-container">
       <button
-        className="bgm-button"
+        className="icon-btn bgm-button"
         onClick={toggleMute}
         aria-label={muted ? 'おんがくを ならす' : 'おんがくを とめる'}
       >
-        {muted ? '🔇' : '🔊'}
+        <Icon name={muted ? 'sound-off' : 'sound-on'} size={24} />
       </button>
 
       {screen === 'HOME' && (

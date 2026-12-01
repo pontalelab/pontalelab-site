@@ -1,3 +1,36 @@
+/* ============================================================
+   おさかなひらがな  UIスタイル
+   ------------------------------------------------------------
+   コンセプト：「せんすいかんの まどから のぞく うみ」
+   ・すべての部品をネイビーの太いふち＋白いハイライトでそろえ、
+     絵本のようなゲームらしい手ざわりにする
+   ・ボタンは下に「厚み」をつけ、押すと沈む
+   ・見せ場は2つだけ：プレイ画面の“まど（ポートホール）”と、
+     はっけん画面の回る光
+   ============================================================ */
+
+:root {
+  --ink: #0b2a5b;          /* ふち・文字のネイビー */
+  --ink-soft: #3a5687;
+  --sea: #1ba9e6;
+  --sea-deep: #0f6fb8;
+  --foam: #ffffff;
+  --coral: #ff6b3d;        /* いちばん押してほしいボタン */
+  --coral-deep: #d9441c;
+  --sun: #ffc93c;          /* ごほうび・強調 */
+  --sun-deep: #e09a00;
+  --kelp: #22c39a;
+  --red: #f0473f;
+  --red-deep: #b8231c;
+
+  --font: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Hiragino Maru Gothic Pro',
+          'BIZ UDPGothic', 'Yu Gothic', 'Meiryo', sans-serif;
+
+  --rim: 3px solid var(--ink);
+  --lift: 0 5px 0 var(--ink);
+  --lift-pressed: 0 1px 0 var(--ink);
+}
+
 /* === リセット・ベース === */
 *, *::before, *::after {
   box-sizing: border-box;
@@ -9,18 +42,32 @@ html, body {
   height: 100%;
   width: 100%;
   overflow: hidden;
-  background: #0a3d62; /* デスクトップ表示時のサイド色 */
+  background: #072250; /* デスクトップ表示時のサイド色 */
 }
 
 body {
-  font-family:
-    'Hiragino Maru Gothic Pro',
-    'BIZ UDPGothic',
-    'Yu Gothic',
-    'Meiryo',
-    sans-serif;
+  font-family: var(--font);
+  font-weight: 800;
+  color: var(--ink);
   -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
   user-select: none;
+}
+
+/* ひらがなの分かち書き（スペース）の位置でだけ改行し、単語の途中で切らない */
+p, h1, h2 {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+}
+
+button:focus-visible {
+  outline: 4px solid var(--sun);
+  outline-offset: 3px;
 }
 
 #root {
@@ -29,77 +76,274 @@ body {
   justify-content: center;
 }
 
-/* === ホーム画面の背景画像 === */
-.home-screen {
-  background-size: cover;
-  background-position: center bottom;
-  background-repeat: no-repeat;
-  transition: background-image 0s, background-color 0.8s ease;
-}
-
-/* === アプリコンテナ（モバイル最大幅） === */
 .app-container {
   height: 100%;
   width: 100%;
   max-width: 480px;
   position: relative;
   overflow: hidden;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.35);
 }
 
-/* === 共通スクリーン === */
 .screen {
   height: 100%;
   width: 100%;
   display: flex;
   flex-direction: column;
   position: relative;
-  transition: background-color 0.8s ease;
+  overflow: hidden;
+}
+
+/* ============================================================
+   共通パーツ
+   ============================================================ */
+
+/* --- ゲームボタン（厚みつき） --- */
+.g-btn {
+  --face: var(--sea);
+  --face-2: var(--sea-deep);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 18px;
+  border: var(--rim);
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--face) 0%, var(--face-2) 100%);
+  color: var(--foam);
+  font-size: clamp(17px, 4.8vw, 20px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: var(--lift), 0 10px 18px rgba(11, 42, 91, 0.25);
+  text-shadow: 0 2px 0 rgba(11, 42, 91, 0.45);
+  transition: transform 0.08s, box-shadow 0.08s;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* 上半分のツヤ */
+.g-btn::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 4px;
+  height: 42%;
+  border-radius: 16px 16px 40px 40px / 16px 16px 14px 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08));
+  z-index: -1;
+  pointer-events: none;
+}
+
+.g-btn:active {
+  transform: translateY(4px);
+  box-shadow: var(--lift-pressed), 0 4px 8px rgba(11, 42, 91, 0.2);
+}
+
+.g-btn svg { filter: drop-shadow(0 2px 0 rgba(11, 42, 91, 0.45)); flex-shrink: 0; }
+
+.g-btn--coral { --face: #ff8a52; --face-2: var(--coral-deep); }
+.g-btn--sea   { --face: #45c4f5; --face-2: var(--sea-deep); }
+.g-btn--red   { --face: #ff6a5c; --face-2: var(--red-deep); }
+.g-btn--white {
+  --face: #ffffff;
+  --face-2: #dbe7f5;
+  color: var(--ink);
+  text-shadow: none;
+}
+.g-btn--white svg { filter: none; }
+
+.g-btn--lg { padding: 16px 18px; border-radius: 24px; }
+.g-btn--xl {
+  padding: 18px 20px;
+  border-radius: 28px;
+  font-size: clamp(20px, 5.8vw, 24px);
+  border-width: 4px;
+  box-shadow: 0 7px 0 var(--ink), 0 14px 24px rgba(11, 42, 91, 0.3);
+}
+.g-btn--xl:active { transform: translateY(6px); box-shadow: 0 1px 0 var(--ink), 0 4px 8px rgba(11, 42, 91, 0.2); }
+
+/* --- まるいアイコンボタン --- */
+.icon-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: var(--rim);
+  background: radial-gradient(circle at 50% 30%, #ffffff 0%, #e4f1fb 70%, #c9def0 100%);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--ink), 0 8px 14px rgba(11, 42, 91, 0.22);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.icon-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink), 0 3px 6px rgba(11, 42, 91, 0.2);
+}
+
+/* BGMボタン：全画面共通で右上（もどるボタンと重ならない位置） */
+.bgm-button {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 100;
+}
+
+/* --- 画面ヘッダー（もどる＋タイトル） --- */
+.screen-header {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 14px 8px;
+  position: relative;
+  z-index: 2;
+}
+
+.screen-title {
+  text-align: center;
+  font-size: clamp(19px, 5.4vw, 23px);
+  font-weight: 900;
+  color: var(--foam);
+  letter-spacing: 0.06em;
+  -webkit-text-stroke: 7px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 4px 0 var(--ink);
 }
 
 /* ============================================================
    ホーム画面
    ============================================================ */
-.home-header {
-  padding: 20px 20px 12px;
-  text-align: center;
-  background: rgba(255, 255, 255, 0.25);
-  backdrop-filter: blur(4px);
+.home-screen {
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
 }
 
-.home-title {
-  font-size: clamp(18px, 5vw, 24px);
-  font-weight: 900;
-  color: #0d2e4f;
-  letter-spacing: 0.04em;
+.home-hud {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 16px 6px;
 }
 
-.sea-label {
-  font-size: 13px;
-  color: #1a4a7a;
+.settings-button {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+}
+
+/* ロゴ：白い文字＋ネイビーの太ふち＋影で「ゲームのタイトル」らしく */
+.logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.02;
   margin-top: 4px;
-  opacity: 0.85;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  transform: rotate(-3deg);
 }
 
-.species-count {
-  margin-top: 8px;
-  font-size: 16px;
-  color: #1a4a7a;
+.logo-line {
+  display: block;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 10px var(--ink);
+  text-shadow: 0 6px 0 var(--ink), 0 12px 18px rgba(11, 42, 91, 0.3);
+}
+
+.logo-line--1 {
+  font-size: clamp(30px, 9vw, 40px);
+  color: var(--sun);
+  margin-left: -1.2em;
+}
+
+.logo-line--2 {
+  font-size: clamp(40px, 12.5vw, 56px);
+  color: var(--foam);
+  margin-left: 0.8em;
+  margin-top: -2px;
+}
+
+/* 図鑑のあつめた数 */
+.collection-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 6px;
+  border: var(--rim);
+  border-radius: 999px;
+  background: var(--foam);
+  box-shadow: 0 4px 0 var(--ink);
+  min-width: 200px;
+}
+
+.collection-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--sea);
+  color: var(--foam);
+  border: 2.5px solid var(--ink);
+}
+
+.collection-count {
+  display: flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
 }
 
 .count-num {
-  font-size: 32px;
+  font-size: 24px;
   font-weight: 900;
-  color: #d4500a;
+  color: var(--coral);
+  line-height: 1;
 }
 
 .count-total {
-  font-size: 20px;
-  font-weight: bold;
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--ink-soft);
 }
 
-.count-sep,
-.count-unit {
-  font-size: 16px;
+.collection-bar {
+  flex: 1;
+  height: 12px;
+  border-radius: 999px;
+  background: #dbe7f5;
+  border: 2px solid var(--ink);
+  overflow: hidden;
+}
+
+.collection-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0 35%, transparent 35%),
+    linear-gradient(90deg, var(--kelp), #7ee08a);
+  transition: width 0.6s cubic-bezier(.3, 1.4, .5, 1);
+}
+
+.sea-chip {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--foam);
+  background: rgba(11, 42, 91, 0.55);
+  padding: 4px 14px;
+  border-radius: 999px;
+  letter-spacing: 0.08em;
+  backdrop-filter: blur(4px);
 }
 
 .sea-area {
@@ -114,14 +358,46 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 0 32px;
 }
 
 .empty-message {
-  font-size: 20px;
-  color: #1a4a7a;
+  font-size: clamp(16px, 4.6vw, 19px);
+  font-weight: 800;
+  color: var(--ink);
   text-align: center;
-  opacity: 0.7;
   line-height: 1.8;
+  background: rgba(255, 255, 255, 0.82);
+  border: var(--rim);
+  border-radius: 24px;
+  padding: 14px 22px;
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.home-footer {
+  position: relative;
+  z-index: 2;
+  padding: 12px 20px 30px;
+}
+
+/* いちばん大事なボタンだけ、ゆっくり呼吸させて「押してね」と伝える */
+.start-button {
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { scale: 1; }
+  50%      { scale: 1.035; }
+}
+
+.version-label {
+  position: absolute;
+  bottom: 8px;
+  right: 12px;
+  font-size: 10px;
+  font-weight: 500;
+  color: rgba(11, 42, 91, 0.45);
+  pointer-events: none;
 }
 
 /* === 泳ぐ魚 === */
@@ -143,7 +419,6 @@ body {
   padding: 6px;
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.18));
   animation: swim-bob var(--bob-duration, 3s) ease-in-out infinite;
-  -webkit-tap-highlight-color: transparent;
   transition: filter 0.15s;
 }
 
@@ -181,232 +456,324 @@ body {
   100%  { transform: translateX(-80px)  scaleX(1);  }
 }
 
-/* ゆるやかな上下揺れ */
 @keyframes swim-bob {
   0%, 100% { transform: translateY(0px);   }
   50%       { transform: translateY(-12px); }
-}
-
-.home-footer {
-  padding: 16px 20px 28px;
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.version-label {
-  position: absolute;
-  bottom: 8px;
-  right: 12px;
-  font-size: 11px;
-  color: #0d2e4f73;
-  pointer-events: none;
-  letter-spacing: 0.04em;
-}
-
-/* === BGMミュートボタン（全画面共通・左上固定） === */
-.bgm-button {
-  position: absolute;
-  top: 12px;
-  left: 14px;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(255, 255, 255, 0.55);
-  font-size: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 100;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.bgm-button:active {
-  background: rgba(255, 255, 255, 0.8);
-  transform: scale(0.92);
-}
-
-/* === 設定ボタン（ヘッダー右上） === */
-.settings-button {
-  position: absolute;
-  top: 12px;
-  right: 14px;
-  width: 40px;
-  height: 40px;
-  border: none;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.5);
-  font-size: 20px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-  transition: background 0.15s, transform 0.1s;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.settings-button:active {
-  background: rgba(255, 255, 255, 0.8);
-  transform: scale(0.92);
 }
 
 /* === リセット確認ダイアログ === */
 .reset-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(7, 26, 60, 0.65);
+  backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 100;
+  z-index: 200;
   animation: fadeIn 0.2s ease;
 }
 
 .reset-dialog {
-  background: #fff;
-  border-radius: 28px;
-  padding: 28px 24px;
-  width: min(88%, 340px);
+  position: relative;
+  background: var(--foam);
+  border: 4px solid var(--ink);
+  border-radius: 30px;
+  padding: 40px 22px 22px;
+  width: min(86%, 330px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
-  animation: pop 0.25s ease;
+  gap: 6px;
+  box-shadow: 0 8px 0 var(--ink), 0 24px 40px rgba(0, 0, 0, 0.35);
+  animation: popIn 0.3s cubic-bezier(.3, 1.6, .5, 1);
+}
+
+.reset-dialog-icon {
+  position: absolute;
+  top: -32px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--sun);
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
 }
 
 .reset-dialog-title {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 900;
-  color: #c0392b;
+  color: var(--ink);
 }
 
 .reset-dialog-text {
-  font-size: clamp(16px, 4.5vw, 20px);
-  font-weight: bold;
-  color: #1a1a1a;
-  text-align: center;
+  font-size: clamp(16px, 4.5vw, 18px);
+  font-weight: 800;
+  color: var(--ink);
 }
 
 .reset-dialog-sub {
-  font-size: clamp(13px, 3.5vw, 15px);
-  color: #888;
-  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-soft);
 }
 
 .reset-dialog-buttons {
   display: flex;
-  gap: 12px;
-  margin-top: 8px;
+  gap: 10px;
+  margin-top: 14px;
   width: 100%;
 }
 
-.reset-cancel-btn,
-.reset-confirm-btn {
+.reset-dialog-buttons .g-btn { padding: 12px 8px; font-size: 17px; }
+
+/* ============================================================
+   難易度（うみ）えらび
+   ============================================================ */
+.difficulty-screen {
+  background:
+    radial-gradient(ellipse 120% 40% at 50% 0%, rgba(120, 220, 255, 0.45), transparent 70%),
+    linear-gradient(180deg, #1793d6 0%, #0d5fa8 55%, #082f6b 100%);
+}
+
+.difficulty-list {
   flex: 1;
-  padding: 16px 8px;
-  font-size: clamp(15px, 4vw, 18px);
-  font-weight: 900;
-  border: none;
-  border-radius: 50px;
-  cursor: pointer;
-  transition: transform 0.1s, box-shadow 0.1s;
-  letter-spacing: 0.04em;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: 12px 20px 36px;
 }
 
-.reset-cancel-btn {
-  background: #ecf0f1;
-  color: #555;
-  box-shadow: 0 4px 0 #bdc3c7;
-}
-
-.reset-cancel-btn:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #bdc3c7;
-}
-
-.reset-confirm-btn {
-  background: linear-gradient(135deg, #e74c3c, #c0392b);
-  color: #fff;
-  box-shadow: 0 4px 0 #922b21;
-}
-
-.reset-confirm-btn:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #922b21;
-}
-
-.start-button {
+.difficulty-card {
+  --card-1: #9be3ff;
+  --card-2: #3cb6ee;
+  --medal: var(--sea);
+  position: relative;
   width: 100%;
-  padding: 18px 12px;
-  font-size: clamp(18px, 5vw, 22px);
-  font-weight: 900;
-  border: none;
-  border-radius: 50px;
-  background: linear-gradient(135deg, #ff7043, #ff9800);
-  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px 14px 14px;
+  border: 4px solid var(--ink);
+  border-radius: 26px;
+  background: linear-gradient(160deg, var(--card-1) 0%, var(--card-2) 100%);
   cursor: pointer;
-  box-shadow: 0 6px 0 #c44d00, 0 8px 16px rgba(0, 0, 0, 0.2);
-  letter-spacing: 0.06em;
-  transition: transform 0.1s, box-shadow 0.1s;
+  text-align: left;
+  box-shadow: 0 6px 0 var(--ink), 0 14px 22px rgba(0, 0, 0, 0.25);
+  transition: transform 0.08s, box-shadow 0.08s;
+  overflow: visible;
 }
 
-.start-button:active {
-  transform: translateY(4px);
-  box-shadow: 0 2px 0 #c44d00, 0 4px 8px rgba(0, 0, 0, 0.2);
+.difficulty-card::before {
+  content: '';
+  position: absolute;
+  inset: 4px 4px auto 4px;
+  height: 40%;
+  border-radius: 20px 20px 40px 40px / 20px 20px 16px 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0));
+  pointer-events: none;
 }
 
-/* === 魚カード === */
-.fish-card {
-  background: rgba(255, 255, 255, 0.75);
-  border-radius: 16px;
-  padding: 12px 8px 10px;
-  text-align: center;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+.difficulty-card:active {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 var(--ink), 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
-.fish-card-image {
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
-  margin-bottom: 6px;
+.difficulty-card--shallow { --card-1: #b9ecff; --card-2: #49bdf0; --medal: #ffb23c; }
+.difficulty-card--reef    { --card-1: #8ff0dc; --card-2: #19a9b8; --medal: #ff7d9c; }
+.difficulty-card--deep    { --card-1: #3a4fa8; --card-2: #0b1a4a; --medal: #2bd7ff; }
+
+.difficulty-card--active {
+  outline: 4px solid var(--sun);
+  outline-offset: 3px;
 }
 
-.fish-card-name {
-  font-size: 15px;
-  font-weight: bold;
-  color: #1a4a7a;
+.difficulty-medal {
+  position: relative;
+  flex-shrink: 0;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--foam);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.5), transparent 45%), var(--medal);
+  border: 3.5px solid var(--ink);
+  box-shadow: inset 0 -5px 0 rgba(11, 42, 91, 0.25), 0 3px 0 var(--ink);
+}
+
+.difficulty-medal svg { filter: drop-shadow(0 2px 0 rgba(11, 42, 91, 0.5)); }
+
+.difficulty-card-info {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.difficulty-card-name {
+  font-size: clamp(19px, 5.4vw, 23px);
+  font-weight: 900;
+  color: var(--foam);
+  letter-spacing: 0.03em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 6px var(--ink);
+  line-height: 1.25;
+}
+
+.difficulty-stars { display: flex; gap: 2px; }
+.difficulty-stars .star-on  { color: var(--sun); filter: drop-shadow(0 0 0 var(--ink)) drop-shadow(1.5px 1.5px 0 var(--ink)); }
+.difficulty-stars .star-off { color: rgba(11, 42, 91, 0.3); }
+
+.difficulty-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.difficulty-card-hint {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: clamp(11px, 3vw, 13px);
+  font-weight: 900;
+  color: var(--ink);
+  background: var(--foam);
+  border: 2px solid var(--ink);
+}
+
+.difficulty-card-age {
+  font-size: clamp(12px, 3.2vw, 13px);
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.difficulty-card--deep .difficulty-card-age { color: #bfe9ff; }
+.difficulty-card--deep .difficulty-card-hint { background: #7ff3ff; }
+
+.difficulty-card-badge {
+  position: absolute;
+  top: -14px;
+  right: 14px;
+  background: var(--sun);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  font-size: 13px;
+  font-weight: 900;
+  padding: 2px 12px;
+  border-radius: 999px;
+  box-shadow: 0 3px 0 var(--ink);
 }
 
 /* ============================================================
    プレイ画面
    ============================================================ */
 .play-screen {
-  background: linear-gradient(180deg, #87ceeb 0%, #b8e4ff 100%);
   align-items: center;
   justify-content: center;
-  gap: 20px;
-  padding: 24px 20px;
+  gap: 18px;
+  padding: 72px 18px 28px;
+  isolation: isolate;
+}
+
+.play-screen > * { position: relative; z-index: 1; }
+.play-screen > .sea-decor,
+.play-screen > .success-overlay { position: absolute; }
+.play-screen > .success-overlay { z-index: 5; }
+
+/* ステージ名（左上の札） */
+.stage-badge {
+  position: absolute !important;
+  top: 18px;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px 5px 6px;
+  border-radius: 999px;
+  font-size: clamp(13px, 3.6vw, 15px);
+  font-weight: 900;
+  background: var(--foam);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.stage-badge-icon {
+  width: 28px;
+  height: 28px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--sea);
+  color: var(--foam);
+  border: 2px solid var(--ink);
 }
 
 .play-title {
-  font-size: clamp(16px, 5vw, 20px);
+  font-size: clamp(20px, 5.8vw, 24px);
   font-weight: 900;
-  color: #0d2e4f;
+  color: var(--foam);
+  letter-spacing: 0.05em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 7px var(--ink);
+  text-shadow: 0 4px 0 var(--ink);
 }
 
+/* --- 見せ場①：せんすいかんの まど --- */
 .fish-display {
-  background: rgba(255, 255, 255, 0.5);
-  border-radius: 28px;
-  padding: 16px 48px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  position: relative;
+  width: clamp(170px, 50vw, 210px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  /* ガラス：中心が明るい水色、ふちに向かって深く */
+  background:
+    radial-gradient(ellipse 60% 30% at 38% 22%, rgba(255, 255, 255, 0.75), transparent 70%),
+    radial-gradient(circle at 50% 55%, #d9f6ff 0%, #8fd9f7 55%, #3aa6dc 100%);
+  /* 真ちゅうのわく：内側から ネイビー線→金→こい金→ネイビー線 */
+  box-shadow:
+    inset 0 0 0 3px var(--ink),
+    inset 0 -10px 18px rgba(11, 42, 91, 0.25),
+    0 0 0 12px #ffd25a,
+    0 0 0 15px #d99a1a,
+    0 0 0 18px var(--ink),
+    0 8px 0 18px var(--ink),
+    0 18px 30px 18px rgba(0, 0, 0, 0.25);
+  margin: 18px 0 14px;
+}
+
+/* わくのボルト（8こ） */
+.porthole-bolt {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.porthole-bolt::after {
+  content: '';
+  position: absolute;
+  top: -12.5px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff4c4, #c88a10 70%);
+  border: 1.5px solid var(--ink);
 }
 
 .fish-emoji-large {
-  width: clamp(64px, 18vw, 96px);
-  height: clamp(64px, 18vw, 96px);
+  width: 62%;
+  height: 62%;
   object-fit: contain;
+  filter: drop-shadow(0 6px 6px rgba(11, 42, 91, 0.25));
 }
 
 /* 1文字正解するたびに、Reactのkey差し替えで再マウントさせてこのアニメーションを
@@ -422,8 +789,7 @@ body {
   100% { transform: scale(1) rotate(0deg); }
 }
 
-/* 魚名ラベル（正解文字列を上に表示） */
-/* 入力スロット（タップするたびに埋まる） */
+/* --- 名前のマス --- */
 .name-slots {
   display: flex;
   gap: 8px;
@@ -431,44 +797,57 @@ body {
 }
 
 .name-slot {
-  width: clamp(44px, 12vw, 56px);
-  height: clamp(44px, 12vw, 56px);
-  border-radius: 12px;
+  width: clamp(48px, 13vw, 58px);
+  height: clamp(54px, 14.5vw, 64px);
+  border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(22px, 6vw, 28px);
-  font-weight: bold;
-  transition: background 0.15s, border-color 0.15s;
+  font-size: clamp(26px, 7vw, 32px);
+  font-weight: 900;
+  transition: background 0.15s;
 }
 
 .name-slot--empty {
-  background: rgba(255, 255, 255, 0.35);
-  border: 3px dashed rgba(13, 46, 79, 0.3);
+  background: rgba(255, 255, 255, 0.45);
+  border: 3px dashed rgba(11, 42, 91, 0.45);
+}
+
+.name-slot--current {
+  border: 3px solid var(--ink);
+  background: rgba(255, 255, 255, 0.85);
+  animation: slotGlow 1.4s ease-in-out infinite;
+}
+
+@keyframes slotGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 201, 60, 0); }
+  50%      { box-shadow: 0 0 0 5px rgba(255, 201, 60, 0.9); }
 }
 
 .name-slot-hint {
-  color: rgba(13, 46, 79, 0.3);
+  color: rgba(11, 42, 91, 0.3);
+  animation: fadeIn 0.4s ease;
 }
 
 .name-slot--filled {
-  background: rgba(255, 255, 255, 0.95);
-  border: 3px solid #1a9fd4;
-  color: #0d2e4f;
+  background: var(--foam);
+  border: 3px solid var(--ink);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
   animation: pop 0.35s ease;
 }
 
-/* 泡エリア */
+/* --- ひらがなの泡 --- */
 .bubble-area {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 14px;
   justify-content: center;
-  padding: 4px 8px;
+  padding: 4px 4px;
+  max-width: 380px;
 }
 
-/* 泡ボタンのラッパー。待機中のふわふわアニメーションはこちらが担当し、
-   ボタン本体のtransform（押した時の縮小・正解/不正解の演出）と干渉しないようにする */
+/* 待機中のふわふわはラッパーが担当し、ボタン本体の演出と干渉させない */
 .bubble-wrap {
   display: inline-flex;
 }
@@ -482,36 +861,52 @@ body {
   50%       { transform: translateY(-7px) scale(1.03); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .bubble-wrap--float { animation: none; }
+.bubble-button {
+  --b1: #8fe3ff;
+  --b2: #1a9fe0;
+  position: relative;
+  width: clamp(62px, 16.5vw, 76px);
+  height: clamp(62px, 16.5vw, 76px);
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: radial-gradient(circle at 50% 35%, var(--b1) 0%, var(--b2) 75%);
+  color: var(--foam);
+  font-size: clamp(28px, 7.6vw, 34px);
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 5px var(--ink);
+  box-shadow:
+    inset 0 -6px 0 rgba(11, 42, 91, 0.25),
+    0 4px 0 var(--ink),
+    0 10px 14px rgba(11, 42, 91, 0.25);
+  transition: transform 0.08s;
 }
 
-.bubble-button {
-  width: clamp(60px, 16vw, 76px);
-  height: clamp(60px, 16vw, 76px);
+/* 泡のツヤ */
+.bubble-button::before {
+  content: '';
+  position: absolute;
+  top: 7%;
+  left: 15%;
+  width: 26%;
+  height: 15%;
   border-radius: 50%;
-  border: 4px solid rgba(255, 255, 255, 0.9);
-  background: linear-gradient(145deg, #4fc3f7, #0288d1);
-  color: #fff;
-  font-size: clamp(24px, 7vw, 30px);
-  font-weight: bold;
-  cursor: pointer;
-  box-shadow:
-    0 5px 10px rgba(0, 0, 0, 0.2),
-    inset 0 2px 4px rgba(255, 255, 255, 0.4);
-  transition: transform 0.1s;
-  line-height: 1;
+  background: rgba(255, 255, 255, 0.8);
+  transform: rotate(-30deg);
+  pointer-events: none;
 }
 
 .bubble-button:active:not(:disabled) {
   transform: scale(0.9);
 }
 
-/* 正解タップ：一瞬ふくらんでから、泡がはじけるように縮んで消える */
+/* 正解タップ：一瞬ふくらんでから、泡がはじけるように縮む */
 .bubble-button--selected {
-  background: linear-gradient(145deg, #b0bec5, #90a4ae);
-  border-color: rgba(255, 255, 255, 0.4);
-  opacity: 0.45;
+  --b1: #e3ecf5;
+  --b2: #a9b9cc;
+  opacity: 0.4;
   cursor: default;
   box-shadow: none;
   animation: bubblePop 0.4s ease forwards;
@@ -521,11 +916,10 @@ body {
   0%   { transform: scale(1); }
   35%  { transform: scale(1.3); }
   70%  { transform: scale(0.85); }
-  100% { transform: scale(0.94); }
+  100% { transform: scale(0.9); }
 }
 
-/* 不正解タップ：怖くならないよう、シェイクにやわらかい「むにゅっ」とした
-   つぶれ感を混ぜる */
+/* 不正解タップ：こわくならない「むにゅっ」としたゆれ */
 .bubble-button--wrong {
   animation: bubbleWrong 0.45s ease;
 }
@@ -541,366 +935,25 @@ body {
 
 /* 正解オーバーレイ */
 .success-overlay {
-  position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.72);
-  animation: fadeIn 0.25s ease;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.55) 70%);
+  animation: fadeIn 0.2s ease;
 }
 
 .success-text {
-  font-size: clamp(32px, 10vw, 48px);
+  font-size: clamp(44px, 13vw, 60px);
   font-weight: 900;
-  color: #e64a19;
-  text-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
-  animation: pop 0.35s ease;
+  color: var(--sun);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 12px var(--ink);
+  text-shadow: 0 7px 0 var(--ink);
+  animation: popIn 0.4s cubic-bezier(.3, 1.6, .5, 1);
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-@keyframes pop {
-  0%   { transform: scale(0.4) rotate(-8deg); }
-  65%  { transform: scale(1.25) rotate(4deg); }
-  100% { transform: scale(1) rotate(0deg); }
-}
-
-/* ============================================================
-   発見画面
-   ============================================================ */
-.found-screen {
-  background: linear-gradient(180deg, #fff9c4 0%, #ffe082 60%, #ffca28 100%);
-  align-items: center;
-  justify-content: center;
-  gap: 28px;
-  padding: 32px 24px;
-}
-
-.found-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-}
-
-.found-emoji {
-  width: clamp(80px, 22vw, 110px);
-  height: clamp(80px, 22vw, 110px);
-  object-fit: contain;
-  animation: bounceIn 0.55s ease;
-}
-
-@keyframes bounceIn {
-  0%   { transform: scale(0) rotate(-15deg); opacity: 0; }
-  60%  { transform: scale(1.3) rotate(6deg);  opacity: 1; }
-  100% { transform: scale(1) rotate(0deg); }
-}
-
-.found-fish-name {
-  font-size: clamp(36px, 10vw, 48px);
-  font-weight: 900;
-  color: #0d2e4f;
-  letter-spacing: 0.1em;
-}
-
-.found-badge {
-  background: #e64a19;
-  color: #fff;
-  font-size: 18px;
-  font-weight: 900;
-  padding: 5px 24px;
-  border-radius: 50px;
-  letter-spacing: 0.15em;
-}
-
-.found-message {
-  font-size: clamp(17px, 5vw, 22px);
-  color: #1a4a7a;
-  text-align: center;
-  font-weight: bold;
-  line-height: 1.6;
-}
-
-.found-buttons {
-  width: 80%;
-  max-width: 300px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.search-again-button,
-.home-button {
-  width: 100%;
-  padding: 18px;
-  font-size: clamp(18px, 5vw, 22px);
-  font-weight: 900;
-  border: none;
-  border-radius: 50px;
-  color: #fff;
-  cursor: pointer;
-  letter-spacing: 0.06em;
-  transition: transform 0.1s, box-shadow 0.1s;
-}
-
-.search-again-button {
-  background: linear-gradient(135deg, #ff7043, #ff9800);
-  box-shadow: 0 6px 0 #c44d00, 0 8px 16px rgba(0, 0, 0, 0.2);
-}
-
-.search-again-button:active {
-  transform: translateY(4px);
-  box-shadow: 0 2px 0 #c44d00, 0 4px 8px rgba(0, 0, 0, 0.2);
-}
-
-.home-button {
-  background: linear-gradient(135deg, #42a5f5, #1565c0);
-  box-shadow: 0 6px 0 #0d47a1, 0 8px 16px rgba(0, 0, 0, 0.2);
-}
-
-.home-button:active {
-  transform: translateY(4px);
-  box-shadow: 0 2px 0 #0d47a1, 0 4px 8px rgba(0, 0, 0, 0.2);
-}
-
-/* ============================================================
-   難易度選択画面
-   ============================================================ */
-.difficulty-screen {
-  background: linear-gradient(180deg, #0d2e4f 0%, #1a5276 60%, #1f618d 100%);
-}
-
-.difficulty-header {
-  display: flex;
-  align-items: center;
-  padding: 16px 20px;
-  gap: 12px;
-}
-
-.difficulty-title {
-  font-size: clamp(16px, 5vw, 20px);
-  font-weight: 900;
-  color: #fff;
-  flex: 1;
-  text-align: center;
-  padding-right: 70px; /* back-button 幅分オフセットして視覚的に中央揃え */
-}
-
-.difficulty-list {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 16px;
-  padding: 16px 24px 32px;
-}
-
-.difficulty-card {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 20px 20px;
-  border: 3px solid rgba(255, 255, 255, 0.2);
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.1);
-  cursor: pointer;
-  text-align: left;
-  transition: transform 0.1s, background 0.15s, border-color 0.15s;
-  -webkit-tap-highlight-color: transparent;
-  position: relative;
-}
-
-.difficulty-card:active {
-  transform: scale(0.97);
-}
-
-.difficulty-card--active {
-  background: rgba(255, 200, 50, 0.2);
-  border-color: #ffc832;
-  box-shadow: 0 0 0 2px rgba(255, 200, 50, 0.4);
-}
-
-.difficulty-card-emoji {
-  font-size: clamp(36px, 10vw, 48px);
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.difficulty-card-info {
-  flex: 1;
-}
-
-.difficulty-card-name {
-  font-size: clamp(18px, 5vw, 22px);
-  font-weight: 900;
-  color: #fff;
-  letter-spacing: 0.04em;
-}
-
-.difficulty-card-age {
-  font-size: clamp(13px, 3.5vw, 15px);
-  color: rgba(255, 255, 255, 0.7);
-  margin-top: 4px;
-}
-
-.difficulty-card-badge {
-  position: absolute;
-  top: -10px;
-  right: 16px;
-  background: #ffc832;
-  color: #0d2e4f;
-  font-size: 13px;
-  font-weight: 900;
-  padding: 3px 12px;
-  border-radius: 50px;
-  white-space: nowrap;
-}
-
-/* ============================================================
-   図鑑詳細画面
-   ============================================================ */
-.detail-screen {
-  background: linear-gradient(180deg, #e3f2fd 0%, #bbdefb 100%);
-}
-
-.detail-header {
-  display: flex;
-  align-items: center;
-  padding: 16px 20px;
-  background: rgba(255, 255, 255, 0.35);
-  backdrop-filter: blur(4px);
-  gap: 12px;
-}
-
-.back-button {
-  padding: 10px 18px;
-  font-size: 16px;
-  font-weight: bold;
-  border: none;
-  border-radius: 50px;
-  background: rgba(255, 255, 255, 0.8);
-  color: #0d2e4f;
-  cursor: pointer;
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.15);
-  transition: transform 0.1s, box-shadow 0.1s;
-  white-space: nowrap;
-}
-
-.back-button:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
-}
-
-.detail-header-title {
-  font-size: 20px;
-  font-weight: 900;
-  color: #0d2e4f;
-  flex: 1;
-  text-align: center;
-  padding-right: 80px; /* back-buttonと視覚的に中央揃え */
-}
-
-.detail-content {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  padding: 24px 28px;
-}
-
-.detail-emoji {
-  width: clamp(90px, 25vw, 120px);
-  height: clamp(90px, 25vw, 120px);
-  object-fit: contain;
-  animation: bounceIn 0.5s ease;
-  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.15));
-}
-
-.detail-names {
-  text-align: center;
-}
-
-.detail-display-name {
-  font-size: clamp(36px, 10vw, 48px);
-  font-weight: 900;
-  color: #0d2e4f;
-  letter-spacing: 0.08em;
-  line-height: 1.1;
-}
-
-.detail-name {
-  font-size: clamp(20px, 5vw, 26px);
-  color: #1a4a7a;
-  margin-top: 6px;
-  letter-spacing: 0.1em;
-}
-
-.detail-description-box {
-  background: rgba(255, 255, 255, 0.75);
-  border-radius: 20px;
-  padding: 18px 22px;
-  width: 100%;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
-}
-
-.detail-description {
-  font-size: clamp(16px, 4.5vw, 20px);
-  color: #1a4a7a;
-  line-height: 1.9;
-  text-align: center;
-}
-
-.detail-badge {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.6);
-  border-radius: 50px;
-  padding: 8px 20px;
-}
-
-.detail-badge-icon {
-  font-size: 20px;
-}
-
-.detail-badge-text {
-  font-size: 16px;
-  font-weight: bold;
-  color: #2e7d32;
-}
-
-/* === FishCard クリック可能スタイル === */
-.fish-card--clickable {
-  cursor: pointer;
-  transition: transform 0.15s, box-shadow 0.15s;
-}
-
-.fish-card--clickable:active {
-  transform: scale(0.93);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
-}
-
-/* ============================================================
-   難易度ごとの海のテーマ（プレイ画面）
-   shallow: 光あふれる浅瀬 / reef: サンゴ礁の青緑 / deep: 光る深海
-   ============================================================ */
-.play-screen {
-  overflow: hidden;
-  isolation: isolate;
-}
-
-.play-screen > * { position: relative; z-index: 1; }
-.play-screen > .sea-decor,
-.play-screen > .success-overlay { position: absolute; }
-.play-screen > .success-overlay { z-index: 5; }
-
+/* --- 背景の飾り（光の帯・のぼる泡） --- */
 .sea-decor {
   inset: 0;
   z-index: 0;
@@ -908,7 +961,6 @@ body {
   overflow: hidden;
 }
 
-/* 水面から差し込む光の帯 */
 .sea-rays {
   position: absolute;
   top: -10%;
@@ -932,12 +984,11 @@ body {
   to   { transform: translateX(4%) skewX(3deg); }
 }
 
-/* 下から上へのぼる小さな泡・光の粒 */
 .sea-particle {
   position: absolute;
   bottom: -24px;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), rgba(255,255,255,0.25) 60%, transparent 70%);
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.25) 60%, transparent 70%);
   border: 1px solid rgba(255, 255, 255, 0.5);
   animation-name: particleRise;
   animation-timing-function: linear;
@@ -953,51 +1004,15 @@ body {
   100% { transform: translate(-6px, -110vh); opacity: 0; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sea-rays, .sea-particle { animation: none; }
-}
-
-/* ステージ名バッジ */
-.stage-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 16px 6px 10px;
-  border-radius: 999px;
-  font-size: clamp(13px, 3.6vw, 15px);
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  background: rgba(255, 255, 255, 0.55);
-  color: #0d2e4f;
-  border: 2px solid rgba(255, 255, 255, 0.8);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-  backdrop-filter: blur(6px);
-}
-
-.stage-badge-emoji { font-size: 1.25em; line-height: 1; }
-
-/* いま入力するマス：やさしく光って「ここだよ」と知らせる */
-.name-slot--current {
-  border-style: solid;
-  border-color: rgba(255, 255, 255, 0.95);
-  animation: slotGlow 1.4s ease-in-out infinite;
-}
-
-@keyframes slotGlow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.0); }
-  50%      { box-shadow: 0 0 14px 3px rgba(255, 255, 255, 0.75); }
-}
-
-.name-slot-hint { animation: fadeIn 0.4s ease; }
-
-/* ---- shallow：はじめてのうみ ---- */
+/* ---- テーマ：はじめてのうみ（光あふれる浅瀬） ---- */
 .play-screen--shallow {
   background:
     radial-gradient(ellipse 120% 40% at 50% 0%, rgba(255, 255, 255, 0.7), transparent 70%),
     linear-gradient(180deg, #8fdcff 0%, #5cc6f2 45%, #3aa8e0 80%, #f3dfae 100%);
 }
+.play-screen--shallow .stage-badge-icon { background: #ffb23c; }
 
-/* ---- reef：おさかなたんけん ---- */
+/* ---- テーマ：おさかなたんけん（サンゴ礁） ---- */
 .play-screen--reef {
   background:
     radial-gradient(ellipse 120% 35% at 50% 0%, rgba(160, 255, 240, 0.45), transparent 70%),
@@ -1006,19 +1021,16 @@ body {
     linear-gradient(180deg, #2ec4c9 0%, #1497b8 50%, #0b6c95 100%);
 }
 .play-screen--reef .sea-rays { opacity: 0.6; }
-.play-screen--reef .play-title { color: #fff; text-shadow: 0 2px 6px rgba(0, 40, 70, 0.4); }
-.play-screen--reef .fish-display { background: rgba(255, 255, 255, 0.35); border: 2px solid rgba(255,255,255,0.6); }
-.play-screen--reef .name-slot--empty { background: rgba(255, 255, 255, 0.25); border-color: rgba(255, 255, 255, 0.55); }
-.play-screen--reef .name-slot-hint { color: rgba(255, 255, 255, 0.6); }
-.play-screen--reef .bubble-button {
-  background: linear-gradient(145deg, #5ff0d6, #0f9fb0);
-}
+.play-screen--reef .stage-badge-icon { background: #ff7d9c; }
+.play-screen--reef .bubble-button { --b1: #9ff7e4; --b2: #0fa3a8; }
+.play-screen--reef .name-slot--empty { background: rgba(255, 255, 255, 0.3); border-color: rgba(255, 255, 255, 0.7); }
+.play-screen--reef .name-slot-hint { color: rgba(11, 42, 91, 0.35); }
 
-/* ---- deep：しんかいチャレンジ ---- */
+/* ---- テーマ：しんかいチャレンジ（光る深海） ---- */
 .play-screen--deep {
   background:
     radial-gradient(ellipse 90% 30% at 50% 0%, rgba(70, 120, 220, 0.35), transparent 70%),
-    radial-gradient(circle at 50% 42%, rgba(80, 200, 255, 0.12), transparent 45%),
+    radial-gradient(circle at 50% 38%, rgba(80, 200, 255, 0.18), transparent 45%),
     linear-gradient(180deg, #0b1f4a 0%, #071237 45%, #03061a 100%);
 }
 .play-screen--deep .sea-rays { opacity: 0.12; }
@@ -1037,68 +1049,324 @@ body {
   100% { transform: translate(6px, -110vh); opacity: 0; }
 }
 
-.play-screen--deep .stage-badge {
-  background: rgba(20, 40, 90, 0.6);
-  color: #bff6ff;
-  border-color: rgba(120, 220, 255, 0.5);
-  box-shadow: 0 0 16px rgba(80, 200, 255, 0.35);
-}
-.play-screen--deep .play-title {
-  color: #e6fbff;
-  text-shadow: 0 0 12px rgba(100, 220, 255, 0.6);
-}
+.play-screen--deep .stage-badge-icon { background: #2bd7ff; color: var(--ink); }
+.play-screen--deep .play-title { text-shadow: 0 4px 0 var(--ink), 0 0 18px rgba(100, 220, 255, 0.7); }
+/* 深海のまど：ガラスの奥が暗く、魚がライトに照らされている */
 .play-screen--deep .fish-display {
-  background: radial-gradient(circle, rgba(120, 220, 255, 0.28), rgba(20, 40, 90, 0.35) 70%);
-  border: 2px solid rgba(120, 220, 255, 0.4);
-  box-shadow: 0 0 30px rgba(80, 200, 255, 0.35), inset 0 0 20px rgba(120, 220, 255, 0.2);
+  background:
+    radial-gradient(ellipse 60% 30% at 38% 22%, rgba(255, 255, 255, 0.35), transparent 70%),
+    radial-gradient(circle at 50% 55%, #4fb6e6 0%, #1a3f8f 55%, #08143d 100%);
 }
-.play-screen--deep .fish-emoji-large { filter: drop-shadow(0 0 10px rgba(150, 230, 255, 0.6)); }
+.play-screen--deep .fish-emoji-large { filter: drop-shadow(0 0 12px rgba(150, 230, 255, 0.8)); }
 .play-screen--deep .name-slot--empty {
-  background: rgba(20, 40, 90, 0.5);
-  border-color: rgba(120, 220, 255, 0.45);
+  background: rgba(30, 60, 130, 0.55);
+  border-color: rgba(127, 243, 255, 0.55);
 }
-.play-screen--deep .name-slot--current { border-color: #7ff3ff; }
+.play-screen--deep .name-slot--current { background: rgba(30, 60, 130, 0.85); border-color: #7ff3ff; }
 .play-screen--deep .name-slot-hint { color: rgba(170, 240, 255, 0.55); }
-.play-screen--deep .name-slot--filled {
-  background: rgba(220, 250, 255, 0.95);
-  border-color: #4fe3ff;
-  box-shadow: 0 0 12px rgba(80, 220, 255, 0.6);
-}
 .play-screen--deep .bubble-button {
-  background: radial-gradient(circle at 32% 28%, #9ffcff 0%, #2bb7e6 35%, #3a3fb8 100%);
-  border-color: rgba(170, 245, 255, 0.85);
-  text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+  --b1: #b5fdff;
+  --b2: #3a5fd6;
   box-shadow:
-    0 0 16px rgba(80, 220, 255, 0.55),
-    inset 0 2px 6px rgba(255, 255, 255, 0.5);
+    inset 0 -6px 0 rgba(11, 42, 91, 0.3),
+    0 4px 0 var(--ink),
+    0 0 18px rgba(80, 220, 255, 0.55);
 }
-.play-screen--deep .bubble-button--selected {
-  background: linear-gradient(145deg, #3c4a6e, #2a3350);
-  box-shadow: none;
-}
-.play-screen--deep .success-overlay { background: rgba(5, 12, 40, 0.72); }
-.play-screen--deep .success-text { color: #ffe36e; text-shadow: 0 0 18px rgba(255, 220, 90, 0.8); }
+.play-screen--deep .success-overlay { background: radial-gradient(circle, rgba(10, 30, 80, 0.85), rgba(3, 6, 26, 0.7)); }
 
 /* ============================================================
-   難易度カードのテーマ色
+   はっけん画面 — 見せ場②：回る光
    ============================================================ */
-.difficulty-card--shallow { background: linear-gradient(135deg, rgba(143, 220, 255, 0.35), rgba(58, 168, 224, 0.2)); }
-.difficulty-card--reef    { background: linear-gradient(135deg, rgba(46, 196, 201, 0.35), rgba(255, 120, 150, 0.18)); }
-.difficulty-card--deep    {
-  background: linear-gradient(135deg, rgba(11, 31, 74, 0.9), rgba(3, 6, 26, 0.9));
-  border-color: rgba(120, 220, 255, 0.4);
-  box-shadow: inset 0 0 18px rgba(80, 200, 255, 0.18);
+.found-screen {
+  background: radial-gradient(circle at 50% 38%, #fff6c9 0%, #ffd24d 45%, #ff9f2e 100%);
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  padding: 40px 24px 34px;
+  isolation: isolate;
 }
-.difficulty-card--active { border-color: #ffc832; box-shadow: 0 0 0 2px rgba(255, 200, 50, 0.4); }
 
-.difficulty-card-hint {
+.found-burst {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  width: 200vmax;
+  height: 200vmax;
+  margin: -100vmax 0 0 -100vmax;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.45) 0deg 9deg,
+    rgba(255, 255, 255, 0) 9deg 22.5deg
+  );
+  mask-image: radial-gradient(circle, #000 0%, transparent 38%);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 38%);
+  animation: spin 24s linear infinite;
+  z-index: -1;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.found-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: -1;
+}
+
+.found-confetti span {
+  position: absolute;
+  top: -20px;
+  width: 10px;
+  height: 16px;
+  border-radius: 3px;
+  border: 1.5px solid var(--ink);
+  animation-name: confettiFall;
+  animation-timing-function: cubic-bezier(.3, .2, .6, 1);
+  animation-fill-mode: both;
+  animation-iteration-count: 1;
+}
+
+@keyframes confettiFall {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(105vh) rotate(540deg); opacity: 1; }
+}
+
+.found-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.found-heading {
+  font-size: clamp(38px, 11.5vw, 52px);
+  font-weight: 900;
+  color: var(--foam);
+  letter-spacing: 0.04em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 12px var(--ink);
+  text-shadow: 0 7px 0 var(--ink);
+  transform: rotate(-4deg);
+  animation: popIn 0.5s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+
+.found-stage {
+  width: clamp(150px, 44vw, 190px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 40%, #ffffff 0%, #fff3c2 70%);
+  border: 4px solid var(--ink);
+  box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.6), 0 7px 0 4px var(--ink);
+  animation: popIn 0.55s 0.1s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+
+.found-fish {
+  width: 70%;
+  height: 70%;
+  object-fit: contain;
+  animation: swim-bob 2.6s ease-in-out infinite;
+}
+
+.found-nameplate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 180px;
+  padding: 6px 28px 8px;
+  background: var(--foam);
+  border: 4px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 0 5px 0 var(--ink);
+  animation: popIn 0.5s 0.2s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+
+.found-fish-name {
+  font-size: clamp(36px, 10vw, 46px);
+  font-weight: 900;
+  color: var(--ink);
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+}
+
+.found-ribbon {
+  position: absolute;
+  top: -16px;
+  right: -14px;
+  background: var(--coral);
+  color: var(--foam);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  box-shadow: 0 3px 0 var(--ink);
+  transform: rotate(10deg);
+}
+
+.found-message {
+  font-size: clamp(16px, 4.6vw, 19px);
+  font-weight: 800;
+  color: var(--ink);
+  text-align: center;
+}
+
+.found-buttons {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ============================================================
+   ずかん詳細画面
+   ============================================================ */
+.detail-screen {
+  background:
+    radial-gradient(ellipse 120% 40% at 50% 0%, rgba(120, 220, 255, 0.45), transparent 70%),
+    linear-gradient(180deg, #1793d6 0%, #0d5fa8 55%, #082f6b 100%);
+}
+
+.detail-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 20px 36px;
+}
+
+.zukan-card {
+  width: 100%;
+  max-width: 360px;
+  background: #fffaf0;
+  border: 4px solid var(--ink);
+  border-radius: 30px;
+  box-shadow: 0 8px 0 var(--ink), 0 20px 30px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  animation: popIn 0.4s cubic-bezier(.3, 1.6, .5, 1);
+}
+
+.zukan-tank {
+  position: relative;
+  height: 190px;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 15%, rgba(255, 255, 255, 0.7), transparent 70%),
+    linear-gradient(180deg, #a8e7ff 0%, #4fbdf0 75%, #f3dfae 75%, #e8cc8c 100%);
+  border-bottom: 4px solid var(--ink);
+}
+
+.detail-fish {
+  width: 58%;
+  max-height: 140px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 6px rgba(11, 42, 91, 0.25));
+  animation: swim-bob 3s ease-in-out infinite;
+}
+
+/* はっけんずみ の はんこ */
+.zukan-stamp {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 10px 4px 7px;
+  border: 3px solid var(--red);
+  border-radius: 10px;
+  color: var(--red);
+  background: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+  font-weight: 900;
+  transform: rotate(-10deg);
+}
+
+.zukan-body {
+  padding: 18px 22px 24px;
+  text-align: center;
+}
+
+.detail-display-name {
+  font-size: clamp(36px, 10vw, 44px);
+  font-weight: 900;
+  color: var(--ink);
+  letter-spacing: 0.1em;
+  line-height: 1.1;
+}
+
+.detail-name {
   display: inline-block;
   margin-top: 8px;
-  padding: 2px 10px;
+  padding: 2px 16px;
+  font-size: clamp(18px, 5vw, 22px);
+  font-weight: 900;
+  color: var(--foam);
+  background: var(--sea);
+  border: 3px solid var(--ink);
   border-radius: 999px;
-  font-size: clamp(11px, 3vw, 13px);
-  font-weight: 700;
-  color: #0d2e4f;
-  background: rgba(255, 255, 255, 0.85);
+  letter-spacing: 0.12em;
 }
-.difficulty-card--deep .difficulty-card-hint { background: #7ff3ff; }
+
+.detail-description {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 3px dashed rgba(11, 42, 91, 0.2);
+  font-size: clamp(16px, 4.4vw, 18px);
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.9;
+  text-align: left;
+}
+
+/* === 魚カード（現在は未使用だが残しておく） === */
+.fish-card {
+  background: var(--foam);
+  border: var(--rim);
+  border-radius: 18px;
+  padding: 12px 8px 10px;
+  text-align: center;
+  box-shadow: 0 4px 0 var(--ink);
+}
+.fish-card-image { width: 40px; height: 40px; object-fit: contain; margin-bottom: 6px; }
+.fish-card-name { font-size: 15px; font-weight: 900; color: var(--ink); }
+.fish-card--clickable { cursor: pointer; }
+.fish-card--clickable:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+
+/* ============================================================
+   共通アニメーション
+   ============================================================ */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes pop {
+  0%   { transform: scale(0.4) rotate(-8deg); }
+  65%  { transform: scale(1.25) rotate(4deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes popIn {
+  0%   { scale: 0.3; opacity: 0; }
+  100% { scale: 1; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .found-confetti { display: none; }
+  /* 魚が泳ぐ動きはゲームの中身なので止めない（止めると画面外に固まってしまう） */
+  .swimming-fish-wrapper {
+    animation-duration: var(--swim-duration) !important;
+    animation-iteration-count: infinite !important;
+  }
+}
