@@ -1831,3 +1831,88 @@ button:focus-visible {
   gap: 8px;
 }
 .home-footer .zukan-button { width: 80px; }
+
+/* ============================================================
+   ホーム：探検潜水艦（見つけた魚とは関係なく、いつも泳ぐ）
+   ============================================================ */
+.sub-wrapper {
+  position: absolute;
+  top: 12%;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+  animation: sub-cruise 30s linear infinite;
+}
+
+/* いつも左→右へ進む（反転すると船体の文字が鏡文字になるため）。
+   右へ消えたら また左から あらわれる。少し上下に うねりながら、魚よりゆっくり */
+@keyframes sub-cruise {
+  0%   { transform: translate(-190px, 0); }
+  30%  { transform: translate(calc(min(100vw, 480px) * 0.25), 36px); }
+  65%  { transform: translate(calc(min(100vw, 480px) * 0.6), -10px); }
+  100% { transform: translate(min(100vw, 480px), 24px); }
+}
+
+.submarine {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  pointer-events: all;
+  width: clamp(140px, 42vw, 180px);
+  filter: drop-shadow(0 8px 10px rgba(11, 42, 91, 0.25));
+  animation: subBob 4.2s ease-in-out infinite;
+}
+
+.submarine-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+/* ゆったり上下にゆれて、少し かたむく */
+@keyframes subBob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%      { transform: translateY(-10px) rotate(2deg); }
+}
+
+/* タップ：ぴょんと はねる */
+.submarine--hop { animation: subHop 0.6s cubic-bezier(.3, 1.4, .5, 1); }
+
+@keyframes subHop {
+  0%   { transform: translateY(0) rotate(0); }
+  35%  { transform: translateY(-26px) rotate(-6deg) scale(1.08); }
+  70%  { transform: translateY(4px) rotate(2deg) scale(0.97); }
+  100% { transform: translateY(0) rotate(0); }
+}
+
+/* スクリューの うしろから出る泡 */
+.sub-bubble {
+  position: absolute;
+  left: 2%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.3) 60%, transparent 72%);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  opacity: 0;
+  animation: subBubble 2.2s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes subBubble {
+  0%   { transform: translate(0, 0) scale(0.6); opacity: 0; }
+  15%  { opacity: 0.9; }
+  100% { transform: translate(-46px, -34px) scale(1.2); opacity: 0; }
+}
+
+.submarine--hop .sub-bubble { animation-duration: 0.9s; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* 潜水艦の移動はホームの中身なので止めない（止めると画面外に固まってしまう） */
+  .sub-wrapper {
+    animation-duration: 30s !important;
+    animation-iteration-count: infinite !important;
+  }
+}

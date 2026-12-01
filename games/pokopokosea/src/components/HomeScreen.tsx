@@ -3,6 +3,7 @@ import type { Fish } from '../types';
 import { FISH_MASTER } from '../data/fishMaster';
 import { getCurrentSeaLevel } from '../hooks/useGameState';
 import { SwimmingFish } from './SwimmingFish';
+import { Submarine } from './Submarine';
 import { Icon } from './Icon';
 
 interface Props {
@@ -70,6 +71,7 @@ export function HomeScreen({ discoveredFishIds, onStartPlay, onFishClick, onOpen
       </header>
 
       <div className="sea-area">
+        <Submarine />
         {discoveredFish.length === 0 ? (
           <div className="empty-sea">
             <p className="empty-message">うみは まだ からっぽ。<br />さかなを さがしに いこう！</p>
