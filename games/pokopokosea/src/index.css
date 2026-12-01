@@ -791,19 +791,22 @@ button:focus-visible {
 
 /* --- 名前のマス --- */
 .name-slots {
+  --n: 3;
+  /* 画面幅から1マスの最大幅を計算し、長い名前（9文字など）でも1行に収める */
+  --slot-fit: calc((min(100vw, 480px) - 36px - (var(--n) - 1) * 6px) / var(--n));
   display: flex;
-  gap: 8px;
+  gap: 6px;
   justify-content: center;
 }
 
 .name-slot {
-  width: clamp(48px, 13vw, 58px);
-  height: clamp(54px, 14.5vw, 64px);
-  border-radius: 16px;
+  width: min(clamp(48px, 13vw, 58px), var(--slot-fit));
+  height: min(clamp(54px, 14.5vw, 64px), calc(var(--slot-fit) * 1.15));
+  border-radius: min(16px, calc(var(--slot-fit) * 0.28));
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(26px, 7vw, 32px);
+  font-size: min(clamp(26px, 7vw, 32px), calc(var(--slot-fit) * 0.62));
   font-weight: 900;
   transition: background 0.15s;
 }
@@ -1185,7 +1188,9 @@ button:focus-visible {
 }
 
 .found-fish-name {
-  font-size: clamp(36px, 10vw, 46px);
+  --len: 3;
+  font-size: min(clamp(36px, 10vw, 46px), calc((min(100vw, 480px) - 140px) / var(--len) / 1.14));
+  white-space: nowrap;
   font-weight: 900;
   color: var(--ink);
   letter-spacing: 0.14em;
@@ -1294,7 +1299,9 @@ button:focus-visible {
 }
 
 .detail-display-name {
-  font-size: clamp(36px, 10vw, 44px);
+  --len: 3;
+  font-size: min(clamp(36px, 10vw, 44px), calc((min(100vw, 480px) - 100px) / var(--len) / 1.1));
+  white-space: nowrap;
   font-weight: 900;
   color: var(--ink);
   letter-spacing: 0.1em;
@@ -1369,4 +1376,136 @@ button:focus-visible {
     animation-duration: var(--swim-duration) !important;
     animation-iteration-count: infinite !important;
   }
+}
+
+/* ============================================================
+   レア深海魚
+   ============================================================ */
+
+/* 泡が多いとき（名前の長いレア魚）は少し小さく詰める */
+.bubble-area--dense { gap: 10px; }
+.bubble-area--dense .bubble-button {
+  width: clamp(54px, 14.5vw, 64px);
+  height: clamp(54px, 14.5vw, 64px);
+  font-size: clamp(24px, 6.6vw, 29px);
+}
+.play-screen:has(.bubble-area--dense) .fish-display {
+  width: clamp(140px, 40vw, 180px);
+  margin: 14px 0 10px;
+}
+.play-screen:has(.bubble-area--dense) { gap: 14px; }
+
+/* 「レアな さかなが あらわれた！」 */
+.rare-alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: clamp(14px, 3.9vw, 16px);
+  font-weight: 900;
+  color: var(--ink);
+  background: linear-gradient(90deg, #ffe680, var(--sun), #ffe680);
+  border: 3px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink), 0 0 22px rgba(255, 210, 80, 0.7);
+  animation: popIn 0.45s cubic-bezier(.3, 1.6, .5, 1) both, rareGlow 1.6s 0.45s ease-in-out infinite;
+}
+.rare-alert svg { color: var(--coral); }
+
+@keyframes rareGlow {
+  0%, 100% { box-shadow: 0 3px 0 var(--ink), 0 0 14px rgba(255, 210, 80, 0.5); }
+  50%      { box-shadow: 0 3px 0 var(--ink), 0 0 30px rgba(255, 210, 80, 0.95); }
+}
+
+/* レアのときは まどのわくが 虹色に光る */
+.play-screen--rare .fish-display {
+  box-shadow:
+    inset 0 0 0 3px var(--ink),
+    inset 0 -10px 18px rgba(11, 42, 91, 0.25),
+    0 0 0 12px #ffd25a,
+    0 0 0 15px #d99a1a,
+    0 0 0 18px var(--ink),
+    0 8px 0 18px var(--ink),
+    0 0 50px 26px rgba(190, 120, 255, 0.55);
+}
+@keyframes rareHalo {
+  0%, 100% { filter: drop-shadow(0 0 10px rgba(190, 120, 255, 0.7)); }
+  50%      { filter: drop-shadow(0 0 22px rgba(255, 210, 120, 0.9)); }
+}
+.play-screen--rare .fish-display { animation: rareHalo 1.8s ease-in-out infinite; }
+
+/* はっけん画面（レア）：夜の海のような むらさき＋金 */
+.found-screen--rare {
+  background: radial-gradient(circle at 50% 38%, #7a5cff 0%, #3a1f8f 50%, #12063d 100%);
+}
+.found-screen--rare .found-burst {
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 225, 120, 0.4) 0deg 9deg,
+    rgba(255, 225, 120, 0) 9deg 22.5deg
+  );
+}
+.found-screen--rare .found-heading { color: var(--sun); }
+.found-screen--rare .found-stage {
+  background: radial-gradient(circle at 50% 40%, #6fd3ff 0%, #1a3f8f 65%, #08143d 100%);
+  box-shadow: 0 0 0 8px rgba(255, 225, 120, 0.55), 0 7px 0 4px var(--ink), 0 0 40px 10px rgba(255, 225, 120, 0.5);
+}
+.found-screen--rare .found-fish { filter: drop-shadow(0 0 12px rgba(150, 230, 255, 0.8)); }
+.found-screen--rare .found-message { color: var(--foam); }
+.found-screen--rare .found-ribbon { background: #b58cff; }
+
+.found-rare-label {
+  padding: 4px 16px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  background: var(--sun);
+  border: 3px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  animation: popIn 0.4s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+
+/* ずかん（レア）：深海の水そう */
+.zukan-tank--deep {
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 50%, rgba(80, 200, 255, 0.35), transparent 70%),
+    linear-gradient(180deg, #13306e 0%, #071237 100%);
+}
+.zukan-tank--deep .detail-fish { filter: drop-shadow(0 0 12px rgba(150, 230, 255, 0.6)); }
+
+.zukan-rare {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 10px 3px 7px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--ink);
+  background: var(--sun);
+  border: 2.5px solid var(--ink);
+}
+
+.difficulty-card-rare {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: clamp(11px, 3vw, 13px);
+  font-weight: 900;
+  color: var(--ink);
+  background: var(--sun);
+  border: 2px solid var(--ink);
+}
+
+/* 細長い魚（リュウグウノツカイ）は、丸いまどの対角線を使って大きく見せる */
+.fish-emoji-large[data-shape="long"],
+.found-fish[data-shape="long"] {
+  width: 100%;
+  height: 100%;
+  rotate: -24deg;
 }

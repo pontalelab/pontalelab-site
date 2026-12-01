@@ -22,7 +22,7 @@ export function FoundScreen({ fish, isNewDiscovery, onPlayAgain, onGoHome }: Pro
   useFishVoice(fish);
 
   return (
-    <div className="screen found-screen">
+    <div className={`screen found-screen ${fish.rare ? 'found-screen--rare' : ''}`}>
       <div className="found-burst" aria-hidden="true" />
       <div className="found-confetti" aria-hidden="true">
         {CONFETTI.map((c, i) => (
@@ -40,13 +40,14 @@ export function FoundScreen({ fish, isNewDiscovery, onPlayAgain, onGoHome }: Pro
       </div>
 
       <div className="found-content">
+        {fish.rare && <p className="found-rare-label">レア しんかいぎょ</p>}
         <p className="found-heading">{isNewDiscovery ? 'はっけん！' : 'またみつけた！'}</p>
         <div className="found-stage">
-          <img className="found-fish" src={`${import.meta.env.BASE_URL}${fish.image}`} alt={fish.name} />
+          <img className="found-fish" data-shape={fish.shape} src={`${import.meta.env.BASE_URL}${fish.image}`} alt={fish.name} />
         </div>
         <div className="found-nameplate">
           {isNewDiscovery && <span className="found-ribbon">NEW</span>}
-          <h2 className="found-fish-name">{fish.name}</h2>
+          <h2 className="found-fish-name" style={{ '--len': fish.name.length } as React.CSSProperties}>{fish.name}</h2>
         </div>
         <p className="found-message">
           {isNewDiscovery ? 'ずかんに なかまが ふえたよ' : 'もう いちど あえたね'}

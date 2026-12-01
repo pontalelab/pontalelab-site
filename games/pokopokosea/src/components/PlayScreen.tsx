@@ -21,6 +21,11 @@ const PARTICLES = Array.from({ length: 14 }, (_, i) => ({
   duration: `${7 + (i % 5) * 1.6}s`,
 }));
 
+// 泡の合計数の上限。名前の長いレア魚でも画面に収まるよう、ダミーの数をここで抑える
+const MAX_BUBBLES = 12;
+// これより泡が多いときは、泡を少し小さくして詰める
+const DENSE_BUBBLES = 10;
+
 const HIRAGANA_POOL = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん'.split('');
 
 function shuffleArray<T>(arr: T[]): T[] {
@@ -47,9 +52,10 @@ function createBubbleLetters(fish: Fish, difficulty: DifficultyLevel): BubbleLet
   }));
 
   const { dummyMin, dummyMax } = difficulty;
-  const dummyCount = dummyMin === dummyMax
+  const rolled = dummyMin === dummyMax
     ? dummyMin
     : dummyMin + Math.floor(Math.random() * (dummyMax - dummyMin + 1));
+  const dummyCount = Math.max(0, Math.min(rolled, MAX_BUBBLES - fish.name.length));
 
   const dummyLetters: BubbleLetter[] = generateDummies(fish.name, dummyCount).map((letter, i) => ({
     id: `dummy-${i}`,
@@ -74,8 +80,10 @@ export function PlayScreen({ fish, difficulty, onFishFound }: Props) {
   const handleLetterTap = (tapped: BubbleLetter) => {
     if (tapped.selected || isSuccess) return;
 
+    // 同じ文字が名前に2回ある（例：りゅうぐうのつかい の「う」）場合でも、
+    // どちらの泡をタップしても正解になるよう、位置ではなく文字で判定する
     const nextIndex = selectedLetters.length;
-    if (tapped.index !== nextIndex) {
+    if (tapped.index < 0 || tapped.letter !== fish.name[nextIndex]) {
       setWrongId(tapped.id);
       setMissCount(c => c + 1);
       setTimeout(() => setWrongId(null), 400);
@@ -103,7 +111,7 @@ export function PlayScreen({ fish, difficulty, onFishFound }: Props) {
   };
 
   return (
-    <div className={`screen play-screen play-screen--${difficulty.theme}`}>
+    <div className={`screen play-screen play-screen--${difficulty.theme} ${fish.rare ? 'play-screen--rare' : ''}`}>
       <div className="sea-decor" aria-hidden="true">
         <div className="sea-rays" />
         {PARTICLES.map((p, i) => (
@@ -126,6 +134,14 @@ export function PlayScreen({ fish, difficulty, onFishFound }: Props) {
         {difficulty.name}
       </div>
 
+      {fish.rare && (
+        <p className="rare-alert">
+          <Icon name="star" size={18} />
+          レアな さかなが あらわれた！
+          <Icon name="star" size={18} />
+        </p>
+      )}
+
       <h2 className="play-title">なんというさかな？</h2>
 
       <div className="fish-display">
@@ -137,12 +153,13 @@ export function PlayScreen({ fish, difficulty, onFishFound }: Props) {
         <img
           key={selectedLetters.length}
           className="fish-emoji-large fish-emoji-large--pulse"
+          data-shape={fish.shape}
           src={`${import.meta.env.BASE_URL}${fish.image}`}
           alt={fish.name}
         />
       </div>
 
-      <div className="name-slots">
+      <div className="name-slots" style={{ '--n': fish.name.length } as React.CSSProperties}>
         {fish.name.split('').map((char, i) => (
           <span
             key={i}
@@ -157,7 +174,7 @@ export function PlayScreen({ fish, difficulty, onFishFound }: Props) {
         ))}
       </div>
 
-      <div className="bubble-area">
+      <div className={`bubble-area ${bubbleLetters.length > DENSE_BUBBLES ? 'bubble-area--dense' : ''}`}>
         {bubbleLetters.map((bubble, i) => (
           <span
             key={bubble.id}

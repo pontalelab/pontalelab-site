@@ -7,6 +7,8 @@ export interface Fish {
   image: string;         // 画像ファイル名
   emoji?: string;        // MVPプレースホルダー
   description?: string;  // 図鑑説明文
+  rare?: boolean;
+  shape?: 'long';        // からだが細長い魚。丸いまどの中では大きめ・ななめに表示する        // レア深海魚（しんかいチャレンジで一定確率でだけ出る）
 }
 
 export interface SeaDevelopmentLevel {
@@ -29,6 +31,8 @@ export interface DifficultyLevel {
   hint: HintMode;
   /** プレイ画面の海の見た目 */
   theme: SeaTheme;
+  /** 1問ごとにレア深海魚が出る確率（0〜1）。0なら出ない */
+  rareChance: number;
   rareThreshold: number;
   rarityWeights: Record<string, number>;
 }

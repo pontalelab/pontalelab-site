@@ -25,4 +25,13 @@ export const FISH_MASTER: Fish[] = [
     id: 'saba', name: 'さば', displayName: 'サバ', image: 'saba.png', emoji: '🐟',
     description: 'あおい もようが きれいな おさかな。とても はやく およぐことが できるよ。',
   },
+  // ---- ここから レア深海魚（しんかいチャレンジで たまに でる） ----
+  {
+    id: 'demenigisu', name: 'でめにぎす', displayName: 'デメニギス', image: 'demenigisu.png', rare: true,
+    description: 'あたまが すきとおって いる ふしぎな しんかいぎょ。なかの みどりの めで うえを みて、えさを さがすよ。',
+  },
+  {
+    id: 'ryuguunotsukai', name: 'りゅうぐうのつかい', displayName: 'リュウグウノツカイ', image: 'ryuguunotsukai.png', rare: true, shape: 'long',
+    description: 'ぎんいろの からだが とても ながい しんかいぎょ。5メートルより ながく なる ことも あるよ。',
+  },
 ];

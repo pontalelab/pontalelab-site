@@ -45,6 +45,7 @@ export function DifficultySelectScreen({ currentDifficultyId, onSelect, onBack }
                 </span>
                 <span className="difficulty-card-meta">
                   <span className="difficulty-card-hint">{HINT_LABEL[d.hint]}</span>
+                  {d.rareChance > 0 && <span className="difficulty-card-rare">レアな さかなも</span>}
                   <span className="difficulty-card-age">{d.targetAge}</span>
                 </span>
               </div>
