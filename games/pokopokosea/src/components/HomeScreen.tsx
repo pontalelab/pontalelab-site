@@ -9,6 +9,7 @@ interface Props {
   discoveredFishIds: string[];
   onStartPlay: () => void;
   onFishClick: (fish: Fish) => void;
+  onOpenZukan: () => void;
   onReset: () => void;
 }
 
@@ -18,7 +19,7 @@ const SEA_STYLES: Record<string, { bg: string; image: string; label: string }> =
   coral:   { bg: '#29B5E8', image: `${import.meta.env.BASE_URL}bg-coral.png`,   label: 'さんごのうみ' },
 };
 
-export function HomeScreen({ discoveredFishIds, onStartPlay, onFishClick, onReset }: Props) {
+export function HomeScreen({ discoveredFishIds, onStartPlay, onFishClick, onOpenZukan, onReset }: Props) {
   const [showResetConfirm, setShowResetConfirm] = useState(false);
 
   const seaLevel = getCurrentSeaLevel(discoveredFishIds.length);
@@ -81,6 +82,10 @@ export function HomeScreen({ discoveredFishIds, onStartPlay, onFishClick, onRese
       </div>
 
       <footer className="home-footer">
+        <button className="g-btn g-btn--sea g-btn--xl zukan-button" onClick={onOpenZukan} aria-label="ずかんを みる">
+          <Icon name="book" size={30} />
+          <span className="zukan-button-label">ずかん</span>
+        </button>
         <button className="g-btn g-btn--coral g-btn--xl start-button" onClick={onStartPlay}>
           <Icon name="search" size={28} />
           さかなを さがす

@@ -16,7 +16,8 @@ export type IconName =
   | 'fish'
   | 'wave'
   | 'coral'
-  | 'lantern';
+  | 'lantern'
+  | 'book';
 
 /** 難易度（海のテーマ）ごとのアイコン */
 export const STAGE_ICON: Record<SeaTheme, IconName> = {
@@ -139,6 +140,12 @@ const PATHS: Record<IconName, JSX.Element> = {
     <g {...STROKE}>
       <path d="M12 21v-7M12 14l-4-3.5V6M12 14l4-4V5M8 10.5L5 8.5V5.5M16 10l3-2V5" />
       <path d="M6 21h12" />
+    </g>
+  ),
+  book: (
+    <g {...STROKE}>
+      <path d="M12 6.5C10 5 7 4.6 3.5 5v13c3.5-.4 6.5 0 8.5 1.5 2-1.5 5-1.9 8.5-1.5V5C17 4.6 14 5 12 6.5z" fill="currentColor" fillOpacity="0.25" />
+      <path d="M12 6.5v13" />
     </g>
   ),
   lantern: (

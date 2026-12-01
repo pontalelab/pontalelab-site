@@ -44,6 +44,8 @@ export function useGameState() {
   });
   const [isNewDiscovery, setIsNewDiscovery] = useState(false);
   const [selectedFish, setSelectedFish] = useState<Fish | null>(null);
+  // 図鑑の詳細をどこから開いたか（もどるボタンで元の画面に帰るため）
+  const [detailReturn, setDetailReturn] = useState<'HOME' | 'ZUKAN'>('HOME');
   const rareMissStreak = useRef(0);
 
   const pickFish = (difficulty: DifficultyLevel) => {
@@ -94,11 +96,22 @@ export function useGameState() {
 
   const openDetail = (fish: Fish) => {
     setSelectedFish(fish);
+    setDetailReturn(screen === 'ZUKAN' ? 'ZUKAN' : 'HOME');
     setScreen('DETAIL');
   };
 
   const closeDetail = () => {
     setSelectedFish(null);
+    setScreen(detailReturn);
+  };
+
+  const openZukan = () => {
+    setScreen('ZUKAN');
+  };
+
+  /** プレイを途中でやめてホームにもどる（その問題は記録しない） */
+  const quitPlay = () => {
+    setCurrentFish(null);
     setScreen('HOME');
   };
 
@@ -126,6 +139,8 @@ export function useGameState() {
     goHome,
     openDetail,
     closeDetail,
+    openZukan,
+    quitPlay,
     resetGame,
   };
 }

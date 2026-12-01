@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import type { Fish, BubbleLetter, DifficultyLevel } from '../types';
 import { useSoundEffect } from '../hooks/useSoundEffect';
 import { Icon, STAGE_ICON } from './Icon';
+import { speak } from '../hooks/speech';
 
 interface Props {
   fish: Fish;
   difficulty: DifficultyLevel;
   onFishFound: (fishId: string) => void;
+  onQuit: () => void;
 }
 
 // ヒントなし・1文字ヒントのモードでも、同じマスで何度かまちがえたら
@@ -32,7 +34,11 @@ const RARE_SHADOW_MS = 2600;
 const RARE_REVEAL_MS = 1100;
 type IntroPhase = 'shadow' | 'reveal' | 'done';
 
-const HIRAGANA_POOL = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん'.split('');
+// ダミーに使う文字。清音だけだと「濁点や小さい文字＝正解」と見抜けてしまうので、
+// 名前にふくまれる種類の文字は、ダミーにも必ず混ぜる
+const SEION = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん'.split('');
+const DAKUTEN = 'がぎぐげござじずぜぞだでどばびぶべぼぱぴぷぺぽ'.split('');
+const SMALL = 'ゃゅょっ'.split('');
 
 function shuffleArray<T>(arr: T[]): T[] {
   const result = [...arr];
@@ -44,9 +50,23 @@ function shuffleArray<T>(arr: T[]): T[] {
 }
 
 function generateDummies(fishName: string, count: number): string[] {
+  if (count <= 0) return [];
   const nameChars = new Set(fishName.split(''));
-  const available = HIRAGANA_POOL.filter(c => !nameChars.has(c));
-  return shuffleArray(available).slice(0, count);
+  const notInName = (c: string) => !nameChars.has(c);
+  const picked: string[] = [];
+  const take = (pool: string[]) => {
+    const c = shuffleArray(pool.filter(x => notInName(x) && !picked.includes(x)))[0];
+    if (c && picked.length < count) picked.push(c);
+  };
+
+  // 名前に濁点・半濁点の文字があれば、ダミーにも1つ入れる（「ぐ」があるのに濁点がひとつだけ、を防ぐ）
+  if (fishName.split('').some(c => DAKUTEN.includes(c))) take(DAKUTEN);
+  // 名前に小さい文字（ゃゅょっ）があれば、ダミーにも1つ入れる
+  if (fishName.split('').some(c => SMALL.includes(c))) take(SMALL);
+
+  // のこりは すべての文字からランダムに
+  const rest = shuffleArray([...SEION, ...DAKUTEN, ...SMALL].filter(c => notInName(c) && !picked.includes(c)));
+  return [...picked, ...rest.slice(0, count - picked.length)];
 }
 
 function createBubbleLetters(fish: Fish, difficulty: DifficultyLevel): BubbleLetter[] {
@@ -73,7 +93,7 @@ function createBubbleLetters(fish: Fish, difficulty: DifficultyLevel): BubbleLet
   return shuffleArray([...nameLetters, ...dummyLetters]);
 }
 
-export function PlayScreen({ fish, difficulty, onFishFound }: Props) {
+export function PlayScreen({ fish, difficulty, onFishFound, onQuit }: Props) {
   const [bubbleLetters, setBubbleLetters] = useState<BubbleLetter[]>(
     () => createBubbleLetters(fish, difficulty),
   );
@@ -93,6 +113,9 @@ export function PlayScreen({ fish, difficulty, onFishFound }: Props) {
 
   const handleLetterTap = (tapped: BubbleLetter) => {
     if (tapped.selected || isSuccess || introPhase !== 'done') return;
+
+    // タップした文字を読み上げる（正解でも まちがいでも、音と形を結びつける）
+    speak(tapped.letter);
 
     // 同じ文字が名前に2回ある（例：りゅうぐうのつかい の「う」）場合でも、
     // どちらの泡をタップしても正解になるよう、位置ではなく文字で判定する
@@ -149,6 +172,10 @@ export function PlayScreen({ fish, difficulty, onFishFound }: Props) {
           />
         ))}
       </div>
+
+      <button className="icon-btn play-back-button" onClick={onQuit} aria-label="ホームに もどる">
+        <Icon name="back" size={26} />
+      </button>
 
       <div className="stage-badge">
         <Icon name={STAGE_ICON[difficulty.theme]} size={20} className="stage-badge-icon" />

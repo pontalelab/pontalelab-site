@@ -6,6 +6,7 @@ import { PlayScreen } from './components/PlayScreen';
 import { Icon } from './components/Icon';
 import { FoundScreen } from './components/FoundScreen';
 import { FishDetailScreen } from './components/FishDetailScreen';
+import { ZukanScreen } from './components/ZukanScreen';
 
 export default function App() {
   const {
@@ -23,6 +24,8 @@ export default function App() {
     goHome,
     openDetail,
     closeDetail,
+    openZukan,
+    quitPlay,
     resetGame,
   } = useGameState();
 
@@ -43,6 +46,7 @@ export default function App() {
           discoveredFishIds={discoveredFishIds}
           onStartPlay={openDifficultySelect}
           onFishClick={openDetail}
+          onOpenZukan={openZukan}
           onReset={resetGame}
         />
       )}
@@ -58,6 +62,7 @@ export default function App() {
           fish={currentFish}
           difficulty={currentDifficulty}
           onFishFound={onFishFound}
+          onQuit={quitPlay}
         />
       )}
       {screen === 'FOUND' && currentFish && (
@@ -66,6 +71,13 @@ export default function App() {
           isNewDiscovery={isNewDiscovery}
           onPlayAgain={playAgain}
           onGoHome={goHome}
+        />
+      )}
+      {screen === 'ZUKAN' && (
+        <ZukanScreen
+          discoveredFishIds={discoveredFishIds}
+          onFishClick={openDetail}
+          onBack={goHome}
         />
       )}
       {screen === 'DETAIL' && selectedFish && (

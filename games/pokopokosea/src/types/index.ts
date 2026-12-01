@@ -1,4 +1,4 @@
-export type Screen = 'HOME' | 'PLAY' | 'FOUND' | 'DETAIL' | 'DIFFICULTY_SELECT';
+export type Screen = 'HOME' | 'PLAY' | 'FOUND' | 'DETAIL' | 'DIFFICULTY_SELECT' | 'ZUKAN';
 
 export interface Fish {
   id: string;
