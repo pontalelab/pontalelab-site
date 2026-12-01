@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import type { Fish, BubbleLetter, DifficultyLevel } from '../types';
 import { useSoundEffect } from '../hooks/useSoundEffect';
 import { Icon, STAGE_ICON } from './Icon';
-import { speak } from '../hooks/speech';
 import { playCorrect, playWrong } from '../hooks/sfx';
 
 interface Props {
@@ -144,9 +143,6 @@ export function PlayScreen({ fish, difficulty, onFishFound, onQuit }: Props) {
 
   const handleLetterTap = (tapped: BubbleLetter) => {
     if (tapped.selected || isSuccess || introPhase !== 'done') return;
-
-    // タップした文字を読み上げる（正解でも まちがいでも、音と形を結びつける）
-    speak(tapped.letter);
 
     // 同じ文字が名前に2回ある（例：りゅうぐうのつかい の「う」）場合でも、
     // どちらの泡をタップしても正解になるよう、位置ではなく文字で判定する
