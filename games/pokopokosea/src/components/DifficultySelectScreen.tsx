@@ -48,7 +48,7 @@ export function DifficultySelectScreen({ currentDifficultyId, onSelect, onBack }
                   <span className="difficulty-card-age">{d.targetAge}</span>
                 </span>
               </div>
-              {isActive && <span className="difficulty-card-badge">まえかい</span>}
+              {isActive && <span className="difficulty-card-badge">ぜんかい</span>}
             </button>
           );
         })}
