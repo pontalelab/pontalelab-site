@@ -36,7 +36,7 @@ export const DIFFICULTY_MASTER: DifficultyLevel[] = [
     dummyMax: 6,
     hint: 'none',
     theme: 'deep',
-    rareChance: 0.2,
+    rareChance: 0.35,
     rareThreshold: 3,
     rarityWeights: { '1': 30, '2': 30, '3': 25, '4': 10, '5': 5 },
   },

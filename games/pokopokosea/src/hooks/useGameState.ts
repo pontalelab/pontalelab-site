@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Screen, Fish, DifficultyLevel } from '../types';
 import { FISH_MASTER } from '../data/fishMaster';
 import { SEA_DEVELOPMENT_MASTER } from '../data/seaDevelopmentMaster';
@@ -11,10 +11,17 @@ function pickPreferUndiscovered(candidates: Fish[], discoveredIds: string[]): Fi
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-/** ふつうの魚から出題。難易度に rareChance があれば、その確率でレア深海魚を出す */
-function selectTargetFish(discoveredIds: string[], difficulty: DifficultyLevel): Fish {
+// この回数つづけてレアが出なかったら、次は必ずレアにする（運が悪くても出会えるように）
+const RARE_PITY_ROUNDS = 3;
+
+/**
+ * ふつうの魚から出題。難易度に rareChance があれば、その確率でレア深海魚を出す。
+ * missStreak は「レアが出せる難易度で、つづけてレアが出なかった回数」。
+ */
+function selectTargetFish(discoveredIds: string[], difficulty: DifficultyLevel, missStreak: number): Fish {
   const rareFish = FISH_MASTER.filter(f => f.rare);
-  if (rareFish.length > 0 && Math.random() < difficulty.rareChance) {
+  const canRare = rareFish.length > 0 && difficulty.rareChance > 0;
+  if (canRare && (missStreak >= RARE_PITY_ROUNDS || Math.random() < difficulty.rareChance)) {
     return pickPreferUndiscovered(rareFish, discoveredIds);
   }
   return pickPreferUndiscovered(FISH_MASTER.filter(f => !f.rare), discoveredIds);
@@ -37,6 +44,15 @@ export function useGameState() {
   });
   const [isNewDiscovery, setIsNewDiscovery] = useState(false);
   const [selectedFish, setSelectedFish] = useState<Fish | null>(null);
+  const rareMissStreak = useRef(0);
+
+  const pickFish = (difficulty: DifficultyLevel) => {
+    const fish = selectTargetFish(discoveredFishIds, difficulty, rareMissStreak.current);
+    if (difficulty.rareChance > 0) {
+      rareMissStreak.current = fish.rare ? 0 : rareMissStreak.current + 1;
+    }
+    return fish;
+  };
 
   const openDifficultySelect = () => {
     setScreen('DIFFICULTY_SELECT');
@@ -45,13 +61,13 @@ export function useGameState() {
   const startPlay = (difficulty: DifficultyLevel) => {
     setCurrentDifficulty(difficulty);
     storageService.save({ lastDifficultyId: difficulty.id });
-    const fish = selectTargetFish(discoveredFishIds, difficulty);
+    const fish = pickFish(difficulty);
     setCurrentFish(fish);
     setScreen('PLAY');
   };
 
   const playAgain = () => {
-    const fish = selectTargetFish(discoveredFishIds, currentDifficulty);
+    const fish = pickFish(currentDifficulty);
     setCurrentFish(fish);
     setScreen('PLAY');
   };
