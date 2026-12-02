@@ -3,18 +3,64 @@
 
 let ctx: AudioContext | null = null;
 
-function audio(): AudioContext | null {
+function createContext(): AudioContext | null {
   try {
     if (!ctx) {
       const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AC) return null;
       ctx = new AC();
     }
-    if (ctx.state === 'suspended') void ctx.resume();
     return ctx;
   } catch {
     return null;
   }
+}
+
+/**
+ * 止まっていたら動かしなおす。
+ * iPhone ではアプリの切りかえや画面ロックのあと 'suspended' のほかに 'interrupted' になることがあり、
+ * 'running' 以外なら すべて resume する。
+ */
+function ensureRunning(ac: AudioContext) {
+  if (ac.state !== 'running') void ac.resume().catch(() => {});
+}
+
+function audio(): AudioContext | null {
+  const ac = createContext();
+  if (ac) ensureRunning(ac);
+  return ac;
+}
+
+/**
+ * 画面のどこかを最初にさわったときに、音の準備を先にすませておく。
+ * （泡を押した瞬間に準備を始めると、スマホでは最初の1〜2回が間に合わず鳴らないため）
+ * iPhone は「操作の中で一度音を鳴らす」と音が出せるようになるので、無音を一瞬だけ鳴らす。
+ */
+function unlock() {
+  const ac = createContext();
+  if (!ac) return;
+  ensureRunning(ac);
+  try {
+    const buf = ac.createBuffer(1, 1, 22050);
+    const src = ac.createBufferSource();
+    src.buffer = buf;
+    src.connect(ac.destination);
+    src.start(0);
+  } catch {
+    // 無音の再生に失敗しても、ゲームは続ける
+  }
+}
+
+if (typeof window !== 'undefined') {
+  // 操作のたびに、止まっていたら動かしなおす（アプリ切りかえ後の復帰もここで行う）
+  const onGesture = () => unlock();
+  window.addEventListener('pointerdown', onGesture, { capture: true, passive: true });
+  window.addEventListener('touchend', onGesture, { capture: true, passive: true });
+  window.addEventListener('keydown', onGesture, { capture: true });
+  // 画面にもどってきたときも動かしなおす
+  const onVisible = () => { if (document.visibilityState === 'visible' && ctx) ensureRunning(ctx); };
+  document.addEventListener('visibilitychange', onVisible);
+  window.addEventListener('pageshow', onVisible);
 }
 
 function tone(

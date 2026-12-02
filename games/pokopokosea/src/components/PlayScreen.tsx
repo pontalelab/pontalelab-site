@@ -272,7 +272,15 @@ export function PlayScreen({ fish, difficulty, onFishFound, onQuit }: Props) {
                 bubble.selected ? 'bubble-button--selected' : '',
                 wrongId === bubble.id ? 'bubble-button--wrong' : '',
               ].filter(Boolean).join(' ')}
-              onClick={() => handleLetterTap(bubble)}
+              // 泡は ふわふわ動いているので、指が ふれた瞬間に反応させる
+              // （離すときに泡がずれていると、ふつうのクリックでは受けつけられないため）
+              onPointerDown={e => {
+                if (e.button !== 0) return;
+                e.preventDefault();
+                handleLetterTap(bubble);
+              }}
+              // キーボード操作（Enter / スペース）のときだけ onClick で反応する（タップとの二重反応をふせぐ）
+              onClick={e => { if (e.detail === 0) handleLetterTap(bubble); }}
               disabled={bubble.selected}
             >
               {bubble.letter}
