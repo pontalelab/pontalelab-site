@@ -115,7 +115,7 @@ export function HomeScreen({ discoveredFishIds, deepSea, onStartPlay, onFishClic
         </button>
       </footer>
 
-      <span className="version-label">v0.0.1</span>
+      <span className="version-label">v0.1.1</span>
 
       {showResetConfirm && (
         <div className="reset-overlay" onClick={() => setShowResetConfirm(false)}>
