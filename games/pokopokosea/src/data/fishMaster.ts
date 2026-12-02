@@ -65,6 +65,22 @@ export const FISH_MASTER: Fish[] = [
     id: 'karei', name: 'かれい', displayName: 'カレイ', image: 'karei.png',
     description: 'ひらめに にて いるけれど、めが からだの みぎがわに ついて いるよ。',
   },
+  {
+    id: 'manbou', name: 'まんぼう', displayName: 'マンボウ', image: 'manbou.png',
+    description: 'まるくて ひらたい おおきな さかな。うみの うえで よこに なって、ひなたぼっこ するよ。',
+  },
+  {
+    id: 'jinbeezame', name: 'じんべえざめ', displayName: 'ジンベエザメ', image: 'jinbeezame.png', shape: 'long',
+    description: 'せかいで いちばん おおきな さかな。ちいさな プランクトンを たべる、やさしい サメだよ。',
+  },
+  {
+    id: 'shiirakansu', name: 'しーらかんす', displayName: 'シーラカンス', image: 'shiirakansu.png',
+    description: 'おおむかしから すがたが ほとんど かわらない「いきた かせき」と よばれる さかな。',
+  },
+  {
+    id: 'naporeon', name: 'なぽれおんふぃっしゅ', displayName: 'ナポレオンフィッシュ', image: 'naporeon.png',
+    description: 'おでこが こぶの ように もりあがった、おおきくて のんびりした さかな。',
+  },
   // ---- ここから レア深海魚（しんかいチャレンジで たまに でる） ----
   {
     id: 'demenigisu', name: 'でめにぎす', displayName: 'デメニギス', image: 'demenigisu.png', rare: true,

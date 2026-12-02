@@ -2253,3 +2253,10 @@ button:focus-visible {
   .found-buttons { gap: 10px; }
   .found-buttons .g-btn--lg { padding-top: 12px; padding-bottom: 12px; }
 }
+
+/* 背の低いスマホでは、プレイ画面のまどと間隔を少し小さくする（レアの札が出ても泡が収まるように） */
+@media (max-height: 720px) {
+  .play-screen { gap: 12px; padding-top: 66px; padding-bottom: 18px; }
+  .fish-display { width: clamp(140px, 40vw, 170px); margin: 14px 0 10px; }
+  .play-screen:has(.bubble-area--dense) .fish-display { width: clamp(120px, 34vw, 150px); }
+}
