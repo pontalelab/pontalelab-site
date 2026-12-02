@@ -14,11 +14,12 @@ const CONFETTI = Array.from({ length: 18 }, (_, i) => ({
 interface Props {
   fish: Fish;
   isNewDiscovery: boolean;
+  newLetters: string[];
   onPlayAgain: () => void;
   onGoHome: () => void;
 }
 
-export function FoundScreen({ fish, isNewDiscovery, onPlayAgain, onGoHome }: Props) {
+export function FoundScreen({ fish, isNewDiscovery, newLetters, onPlayAgain, onGoHome }: Props) {
   useFishVoice(fish);
 
   return (
@@ -52,6 +53,16 @@ export function FoundScreen({ fish, isNewDiscovery, onPlayAgain, onGoHome }: Pro
         <p className="found-message">
           {isNewDiscovery ? 'ずかんに なかまが ふえたよ' : 'もう いちど あえたね'}
         </p>
+        {newLetters.length > 0 && (
+          <div className="found-letters">
+            <span className="found-letters-label">あたらしい ひらがな</span>
+            <span className="found-letters-list">
+              {newLetters.map((c, i) => (
+                <span key={c} className="found-letter" style={{ animationDelay: `${0.5 + i * 0.12}s` }}>{c}</span>
+              ))}
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="found-buttons">

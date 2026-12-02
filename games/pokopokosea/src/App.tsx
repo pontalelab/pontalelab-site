@@ -26,6 +26,7 @@ export default function App() {
     closeDetail,
     returnHomeFromTrip,
     homeDeepSea,
+    newLetters,
     openZukan,
     quitPlay,
     resetGame,
@@ -72,6 +73,7 @@ export default function App() {
         <FoundScreen
           fish={currentFish}
           isNewDiscovery={isNewDiscovery}
+          newLetters={newLetters}
           onPlayAgain={playAgain}
           onGoHome={returnHomeFromTrip}
         />

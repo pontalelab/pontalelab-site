@@ -4,6 +4,7 @@ import { FISH_MASTER } from '../data/fishMaster';
 import { SEA_DEVELOPMENT_MASTER } from '../data/seaDevelopmentMaster';
 import { DIFFICULTY_MASTER } from '../data/difficultyMaster';
 import { storageService } from '../services/storageService';
+import { newLettersFor } from '../utils/hiragana';
 
 function pickPreferUndiscovered(candidates: Fish[], discoveredIds: string[]): Fish {
   const undiscovered = candidates.filter(f => !discoveredIds.includes(f.id));
@@ -52,6 +53,8 @@ export function useGameState() {
   const caughtRareThisTrip = useRef(false);
   // ホームの背景を深海にするか（深海魚を捕まえて戻った直後のホームだけ）
   const [homeDeepSea, setHomeDeepSea] = useState(false);
+  // いま見つけた魚で、ひらがな図鑑に新しく増えた文字
+  const [newLetters, setNewLetters] = useState<string[]>([]);
 
   const pickFish = (difficulty: DifficultyLevel) => {
     const fish = selectTargetFish(discoveredFishIds, difficulty, rareMissStreak.current);
@@ -87,6 +90,7 @@ export function useGameState() {
   const onFishFound = (fishId: string) => {
     if (FISH_MASTER.find(f => f.id === fishId)?.rare) caughtRareThisTrip.current = true;
     const isNew = !discoveredFishIds.includes(fishId);
+    setNewLetters(isNew ? newLettersFor(fishId, discoveredFishIds) : []);
     setIsNewDiscovery(isNew);
     if (isNew) {
       const updated = [...discoveredFishIds, fishId];
@@ -156,6 +160,7 @@ export function useGameState() {
     closeDetail,
     returnHomeFromTrip,
     homeDeepSea,
+    newLetters,
     openZukan,
     quitPlay,
     resetGame,
