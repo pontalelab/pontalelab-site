@@ -24,6 +24,8 @@ export default function App() {
     goHome,
     openDetail,
     closeDetail,
+    returnHomeFromTrip,
+    homeDeepSea,
     openZukan,
     quitPlay,
     resetGame,
@@ -44,6 +46,7 @@ export default function App() {
       {screen === 'HOME' && (
         <HomeScreen
           discoveredFishIds={discoveredFishIds}
+          deepSea={homeDeepSea}
           onStartPlay={openDifficultySelect}
           onFishClick={openDetail}
           onOpenZukan={openZukan}
@@ -70,7 +73,7 @@ export default function App() {
           fish={currentFish}
           isNewDiscovery={isNewDiscovery}
           onPlayAgain={playAgain}
-          onGoHome={goHome}
+          onGoHome={returnHomeFromTrip}
         />
       )}
       {screen === 'ZUKAN' && (

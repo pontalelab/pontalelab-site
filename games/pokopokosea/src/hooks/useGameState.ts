@@ -47,6 +47,11 @@ export function useGameState() {
   // 図鑑の詳細をどこから開いたか（もどるボタンで元の画面に帰るため）
   const [detailReturn, setDetailReturn] = useState<'HOME' | 'ZUKAN'>('HOME');
   const rareMissStreak = useRef(0);
+  // 今回の探検（ホームを出てから戻るまで）で深海魚を捕まえたか。
+  // ふつうの魚と一緒に捕まえていても、1匹でも深海魚がいれば true
+  const caughtRareThisTrip = useRef(false);
+  // ホームの背景を深海にするか（深海魚を捕まえて戻った直後のホームだけ）
+  const [homeDeepSea, setHomeDeepSea] = useState(false);
 
   const pickFish = (difficulty: DifficultyLevel) => {
     const fish = selectTargetFish(discoveredFishIds, difficulty, rareMissStreak.current);
@@ -63,6 +68,7 @@ export function useGameState() {
   const startPlay = (difficulty: DifficultyLevel) => {
     setCurrentDifficulty(difficulty);
     storageService.save({ lastDifficultyId: difficulty.id });
+    caughtRareThisTrip.current = false;
     const fish = pickFish(difficulty);
     setCurrentFish(fish);
     setScreen('PLAY');
@@ -79,6 +85,7 @@ export function useGameState() {
   };
 
   const onFishFound = (fishId: string) => {
+    if (FISH_MASTER.find(f => f.id === fishId)?.rare) caughtRareThisTrip.current = true;
     const isNew = !discoveredFishIds.includes(fishId);
     setIsNewDiscovery(isNew);
     if (isNew) {
@@ -87,6 +94,14 @@ export function useGameState() {
       storageService.save({ discoveredFishIds: updated });
     }
     setScreen('FOUND');
+  };
+
+  /** 探検からホームに戻る。深海魚を捕まえていたら、このときだけ背景を深海にする */
+  const returnHomeFromTrip = () => {
+    setHomeDeepSea(caughtRareThisTrip.current);
+    caughtRareThisTrip.current = false;
+    setCurrentFish(null);
+    setScreen('HOME');
   };
 
   const goHome = () => {
@@ -111,8 +126,7 @@ export function useGameState() {
 
   /** プレイを途中でやめてホームにもどる（その問題は記録しない） */
   const quitPlay = () => {
-    setCurrentFish(null);
-    setScreen('HOME');
+    returnHomeFromTrip();
   };
 
   const resetGame = () => {
@@ -121,6 +135,7 @@ export function useGameState() {
     setCurrentDifficulty(DIFFICULTY_MASTER[0]);
     setCurrentFish(null);
     setSelectedFish(null);
+    setHomeDeepSea(false);
     setScreen('HOME');
   };
 
@@ -139,6 +154,8 @@ export function useGameState() {
     goHome,
     openDetail,
     closeDetail,
+    returnHomeFromTrip,
+    homeDeepSea,
     openZukan,
     quitPlay,
     resetGame,

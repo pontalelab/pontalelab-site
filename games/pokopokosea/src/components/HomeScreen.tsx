@@ -11,6 +11,8 @@ interface Props {
   onStartPlay: () => void;
   onFishClick: (fish: Fish) => void;
   onOpenZukan: () => void;
+  /** 深海魚を捕まえて戻ってきた直後だけ true。背景を深海にする */
+  deepSea: boolean;
   onReset: () => void;
 }
 
@@ -20,7 +22,15 @@ const SEA_STYLES: Record<string, { bg: string; image: string; label: string }> =
   coral:   { bg: '#29B5E8', image: `${import.meta.env.BASE_URL}bg-coral.png`,   label: 'さんごのうみ' },
 };
 
-export function HomeScreen({ discoveredFishIds, onStartPlay, onFishClick, onOpenZukan, onReset }: Props) {
+// 深海の背景に ただよう 光るプランクトン（位置・時間は固定値）
+const DEEP_PARTICLES = Array.from({ length: 18 }, (_, i) => ({
+  left: `${(i * 41 + 7) % 100}%`,
+  size: 4 + ((i * 5) % 9),
+  delay: `${(i * 0.7) % 9}s`,
+  duration: `${9 + (i % 5) * 1.8}s`,
+}));
+
+export function HomeScreen({ discoveredFishIds, deepSea, onStartPlay, onFishClick, onOpenZukan, onReset }: Props) {
   const [showResetConfirm, setShowResetConfirm] = useState(false);
 
   const seaLevel = getCurrentSeaLevel(discoveredFishIds.length);
@@ -34,12 +44,23 @@ export function HomeScreen({ discoveredFishIds, onStartPlay, onFishClick, onOpen
 
   return (
     <div
-      className="screen home-screen"
-      style={{
+      className={`screen home-screen ${deepSea ? 'home-screen--deep' : ''}`}
+      style={deepSea ? undefined : {
         backgroundColor: seaStyle.bg,
         backgroundImage: `url(${seaStyle.image})`,
       }}
     >
+      {deepSea && (
+        <div className="home-deep-decor" aria-hidden="true">
+          {DEEP_PARTICLES.map((p, i) => (
+            <span
+              key={i}
+              className="home-deep-particle"
+              style={{ left: p.left, width: p.size, height: p.size, animationDelay: p.delay, animationDuration: p.duration }}
+            />
+          ))}
+        </div>
+      )}
       <header className="home-hud">
         <button
           className="icon-btn settings-button"
@@ -67,7 +88,7 @@ export function HomeScreen({ discoveredFishIds, onStartPlay, onFishClick, onOpen
             />
           </span>
         </div>
-        <p className="sea-chip">{seaStyle.label}</p>
+        <p className="sea-chip">{deepSea ? 'しんかいの うみ' : seaStyle.label}</p>
       </header>
 
       <div className="sea-area">

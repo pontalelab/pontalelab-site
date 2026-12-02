@@ -1916,3 +1916,67 @@ button:focus-visible {
     animation-iteration-count: infinite !important;
   }
 }
+
+/* ============================================================
+   ホーム：深海の背景（深海魚を捕まえて戻った直後だけ）
+   ============================================================ */
+.home-screen--deep {
+  background:
+    radial-gradient(ellipse 90% 28% at 50% 0%, rgba(70, 120, 220, 0.4), transparent 70%),
+    radial-gradient(ellipse 70% 40% at 50% 55%, rgba(60, 170, 255, 0.12), transparent 70%),
+    linear-gradient(180deg, #0d2a64 0%, #081845 40%, #040b2a 75%, #02051a 100%);
+  isolation: isolate;
+  animation: diveIn 1.2s ease-out both;
+}
+
+/* 戻ってきた瞬間、明るい海から すうっと暗く沈んでいく */
+@keyframes diveIn {
+  from { filter: brightness(1.8) saturate(0.7); }
+  to   { filter: brightness(1) saturate(1); }
+}
+
+.home-deep-decor {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* うっすら差しこむ光 */
+.home-deep-decor::before {
+  content: '';
+  position: absolute;
+  top: -10%;
+  left: -30%;
+  width: 160%;
+  height: 60%;
+  background: repeating-linear-gradient(100deg, transparent 0 50px, rgba(140, 200, 255, 0.07) 80px, transparent 120px);
+  mask-image: linear-gradient(180deg, #000, transparent);
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent);
+}
+
+.home-deep-particle {
+  position: absolute;
+  bottom: -20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(140, 255, 240, 0.95), rgba(80, 200, 255, 0.4) 50%, transparent 72%);
+  box-shadow: 0 0 10px 2px rgba(110, 230, 255, 0.5);
+  opacity: 0;
+  animation-name: plankton;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.home-screen--deep .home-hud,
+.home-screen--deep .sea-area,
+.home-screen--deep .home-footer { position: relative; z-index: 1; }
+
+.home-screen--deep .sea-chip {
+  background: rgba(43, 215, 255, 0.25);
+  border: 2px solid rgba(127, 243, 255, 0.6);
+  color: #bff6ff;
+}
+.home-screen--deep .swimming-fish-img { filter: drop-shadow(0 0 6px rgba(150, 230, 255, 0.45)); }
+.home-screen--deep .empty-message { background: rgba(255, 255, 255, 0.9); }
+.home-screen--deep .version-label { color: rgba(191, 246, 255, 0.5); }
