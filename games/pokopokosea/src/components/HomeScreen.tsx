@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { HOME_BACKGROUNDS, isImageReady, preloadImage } from '../utils/preload';
 import type { Fish } from '../types';
 import { FISH_MASTER } from '../data/fishMaster';
 import { getCurrentSeaLevel } from '../hooks/useGameState';
@@ -17,9 +18,9 @@ interface Props {
 }
 
 const SEA_STYLES: Record<string, { bg: string; image: string; label: string }> = {
-  sand:    { bg: '#C8E6F5', image: `${import.meta.env.BASE_URL}bg-sand.png`,    label: 'すなはまのうみ' },
-  seaweed: { bg: '#68C777', image: `${import.meta.env.BASE_URL}bg-seaweed.png`, label: 'わかめのうみ' },
-  coral:   { bg: '#29B5E8', image: `${import.meta.env.BASE_URL}bg-coral.png`,   label: 'さんごのうみ' },
+  sand:    { bg: '#C8E6F5', image: HOME_BACKGROUNDS.sand,    label: 'すなはまのうみ' },
+  seaweed: { bg: '#68C777', image: HOME_BACKGROUNDS.seaweed, label: 'わかめのうみ' },
+  coral:   { bg: '#29B5E8', image: HOME_BACKGROUNDS.coral,   label: 'さんごのうみ' },
 };
 
 // 深海の背景に ただよう 光るプランクトン（位置・時間は固定値）
@@ -37,6 +38,26 @@ export function HomeScreen({ discoveredFishIds, deepSea, onStartPlay, onFishClic
   const seaStyle = SEA_STYLES[seaLevel.background] ?? SEA_STYLES.sand;
   const discoveredFish = FISH_MASTER.filter(f => discoveredFishIds.includes(f.id));
 
+  // 背景画像：準備済みならすぐ表示。まだなら海の色を先に出しておき、読みこめたら ふわっと出す
+  const bgImage = deepSea ? HOME_BACKGROUNDS.deep : seaStyle.image;
+  const [bgReady, setBgReady] = useState(() => isImageReady(bgImage));
+  useEffect(() => {
+    if (isImageReady(bgImage)) { setBgReady(true); return; }
+    setBgReady(false);
+    let alive = true;
+    void preloadImage(bgImage, 'high').then(() => { if (alive) setBgReady(true); });
+    return () => { alive = false; };
+  }, [bgImage]);
+
+  // 魚と潜水艦の画像は、背景が出てから読みはじめる（同時に読むと回線を取りあって背景が遅れるため）。
+  // 背景がなかなか読めないときも、2.5秒たったら出す
+  const [showLife, setShowLife] = useState(bgReady);
+  useEffect(() => {
+    if (bgReady) { setShowLife(true); return; }
+    const t = setTimeout(() => setShowLife(true), 2500);
+    return () => clearTimeout(t);
+  }, [bgReady]);
+
   const handleResetConfirm = () => {
     setShowResetConfirm(false);
     onReset();
@@ -45,11 +66,13 @@ export function HomeScreen({ discoveredFishIds, deepSea, onStartPlay, onFishClic
   return (
     <div
       className={`screen home-screen ${deepSea ? 'home-screen--deep' : ''}`}
-      style={deepSea ? { backgroundImage: `url(${import.meta.env.BASE_URL}bg-deep.jpg)` } : {
-        backgroundColor: seaStyle.bg,
-        backgroundImage: `url(${seaStyle.image})`,
-      }}
+      style={deepSea ? undefined : { backgroundColor: seaStyle.bg }}
     >
+      <div
+        className={`home-bg ${bgReady ? 'home-bg--ready' : ''} ${deepSea ? 'home-bg--deep' : ''}`}
+        style={{ backgroundImage: `url(${bgImage})` }}
+        aria-hidden="true"
+      />
       {deepSea && (
         <div className="home-deep-decor" aria-hidden="true">
           {DEEP_PARTICLES.map((p, i) => (
@@ -92,13 +115,13 @@ export function HomeScreen({ discoveredFishIds, deepSea, onStartPlay, onFishClic
       </header>
 
       <div className="sea-area">
-        <Submarine />
+        {showLife && <Submarine />}
         {discoveredFish.length === 0 ? (
           <div className="empty-sea">
             <p className="empty-message">うみは まだ からっぽ。<br />さかなを さがしに いこう！</p>
           </div>
         ) : (
-          discoveredFish.map(fish => (
+          showLife && discoveredFish.map(fish => (
             <SwimmingFish key={fish.id} fish={fish} onClick={() => onFishClick(fish)} />
           ))
         )}

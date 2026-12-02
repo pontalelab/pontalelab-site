@@ -2260,3 +2260,27 @@ button:focus-visible {
   .fish-display { width: clamp(140px, 40vw, 170px); margin: 14px 0 10px; }
   .play-screen:has(.bubble-area--dense) .fish-display { width: clamp(120px, 34vw, 150px); }
 }
+
+/* ============================================================
+   ホームの背景画像（読みこめたら ふわっと出す。準備済みなら すぐ出す）
+   ============================================================ */
+.home-screen { background-image: none; }
+.home-screen--deep { background-image: none !important; }
+
+.home-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+.home-bg--deep { background-position: 60% bottom; }
+.home-bg--ready { opacity: 1; }
+
+.home-screen > .home-hud,
+.home-screen > .sea-area,
+.home-screen > .home-footer { position: relative; z-index: 1; }
