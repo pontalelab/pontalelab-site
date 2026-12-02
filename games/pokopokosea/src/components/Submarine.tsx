@@ -29,7 +29,7 @@ export function Submarine() {
             style={{ animationDelay: b.delay, width: b.size, height: b.size, top: b.top }}
           />
         ))}
-        <img className="submarine-img" src={`${import.meta.env.BASE_URL}submarine.png`} alt="" />
+        <img className="submarine-img" src={`${import.meta.env.BASE_URL}submarine.webp`} alt="" />
       </button>
     </div>
   );

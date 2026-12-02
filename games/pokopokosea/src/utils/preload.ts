@@ -42,6 +42,6 @@ export const HOME_BACKGROUNDS = {
  */
 export function preloadHomeAssets(first: string) {
   void preloadImage(first, 'high').then(() => {
-    for (const src of [...Object.values(HOME_BACKGROUNDS), `${BASE}submarine.png`]) void preloadImage(src, 'low');
+    for (const src of [...Object.values(HOME_BACKGROUNDS), `${BASE}submarine.webp`]) void preloadImage(src, 'low');
   });
 }
