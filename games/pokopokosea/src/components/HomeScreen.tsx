@@ -45,7 +45,7 @@ export function HomeScreen({ discoveredFishIds, deepSea, onStartPlay, onFishClic
   return (
     <div
       className={`screen home-screen ${deepSea ? 'home-screen--deep' : ''}`}
-      style={deepSea ? undefined : {
+      style={deepSea ? { backgroundImage: `url(${import.meta.env.BASE_URL}bg-deep.jpg)` } : {
         backgroundColor: seaStyle.bg,
         backgroundImage: `url(${seaStyle.image})`,
       }}
