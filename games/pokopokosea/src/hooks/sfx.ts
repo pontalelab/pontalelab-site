@@ -25,6 +25,11 @@ function ensureRunning(ac: AudioContext) {
   if (ac.state !== 'running') void ac.resume().catch(() => {});
 }
 
+/** BGM の音量調整などでも同じ AudioContext を使う（アプリ全体で1つ） */
+export function getAudioContext(): AudioContext | null {
+  return createContext();
+}
+
 function audio(): AudioContext | null {
   const ac = createContext();
   if (ac) ensureRunning(ac);

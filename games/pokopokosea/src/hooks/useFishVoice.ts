@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import type { Fish } from '../types';
+import { duckBgm } from './bgmMixer';
 
 const VOICE_DELAY_MS = 600;
 
@@ -10,6 +11,8 @@ const VOICE_DELAY_MS = 600;
 export function useFishVoice(fish: Fish) {
   useEffect(() => {
     const audio = new Audio(`${import.meta.env.BASE_URL}voice-${fish.id}.wav`);
+    // 声が実際に鳴りはじめたときだけ BGM を下げる（声のファイルがない魚では下げない）
+    audio.addEventListener('playing', () => duckBgm(1400), { once: true });
     const timer = setTimeout(() => {
       audio.play().catch(() => {});
     }, VOICE_DELAY_MS);
