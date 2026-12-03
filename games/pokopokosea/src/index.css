@@ -2284,3 +2284,67 @@ button:focus-visible {
 .home-screen > .home-hud,
 .home-screen > .sea-area,
 .home-screen > .home-footer { position: relative; z-index: 1; }
+
+/* ============================================================
+   タップして はじめる（最初の1回だけ。タップで BGM が始まる）
+   ============================================================ */
+.tap-to-start {
+  position: absolute;
+  inset: 0;
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px;
+  border: none;
+  cursor: pointer;
+  /* 画面ぜんたいを うすく暗くして、まんなかのカードだけを目立たせる */
+  background: rgba(7, 26, 60, 0.55);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  /* BGM が自動で流せる環境では すぐ消えるので、一瞬だけ出ないように少し待ってから表示する */
+  animation: fadeIn 0.4s 0.7s ease both;
+}
+
+.tap-to-start-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 320px);
+  padding: 22px 18px 20px;
+  border: 4px solid var(--ink);
+  border-radius: 30px;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255, 255, 255, 0.6), transparent 70%),
+    linear-gradient(180deg, #8fdcff 0%, #3aa8e0 100%);
+  box-shadow: 0 8px 0 var(--ink), 0 20px 40px rgba(0, 0, 0, 0.35);
+  animation: popIn 0.45s 0.7s cubic-bezier(.3, 1.6, .5, 1) both;
+}
+
+.tap-to-start-sub {
+  width: clamp(130px, 38vw, 170px);
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.35));
+  animation: subBob 3.2s ease-in-out infinite;
+}
+
+.tap-to-start-text {
+  font-size: clamp(22px, 6.6vw, 28px);
+  white-space: nowrap;
+  font-weight: 900;
+  color: var(--foam);
+  letter-spacing: 0.06em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 9px var(--ink);
+  text-shadow: 0 5px 0 var(--ink);
+  animation: breathe 1.6s ease-in-out infinite;
+}
+
+.tap-to-start-hint {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--foam);
+  background: rgba(11, 42, 91, 0.7);
+  padding: 3px 14px;
+  border-radius: 999px;
+}

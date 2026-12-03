@@ -7,6 +7,8 @@ import { Icon } from './components/Icon';
 import { FoundScreen } from './components/FoundScreen';
 import { FishDetailScreen } from './components/FishDetailScreen';
 import { ZukanScreen } from './components/ZukanScreen';
+import { TapToStart } from './components/TapToStart';
+import { useState } from 'react';
 
 export default function App() {
   const {
@@ -32,7 +34,10 @@ export default function App() {
     resetGame,
   } = useGameState();
 
-  const { muted, toggleMute } = useBgm();
+  const { muted, toggleMute, waitingForTap } = useBgm();
+  // 「タップして はじめる」を閉じたか（ページを開くたびに1回だけ出す）
+  const [started, setStarted] = useState(false);
+  const showTapToStart = !started && waitingForTap && !muted && screen === 'HOME';
 
   return (
     <div className="app-container">
@@ -44,6 +49,7 @@ export default function App() {
         <Icon name={muted ? 'sound-off' : 'sound-on'} size={24} />
       </button>
 
+      {showTapToStart && <TapToStart onStart={() => setStarted(true)} />}
       {screen === 'HOME' && (
         <HomeScreen
           discoveredFishIds={discoveredFishIds}
