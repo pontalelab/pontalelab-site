@@ -3,8 +3,10 @@ import { useBgm } from './hooks/useBgm';
 import { HomeScreen } from './components/HomeScreen';
 import { DifficultySelectScreen } from './components/DifficultySelectScreen';
 import { PlayScreen } from './components/PlayScreen';
+import { Icon } from './components/Icon';
 import { FoundScreen } from './components/FoundScreen';
 import { FishDetailScreen } from './components/FishDetailScreen';
+import { ZukanScreen } from './components/ZukanScreen';
 
 export default function App() {
   const {
@@ -22,6 +24,11 @@ export default function App() {
     goHome,
     openDetail,
     closeDetail,
+    returnHomeFromTrip,
+    homeDeepSea,
+    newLetters,
+    openZukan,
+    quitPlay,
     resetGame,
   } = useGameState();
 
@@ -30,18 +37,20 @@ export default function App() {
   return (
     <div className="app-container">
       <button
-        className="bgm-button"
+        className="icon-btn bgm-button"
         onClick={toggleMute}
         aria-label={muted ? 'おんがくを ならす' : 'おんがくを とめる'}
       >
-        {muted ? '🔇' : '🔊'}
+        <Icon name={muted ? 'sound-off' : 'sound-on'} size={24} />
       </button>
 
       {screen === 'HOME' && (
         <HomeScreen
           discoveredFishIds={discoveredFishIds}
+          deepSea={homeDeepSea}
           onStartPlay={openDifficultySelect}
           onFishClick={openDetail}
+          onOpenZukan={openZukan}
           onReset={resetGame}
         />
       )}
@@ -57,14 +66,23 @@ export default function App() {
           fish={currentFish}
           difficulty={currentDifficulty}
           onFishFound={onFishFound}
+          onQuit={quitPlay}
         />
       )}
       {screen === 'FOUND' && currentFish && (
         <FoundScreen
           fish={currentFish}
           isNewDiscovery={isNewDiscovery}
+          newLetters={newLetters}
           onPlayAgain={playAgain}
-          onGoHome={goHome}
+          onGoHome={returnHomeFromTrip}
+        />
+      )}
+      {screen === 'ZUKAN' && (
+        <ZukanScreen
+          discoveredFishIds={discoveredFishIds}
+          onFishClick={openDetail}
+          onBack={goHome}
         />
       )}
       {screen === 'DETAIL' && selectedFish && (

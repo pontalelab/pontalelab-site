@@ -60,6 +60,9 @@ export function SwimmingFish({ fish, onClick }: Props) {
           src={`${import.meta.env.BASE_URL}${fish.image}`}
           alt={fish.name}
           className="swimming-fish-img"
+          // 背景を先に出したいので、泳ぐ魚の画像は あとまわしで読む
+          {...{ fetchpriority: 'low' }}
+          decoding="async"
           style={{ width: `${Math.round(fontSize)}px` }}
         />
       </button>
