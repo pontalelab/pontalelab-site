@@ -66,6 +66,8 @@ done
 # 検索エンジン避け
 printf 'User-agent: *\nDisallow: /\n' > "$OUT/robots.txt"
 printf '/*\n  X-Robots-Tag: noindex, nofollow\n' > "$OUT/_headers"
+# AR用3Dモデルの MIME（model-viewer / Quick Look 用）
+printf '/*.glb\n  Content-Type: model/gltf-binary\n/*.usdz\n  Content-Type: model/vnd.usdz+zip\n' >> "$OUT/_headers"
 rm -f "$OUT/CNAME" "$OUT/sitemap.xml"
 
 echo "✔ 完了: $OUT"

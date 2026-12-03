@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#7fd3ff">
+<title>てんとうむし AR｜ぽんたーれらぼ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap" rel="stylesheet">
+<link rel="preload" href="ladybug.glb" as="fetch" type="model/gltf-binary" crossorigin>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+:root{
+  --red:#ff3d4f; --red-d:#c81e33; --yellow:#ffd23f; --yellow-d:#e8a400;
+  --green:#5fd068; --green-d:#2f9e3d; --ink:#3a2a1f; --white:#fffdf7;
+  --font:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{
+  font-family:var(--font);color:var(--ink);user-select:none;-webkit-user-select:none;
+  background:linear-gradient(180deg,#6cc8ff 0%,#a8e2ff 45%,#dff6ff 70%,#c8f2b0 70.1%,#9de07a 100%);
+}
+/* ===== 背景演出 ===== */
+.sky{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.sun{position:absolute;top:-60px;right:-60px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,#fff7c2 0%,#ffe36b 45%,rgba(255,227,107,0) 70%);animation:sun 6s ease-in-out infinite}
+@keyframes sun{50%{transform:scale(1.08)}}
+.cloud{position:absolute;background:#fff;border-radius:999px;opacity:.9;filter:drop-shadow(0 6px 0 rgba(120,190,230,.35))}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:55%;height:160%;left:15%;bottom:20%}
+.cloud::after{width:40%;height:120%;right:12%;bottom:30%}
+.c1{width:140px;height:42px;top:14%;left:-160px;animation:drift 38s linear infinite}
+.c2{width:100px;height:30px;top:26%;left:-120px;animation:drift 52s linear infinite 12s;opacity:.75}
+.c3{width:180px;height:50px;top:6%;left:-200px;animation:drift 64s linear infinite 26s;opacity:.85}
+@keyframes drift{to{transform:translateX(calc(100vw + 400px))}}
+.hill{position:absolute;bottom:-12vh;width:140vw;left:-20vw;height:42vh;border-radius:50% 50% 0 0;
+  background:radial-gradient(ellipse at 50% 0%,#b6ec8d 0%,#7fd35c 60%,#5cbf43 100%)}
+.hill.back{bottom:-4vh;left:-50vw;background:radial-gradient(ellipse at 50% 0%,#c9f3a4,#8fda6c);opacity:.8}
+.flower{position:absolute;bottom:calc(var(--b) * 1vh);left:calc(var(--l) * 1%);font-size:calc(var(--s) * 1px);
+  animation:sway 3s ease-in-out infinite;animation-delay:calc(var(--l) * -0.07s);transform-origin:bottom center}
+@keyframes sway{50%{transform:rotate(8deg)}}
+
+/* ===== ヘッダー ===== */
+header{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(env(safe-area-inset-top) + 12px) 16px 0;
+  display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.brand{font-size:11px;font-weight:800;letter-spacing:.12em;color:#fff;background:rgba(40,110,170,.35);
+  padding:4px 12px;border-radius:999px;backdrop-filter:blur(6px)}
+.title{position:relative;font-size:clamp(26px,8vw,36px);font-weight:900;color:#fff;letter-spacing:.04em;
+  -webkit-text-stroke:7px var(--red-d);paint-order:stroke fill;
+  text-shadow:0 5px 0 var(--red-d),0 9px 14px rgba(150,20,40,.35);animation:titleIn .8s cubic-bezier(.2,1.6,.4,1) both}
+.title span{display:inline-block;animation:hop 2.4s ease-in-out infinite}
+@keyframes titleIn{from{transform:scale(.3) rotate(-8deg);opacity:0}}
+@keyframes hop{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(-6px)}}
+.subtitle{font-size:13px;font-weight:800;color:var(--ink);background:var(--white);padding:6px 14px;border-radius:999px;
+  box-shadow:0 3px 0 rgba(0,0,0,.08)}
+
+/* ===== ステージ ===== */
+model-viewer{position:fixed;inset:0;width:100%;height:100%;background:transparent;--poster-color:transparent;
+  --progress-bar-height:0px;outline:none}
+.stage-ring{position:fixed;left:50%;top:56%;width:min(78vw,360px);aspect-ratio:3/1;transform:translate(-50%,-50%);
+  border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.65) 0%,rgba(255,255,255,0) 70%);pointer-events:none}
+
+/* ===== 吹き出し ===== */
+.bubble{position:fixed;z-index:6;left:50%;top:calc(env(safe-area-inset-top) + 150px);width:min(88vw,380px);
+  transform:translateX(-50%) scale(0);transform-origin:50% 100%;background:var(--white);border-radius:24px;
+  padding:16px 18px 16px 64px;font-size:16px;font-weight:800;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;
+  box-shadow:0 6px 0 #e8dcc0,0 14px 24px rgba(0,60,100,.18);transition:transform .35s cubic-bezier(.2,1.6,.4,1)}
+.bubble.show{transform:translateX(-50%) scale(1)}
+.bubble::after{content:"";position:absolute;bottom:-14px;left:50%;margin-left:-14px;border:14px solid transparent;
+  border-top-color:var(--white);border-bottom:0}
+.bubble .icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;
+  background:var(--yellow);display:grid;place-items:center;font-size:22px;box-shadow:inset 0 -4px 0 var(--yellow-d)}
+.bubble small{display:block;font-size:11px;color:#b08a4a;letter-spacing:.1em;margin-bottom:2px}
+
+/* ===== 下部コントロール ===== */
+.controls{position:fixed;z-index:6;left:0;right:0;bottom:0;padding:0 18px calc(env(safe-area-inset-bottom) + 18px);
+  display:flex;flex-direction:column;align-items:center;gap:14px}
+.sub-row{display:flex;gap:18px}
+.btn{font-family:inherit;border:0;cursor:pointer;position:relative;transition:transform .08s}
+.btn:active{transform:translateY(5px)}
+.round{width:68px;height:68px;border-radius:50%;font-size:28px;display:grid;place-items:center;color:#fff;
+  box-shadow:0 6px 0 var(--d),0 10px 16px rgba(0,0,0,.18),inset 0 -6px 0 rgba(0,0,0,.08),inset 0 5px 0 rgba(255,255,255,.45)}
+.round:active{box-shadow:0 1px 0 var(--d),0 3px 6px rgba(0,0,0,.18),inset 0 -6px 0 rgba(0,0,0,.08),inset 0 5px 0 rgba(255,255,255,.45)}
+.round .lbl{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;
+  font-weight:900;color:var(--ink);text-shadow:0 1px 0 #fff,0 -1px 0 #fff,1px 0 0 #fff,-1px 0 0 #fff}
+.b-yellow{background:linear-gradient(180deg,#ffe56e,var(--yellow));--d:var(--yellow-d)}
+.b-green{background:linear-gradient(180deg,#86e48c,var(--green));--d:var(--green-d)}
+.b-blue{background:linear-gradient(180deg,#7fcfff,#3fa9f5);--d:#1f7cc4}
+.ar-btn{margin-top:18px;width:min(92vw,400px);height:76px;border-radius:26px;color:#fff;font-size:24px;font-weight:900;
+  letter-spacing:.06em;display:flex;align-items:center;justify-content:center;gap:12px;
+  background:linear-gradient(180deg,#ff7080 0%,var(--red) 55%,#f02a3d 100%);
+  -webkit-text-stroke:0;text-shadow:0 3px 0 var(--red-d);
+  box-shadow:0 8px 0 var(--red-d),0 16px 24px rgba(200,30,51,.35),inset 0 6px 0 rgba(255,255,255,.35);overflow:hidden}
+.ar-btn:active{box-shadow:0 2px 0 var(--red-d),0 5px 10px rgba(200,30,51,.35),inset 0 6px 0 rgba(255,255,255,.35)}
+.ar-btn::before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);
+  animation:shine 2.8s ease-in-out infinite}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+.ar-btn .cam{width:44px;height:44px;border-radius:14px;background:#fff;display:grid;place-items:center;font-size:24px;
+  box-shadow:inset 0 -4px 0 #ffd0d6;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12) rotate(-6deg)}}
+.ar-btn .tag{position:absolute;top:-1px;right:16px;font-size:10px;background:var(--yellow);color:var(--ink);
+  padding:2px 8px 3px;border-radius:0 0 8px 8px;text-shadow:none;letter-spacing:.1em}
+
+/* ===== トースト ===== */
+.toast{position:fixed;z-index:20;left:50%;bottom:calc(env(safe-area-inset-bottom) + 210px);transform:translate(-50%,30px);
+  opacity:0;background:rgba(58,42,31,.92);color:#fff;font-weight:800;font-size:14px;padding:12px 20px;border-radius:16px;
+  width:max-content;max-width:88vw;text-align:center;line-height:1.5;transition:.3s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ===== キラキラ ===== */
+.spark{position:fixed;z-index:15;pointer-events:none;font-size:22px;animation:spark .9s ease-out forwards}
+@keyframes spark{0%{transform:translate(-50%,-50%) scale(.2);opacity:1}
+  100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1) rotate(var(--r));opacity:0}}
+
+/* ===== ローディング ===== */
+.loader{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+  background:linear-gradient(180deg,#6cc8ff,#bdeaff);transition:opacity .5s,visibility .5s}
+.loader.hide{opacity:0;visibility:hidden}
+.loader .bug{font-size:72px;animation:walk .5s ease-in-out infinite alternate}
+@keyframes walk{from{transform:rotate(-10deg) translateY(0)}to{transform:rotate(10deg) translateY(-8px)}}
+.loader .bar{width:min(70vw,280px);height:22px;border-radius:999px;background:#fff;padding:4px;box-shadow:0 4px 0 rgba(0,80,140,.2)}
+.loader .fill{height:100%;width:0;border-radius:999px;background:repeating-linear-gradient(-45deg,var(--green) 0 10px,#7fe087 10px 20px);
+  background-size:28px 28px;animation:stripe .6s linear infinite;transition:width .2s}
+@keyframes stripe{to{background-position:28px 0}}
+.loader p{font-weight:900;color:#fff;font-size:18px;text-shadow:0 2px 0 #3a9ad6}
+
+/* ===== ARガイド ===== */
+.ar-prompt{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);background:rgba(255,253,247,.95);
+  border-radius:20px;padding:14px 20px;font-family:var(--font);font-weight:900;font-size:16px;color:var(--ink);
+  text-align:center;box-shadow:0 6px 0 #e8dcc0;display:none}
+model-viewer[ar-status="session-started"] .ar-prompt{display:block}
+model-viewer[ar-tracking="not-tracking"] .ar-prompt{display:block}
+.ar-prompt .phone{display:block;font-size:34px;animation:scan 1.6s ease-in-out infinite}
+@keyframes scan{0%,100%{transform:translateX(-24px) rotate(-10deg)}50%{transform:translateX(24px) rotate(10deg)}}
+</style>
+</head>
+<body>
+
+<div class="sky" aria-hidden="true">
+  <div class="sun"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <div class="hill back"></div><div class="hill"></div>
+  <span class="flower" style="--l:6;--b:6;--s:30">🌼</span>
+  <span class="flower" style="--l:18;--b:2;--s:24">🌷</span>
+  <span class="flower" style="--l:80;--b:5;--s:28">🌼</span>
+  <span class="flower" style="--l:91;--b:1;--s:22">🌸</span>
+  <span class="flower" style="--l:70;--b:12;--s:18">🍀</span>
+  <span class="flower" style="--l:28;--b:13;--s:16">🍀</span>
+</div>
+
+<div class="loader" id="loader">
+  <div class="bug">🐞</div>
+  <div class="bar"><div class="fill" id="fill"></div></div>
+  <p id="loadText">てんとうむしを よんでいるよ…</p>
+</div>
+
+<header>
+  <div class="brand">ぽんたーれらぼ AR</div>
+  <h1 class="title"><span>て</span><span style="animation-delay:.08s">ん</span><span style="animation-delay:.16s">と</span><span style="animation-delay:.24s">う</span><span style="animation-delay:.32s">む</span><span style="animation-delay:.4s">し</span></h1>
+  <div class="subtitle">ゆびで くるくる まわしてみよう</div>
+</header>
+
+<div class="stage-ring"></div>
+
+<model-viewer id="mv"
+  src="ladybug.glb"
+  alt="あかい てんとうむしの 3Dモデル"
+  ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" ar-placement="floor"
+  camera-controls touch-action="pan-y" interaction-prompt="none"
+  auto-rotate auto-rotate-delay="0" rotation-per-second="18deg"
+  camera-orbit="35deg 68deg auto" field-of-view="28deg"
+  shadow-intensity="1.3" shadow-softness="0.7"
+  environment-image="neutral" exposure="1.1" tone-mapping="aces">
+  <div slot="ar-button" style="display:none"></div>
+  <div class="ar-prompt" slot="ar-prompt"><span class="phone">📱</span>ゆかや つくえを<br>ゆっくり うつしてね</div>
+</model-viewer>
+
+<div class="bubble" id="bubble"><div class="icon">💡</div><small id="factNo">まめちしき 1</small><span id="factText"></span></div>
+
+<div class="controls">
+  <div class="sub-row">
+    <button class="btn round b-yellow" id="factBtn" aria-label="まめちしき">💡<span class="lbl">まめちしき</span></button>
+    <button class="btn round b-green" id="jumpBtn" aria-label="ぴょん">✨<span class="lbl">ぴょん！</span></button>
+    <button class="btn round b-blue" id="resetBtn" aria-label="もとにもどす">🔄<span class="lbl">もどす</span></button>
+  </div>
+  <button class="btn ar-btn" id="arBtn"><span class="tag">AR</span><span class="cam">📷</span>おへやに よんでみる</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const mv = document.getElementById('mv');
+const $ = id => document.getElementById(id);
+
+/* ---------- ローディング ---------- */
+mv.addEventListener('progress', e => { $('fill').style.width = Math.round(e.detail.totalProgress * 100) + '%'; });
+mv.addEventListener('load', () => { $('fill').style.width = '100%'; setTimeout(() => $('loader').classList.add('hide'), 350); });
+mv.addEventListener('error', () => { $('loadText').textContent = 'よみこみに しっぱいしたよ。もういちど ひらいてね'; });
+setTimeout(() => { if (!customElements.get('model-viewer')) $('loadText').textContent = 'インターネットに つながっているか みてね'; }, 12000);
+
+/* ---------- 効果音（WebAudio） ---------- */
+let ac;
+function sfx(type) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.connect(g); g.connect(ac.destination);
+    const seq = { pop: [[660, 0], [990, .07]], jump: [[520, 0], [780, .08], [1170, .16]], fact: [[880, 0], [1320, .09]], tap: [[740, 0]] }[type];
+    o.type = type === 'jump' ? 'square' : 'sine';
+    seq.forEach(([f, d]) => o.frequency.setValueAtTime(f, t + d));
+    const end = t + seq[seq.length - 1][1] + .12;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(type === 'jump' ? .08 : .18, t + .01);
+    g.gain.exponentialRampToValueAtTime(.0001, end);
+    o.start(t); o.stop(end + .02);
+  } catch (e) {}
+}
+
+/* ---------- トースト ---------- */
+let toastTimer;
+function toast(msg) {
+  const el = $('toast'); el.innerHTML = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+/* ---------- キラキラ ---------- */
+function sparkle(x, y, n = 10) {
+  const icons = ['✨', '⭐', '💫', '🌟'];
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('span'); s.className = 'spark';
+    s.textContent = icons[i % icons.length];
+    const a = Math.PI * 2 * i / n + Math.random() * .5, r = 60 + Math.random() * 60;
+    s.style.left = x + 'px'; s.style.top = y + 'px';
+    s.style.setProperty('--dx', Math.cos(a) * r + 'px'); s.style.setProperty('--dy', Math.sin(a) * r + 'px');
+    s.style.setProperty('--r', (Math.random() * 360 - 180) + 'deg');
+    document.body.appendChild(s); setTimeout(() => s.remove(), 950);
+  }
+}
+
+/* ---------- ぴょん（くるっと回ってバウンド） ---------- */
+let jumping = false;
+function jump(x, y) {
+  if (jumping) return; jumping = true;
+  sfx('jump'); sparkle(x ?? innerWidth / 2, y ?? innerHeight * .55, 12);
+  if (navigator.vibrate) navigator.vibrate(30);
+  const start = performance.now(), dur = 900;
+  mv.autoRotate = false;
+  (function step(now) {
+    const p = Math.min((now - start) / dur, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    const yaw = 360 * ease;
+    const tilt = Math.sin(p * Math.PI) * 18;
+    const squash = 1 + Math.sin(p * Math.PI * 2) * .12 * (1 - p);
+    mv.orientation = `0deg ${-tilt}deg ${yaw}deg`;
+    mv.scale = `${1 / Math.sqrt(squash)} ${squash} ${1 / Math.sqrt(squash)}`;
+    if (p < 1) requestAnimationFrame(step);
+    else { mv.orientation = '0deg 0deg 0deg'; mv.scale = '1 1 1'; mv.autoRotate = true; jumping = false; }
+  })(start);
+}
+$('jumpBtn').addEventListener('click', e => { const r = mv.getBoundingClientRect(); jump(r.width / 2, r.height * .55); });
+
+/* モデルを直接タップしたら ぴょん */
+let downAt = null;
+mv.addEventListener('pointerdown', e => downAt = { x: e.clientX, y: e.clientY, t: Date.now() });
+mv.addEventListener('pointerup', e => {
+  if (!downAt) return;
+  const moved = Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y), quick = Date.now() - downAt.t < 300;
+  downAt = null;
+  if (moved < 8 && quick && mv.positionAndNormalFromPoint(e.clientX, e.clientY)) jump(e.clientX, e.clientY);
+});
+
+/* ---------- まめちしき ---------- */
+const facts = [
+  'てんとうむしは アブラムシを たべてくれる はたけの みかた だよ',
+  'あかい いろは「ぼくを たべても まずいよ」の あいず なんだって',
+  'つかまえると あしから きいろい しるを だして みを まもるよ',
+  'かたい はねの したに うすい はねが かくれていて それで とぶよ',
+  'さむい ふゆは みんなで あつまって じっと ねむるよ',
+];
+let factIdx = -1, bubbleTimer;
+$('factBtn').addEventListener('click', () => {
+  factIdx = (factIdx + 1) % facts.length;
+  const b = $('bubble'); b.classList.remove('show');
+  sfx('fact');
+  setTimeout(() => {
+    $('factNo').textContent = `まめちしき ${factIdx + 1} / ${facts.length}`;
+    $('factText').textContent = facts[factIdx];
+    b.classList.add('show');
+  }, 120);
+  clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => b.classList.remove('show'), 6000);
+});
+$('bubble').addEventListener('click', () => $('bubble').classList.remove('show'));
+
+/* ---------- もどす ---------- */
+$('resetBtn').addEventListener('click', () => {
+  sfx('tap');
+  mv.cameraOrbit = '35deg 68deg auto'; mv.fieldOfView = '28deg'; mv.cameraTarget = 'auto auto auto';
+  mv.autoRotate = true;
+});
+
+/* ---------- AR ---------- */
+$('arBtn').addEventListener('click', async () => {
+  sfx('pop');
+  if (!mv.loaded) { toast('もうすこし まってね 🐞'); return; }
+  if (mv.canActivateAR) {
+    try { await mv.activateAR(); } catch (e) { toast('ARを ひらけなかったよ'); }
+  } else {
+    toast('📱 スマホや タブレットで ひらくと<br>おへやに てんとうむしを よべるよ！');
+  }
+});
+mv.addEventListener('ar-status', e => {
+  if (e.detail.status === 'object-placed') { sfx('pop'); }
+  if (e.detail.status === 'failed') toast('ARが うまく うごかなかったよ。あかるい ばしょで ためしてね');
+});
+</script>
+</body>
+</html>
