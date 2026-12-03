@@ -12,6 +12,7 @@
 #   outputs/check_01s.jpg ほか          検証用サムネイル（1・8・15・25秒）
 #
 # 方針:
+#   - 音声はナレーションのみ（ゲーム音は入れない。GAME_AUDIO=on で -20dB で重ねられる）
 #   - 入力ファイルは読むだけで、上書きしない
 #   - BGM・著作権のある素材は使わない。フォントは Noto Sans JP（SIL OFL）
 #   - ゲーム画面は切り取らない。上部のiOSステータスバー（時刻・録画中表示）だけ除き、
@@ -118,7 +119,10 @@ VOUT="[bg][fg]overlay=(W-w)/2:${GAME_Y}:enable='lt(t,${END_CARD})',format=yuv420
 drawbox=x=0:y=0:w=iw:h=ih:color=black@0.35:t=fill:enable='gte(t,${END_CARD})',
 ass='${ASS}':fontsdir='${FONTDIR}'[v]"
 
-# 音声: ゲーム音を同じ区間で切り出して -20dB（ナレーションの下で聞こえる程度）→ ナレーションと合成
+# 音声: 既定はナレーションのみ（ゲーム音なし）。
+# GAME_AUDIO=on で実行すると、ゲーム音を同じ区間で切り出して -20dB で重ねる
+GAME_AUDIO=${GAME_AUDIO:-off}
+if [ "$GAME_AUDIO" = "on" ]; then
 ACUT="[0:a]asplit=2[aa1][aa2];[1:a]asplit=3[ab1][ab2][ab3];
 [aa1]atrim=0:6,asetpts=PTS-STARTPTS[g1];
 [ab1]atrim=0:2,asetpts=PTS-STARTPTS[g2];
@@ -128,6 +132,9 @@ ACUT="[0:a]asplit=2[aa1][aa2];[1:a]asplit=3[ab1][ab2][ab3];
 [g1][g2][g3][g4][g5]concat=n=5:v=0:a=1,aresample=48000,aformat=channel_layouts=stereo,volume=-20dB,atrim=0:${TOTAL}[game];
 [2:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:${TOTAL}[nar];
 [nar][game]amix=inputs=2:normalize=0:duration=first[mix]"
+else
+ACUT="[2:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:${TOTAL}[mix]"
+fi
 
 # ---------- 6. ラウドネス測定（1回目） ----------
 echo "== ラウドネス測定（正規化前） =="
