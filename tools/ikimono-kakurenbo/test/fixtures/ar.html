@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"/games/ikimono-kakurenbo/lib/three.module.js","three/addons/":"/games/ikimono-kakurenbo/lib/addons/"}}</script>
+<style>body{margin:0}#c{width:390px;height:600px;position:relative;overflow:hidden;isolation:isolate}</style>
+<button id="startBtn">start</button><div id="c"></div>
+<script type="module">
+import { createAR } from '/games/ikimono-kakurenbo/src/ar.js';
+window.FOUND = []; window.ERR = null;
+const ar = createAR(document.getElementById('c'), {
+  baseUrl: '/games/ikimono-kakurenbo/',
+  onFound: i => { window.FOUND.push(i); ar.celebrate(i, window.FOUND.filter(x => x === i).length > 1 ? 'dup' : 'new'); },
+  onError: k => { window.ERR = k; },
+});
+window.AR = ar;
+document.getElementById('startBtn').onclick = () => ar.start().then(() => { window.STARTED = true; });
+</script>

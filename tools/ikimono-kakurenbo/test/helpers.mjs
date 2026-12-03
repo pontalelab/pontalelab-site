@@ -55,6 +55,13 @@ export function makeCamVideo(frames, out) {
   return out;
 }
 
+/** 実機でカメラを「許可しない」を押したときと同じ NotAllowedError を返すようにする */
+export function denyCamera(page) {
+  return page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('Permission denied', 'NotAllowedError'));
+  });
+}
+
 export function launch({ camVideo, denyCamera = false } = {}) {
   const args = ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
     '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'];

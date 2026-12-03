@@ -1,0 +1,24 @@
+<!DOCTYPE html><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"/games/ikimono-kakurenbo/lib/three.module.js","three/addons/":"/games/ikimono-kakurenbo/lib/addons/"}}</script>
+<style>body{margin:0;background:#cfe9d0}</style>
+<script type="module">
+// 6体を斜め上から並べて見る確認用ページ（テスト・目視確認用）
+import * as THREE from 'three';
+import { buildModel } from '/games/ikimono-kakurenbo/src/models.js';
+import { CREATURES } from '/games/ikimono-kakurenbo/src/creatures.js';
+const W = 900, H = 600;
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(W, H); document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xcfe9d0);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a66, 2.2));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(1, 3, 2); scene.add(sun);
+const cam = new THREE.PerspectiveCamera(35, W / H, 0.1, 100); cam.position.set(0, 3.2, 4.6); cam.lookAt(0, 0.3, 0);
+const t = Number(new URLSearchParams(location.search).get('t') || 0.7);
+for (let i = 0; i < CREATURES.length; i++) {
+  const m = await buildModel(CREATURES[i].model, '/games/ikimono-kakurenbo/');
+  const x = (i % 3 - 1) * 1.6, z = Math.floor(i / 3) * 1.6 - 0.8;
+  const card = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.02, 1.1), new THREE.MeshLambertMaterial({ color: 0xfff6e0 }));
+  card.position.set(x, -0.01, z); scene.add(card);
+  m.position.set(x, 0, z); m.userData.idle(t); scene.add(m);
+}
+r.render(scene, cam); window.DONE = true;
+</script>
