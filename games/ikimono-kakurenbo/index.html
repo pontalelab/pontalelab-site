@@ -159,5 +159,19 @@
 <div class="confetti" id="confetti" aria-hidden="true"></div>
 
 <script type="module" src="src/main.js"></script>
+<script>
+// 本体（ES Modules / import map）が動かない古いブラウザ向けの案内。iOS 16.4 未満の Safari など。
+document.getElementById('playBtn').addEventListener('click', function () {
+  if (window.__ikimonoReady) return;
+  var card = document.getElementById('errorKind');
+  card.setAttribute('data-kind', 'unsupported');
+  card.querySelector('.error-icon').textContent = '📱';
+  document.getElementById('errorTitle').textContent = 'この スマホでは うごかないよ';
+  document.getElementById('errorText').innerHTML = 'iPhone は iOS 16.4 いじょう、Android は あたらしい Chrome で ひらいてね。<br>「せってい」から ソフトウェアを アップデート すると あそべる ことが あります。';
+  var secs = document.querySelectorAll('section[data-screen]');
+  for (var i = 0; i < secs.length; i++) secs[i].classList.toggle('active', secs[i].getAttribute('data-screen') === 'error');
+  document.getElementById('retryBtn').onclick = function () { location.reload(); };
+});
+</script>
 </body>
 </html>

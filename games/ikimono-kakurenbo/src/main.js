@@ -197,6 +197,8 @@ $('#retryBtn').addEventListener('click', () => {
   startSeek();
 });
 
+window.__ikimonoReady = true; // 本体が動いた印（index.html の古いブラウザ向け案内を止める）
+
 /* ---------- アプリ切替・画面ロック ---------- */
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState === 'hidden') {

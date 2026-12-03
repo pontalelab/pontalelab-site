@@ -86,3 +86,15 @@ test('カメラが無い（PC など）とエラー画面（no-camera）', async
     await page.waitForSelector('#errorKind[data-kind="no-camera"]', { timeout: 20000 });
   } finally { await browser.close(); }
 });
+
+test('古いブラウザで本体が読み込めないと「うごかない」案内（unsupported）', async () => {
+  const browser = await launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.route('**/src/main.js', r => r.abort());
+    await page.goto(GAME_URL());
+    await page.click('#playBtn');
+    await page.waitForSelector('#errorKind[data-kind="unsupported"]', { timeout: 10000 });
+    assert.equal(await active(page), 'error');
+  } finally { await browser.close(); }
+});
