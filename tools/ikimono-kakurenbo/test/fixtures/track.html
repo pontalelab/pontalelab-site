@@ -1,0 +1,11 @@
+<!DOCTYPE html><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"/games/ikimono-kakurenbo/lib/three.module.js","three/addons/":"/games/ikimono-kakurenbo/lib/addons/"}}</script>
+<div id="c" style="width:640px;height:480px;position:relative"></div>
+<script type="module">
+import { MindARThree } from '/games/ikimono-kakurenbo/lib/mindar-image-three.prod.js';
+const m = new MindARThree({ container: document.getElementById('c'), imageTargetSrc: '/games/ikimono-kakurenbo/assets/targets.mind',
+  maxTrack: 1, uiScanning: 'no', uiLoading: 'no', uiError: 'no' });
+for (let i = 0; i < 6; i++) m.addAnchor(i).onTargetFound = () => { if (window.FOUND === undefined) window.FOUND = i; };
+await m.start();
+m.renderer.setAnimationLoop(() => m.renderer.render(m.scene, m.camera));
+</script>

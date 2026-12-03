@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset="utf-8">
+<script type="module">
+import { Compiler } from '/games/ikimono-kakurenbo/lib/mindar-image.prod.js';
+const SIZE = 512;
+const imgs = await Promise.all([1,2,3,4,5,6].map(async n => {
+  const img = new Image(); img.src = `/games/ikimono-kakurenbo/assets/cards/card-${n}.png?${Date.now()}`; await img.decode();
+  // 認識データを軽くするため 512px に縮小してから学習させる
+  const cv = document.createElement('canvas'); cv.width = cv.height = SIZE;
+  cv.getContext('2d').drawImage(img, 0, 0, SIZE, SIZE);
+  const small = new Image(); small.src = cv.toDataURL('image/png'); await small.decode(); return small;
+}));
+const c = new Compiler();
+await c.compileImageTargets(imgs, () => {});
+window.MIND = Array.from(new Uint8Array(await c.exportData()));
+</script>
