@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { loadAudioUrl } from './obfuscatedAudio';
+import { BGM_GAIN, routeBgm } from './bgmMixer';
 
 // OpenTracks のライセンスに合わせ、変換・難読化した .dat を復号して再生する
 const BGM_SRC = `${import.meta.env.BASE_URL}bgm.dat`;
@@ -20,7 +21,8 @@ export function useBgm() {
   if (!audioRef.current) {
     const audio = new Audio();
     audio.loop = true;
-    audio.volume = 0.18;
+    // Web Audio につなげない環境むけの予備の音量（つなげたら routeBgm が 1 にする）
+    audio.volume = BGM_GAIN;
     audio.muted = loadMuted();
     audioRef.current = audio;
   }
@@ -37,6 +39,7 @@ export function useBgm() {
     };
     function tryPlay() {
       if (!audio || !audio.src || !audio.paused) return;
+      routeBgm(audio);
       audio.play().then(stop).catch(() => {});
     }
 
