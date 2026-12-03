@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -110 220 220"><g transform="translate(0 6)">
+      <path d="M-14,-58 L-34,-84 M14,-58 L34,-84" stroke="#2a1f17" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="0" cy="-52" r="28" fill="#2a1f17"/>
+      <circle cx="-11" cy="-58" r="7" fill="#fff"/><circle cx="11" cy="-58" r="7" fill="#fff"/>
+      <circle cx="-10" cy="-57" r="3" fill="#2a1f17"/><circle cx="12" cy="-57" r="3" fill="#2a1f17"/>
+      <ellipse cx="0" cy="10" rx="64" ry="62" fill="#ff3d4f" stroke="#2a1f17" stroke-width="7"/>
+      <path d="M0,-50 L0,72" stroke="#2a1f17" stroke-width="6"/>
+      <circle cx="-30" cy="-12" r="12" fill="#2a1f17"/><circle cx="32" cy="-6" r="12" fill="#2a1f17"/>
+      <circle cx="-36" cy="30" r="10" fill="#2a1f17"/><circle cx="34" cy="34" r="11" fill="#2a1f17"/>
+      <circle cx="-14" cy="52" r="8" fill="#2a1f17"/><circle cx="16" cy="50" r="7" fill="#2a1f17"/>
+      <ellipse cx="-30" cy="-30" rx="10" ry="6" fill="#fff" opacity=".7" transform="rotate(-30 -30 -30)"/></g></svg>

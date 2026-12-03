@@ -1,0 +1,207 @@
+// 画面遷移と各モジュールの配線
+import { createGame, markFound } from './game.js';
+import { CREATURES } from './creatures.js';
+import { createAR } from './ar.js';
+import { sfx, unlockAudio } from './sfx.js';
+
+const $ = sel => document.querySelector(sel);
+const $$ = sel => [...document.querySelectorAll(sel)];
+const HINT_AFTER_MS = 15000;
+const CLEAR_DELAY_MS = 2600;
+
+let game = createGame(6);
+let pickedCount = 6;
+let screen = 'title';
+let hintTimer, toastTimer, clearTimer;
+
+/* ---------- 画面 ---------- */
+function show(name) {
+  screen = name;
+  $$('section[data-screen]').forEach(s => s.classList.toggle('active', s.dataset.screen === name));
+}
+$$('[data-go]').forEach(b => b.addEventListener('click', async () => { sfx('tap'); await leaveSeek(); show(b.dataset.go); }));
+
+/* ---------- 紙吹雪 ---------- */
+function confetti(n = 40) {
+  const box = $('#confetti');
+  const colors = ['#ff3d4f', '#ffd23f', '#4fc95a', '#3fa9f5', '#ff8fb4', '#b98cff'];
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('i');
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[i % colors.length];
+    c.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+    c.style.setProperty('--r', (Math.random() * 900 - 450) + 'deg');
+    c.style.animationDuration = 1.6 + Math.random() * 1.4 + 's';
+    c.style.animationDelay = Math.random() * 0.3 + 's';
+    box.appendChild(c);
+    setTimeout(() => c.remove(), 3400);
+  }
+}
+
+/* ---------- 準備 ---------- */
+$('#playBtn').addEventListener('click', () => { unlockAudio(); sfx('pop'); show('setup'); });
+$$('#countPicker button').forEach(b => b.addEventListener('click', () => {
+  sfx('tap');
+  pickedCount = Number(b.dataset.n);
+  $$('#countPicker button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
+}));
+
+/* ---------- さがす ---------- */
+const ar = createAR($('#arStage'), { onFound, onError });
+
+function renderHud(bump = false) {
+  const remaining = game.total - game.found.length;
+  const num = $('#remaining');
+  num.textContent = String(remaining);
+  if (bump) { num.classList.remove('bump'); void num.offsetWidth; num.classList.add('bump'); }
+  const row = $('#foundIcons');
+  row.innerHTML = '';
+  for (let k = 0; k < game.total; k++) {
+    const slot = document.createElement('span');
+    const idx = game.found[k];
+    if (idx === undefined) { slot.className = 'slot'; slot.textContent = '?'; }
+    else {
+      slot.className = 'slot got';
+      const img = new Image(); img.src = `assets/icons/${CREATURES[idx].id}.svg`; img.alt = CREATURES[idx].name;
+      slot.appendChild(img);
+    }
+    row.appendChild(slot);
+  }
+}
+
+function resetHint() {
+  clearTimeout(hintTimer);
+  const h = $('#seekHint');
+  h.classList.remove('warn');
+  h.textContent = game.found.length ? 'つぎの カードも さがしてね' : 'カードを さがして うつしてね';
+  hintTimer = setTimeout(() => {
+    if (screen !== 'seek') return;
+    h.textContent = 'あかるい ところで カードを うつしてね';
+    h.classList.add('warn');
+  }, HINT_AFTER_MS);
+}
+
+function toast(i, kind) {
+  const c = CREATURES[i];
+  const el = $('#toast');
+  el.className = 'toast' + (kind === 'dup' ? ' dup' : '');
+  el.style.setProperty('--c', c.color);
+  const title = kind === 'dup' ? `${c.name}は もう みつけたよ` : `${c.name} みつけた！`;
+  el.innerHTML = `<div class="t-card" style="--c:${c.color}"><span class="t-icon"><img src="assets/icons/${c.id}.svg" alt=""></span>
+    <div><p class="t-title"></p>${kind === 'dup' ? '' : '<p class="t-fact"></p>'}</div></div>`;
+  el.querySelector('.t-title').textContent = title;
+  if (kind !== 'dup') el.querySelector('.t-fact').textContent = c.fact;
+  requestAnimationFrame(() => el.classList.add('show'));
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), kind === 'dup' ? 1800 : 3600);
+}
+
+function onFound(i) {
+  if (screen !== 'seek') return;
+  const r = markFound(game, i);
+  game = r.state;
+  if (r.event === 'new') {
+    ar.celebrate(i, 'new');
+    sfx('found');
+    if (navigator.vibrate) navigator.vibrate(40);
+    confetti(30);
+    toast(i, 'new');
+    renderHud(true);
+    resetHint();
+    if (r.cleared) {
+      clearTimeout(hintTimer);
+      clearTimer = setTimeout(showClear, CLEAR_DELAY_MS);
+    }
+  } else if (r.event === 'dup') {
+    ar.celebrate(i, 'dup');
+    sfx('dup');
+    toast(i, 'dup');
+  }
+}
+
+async function startSeek() {
+  show('seek');
+  $('#loading').classList.remove('hide');
+  $('#confirm').hidden = true;
+  renderHud();
+  await ar.start();
+  if (ar.running && screen === 'seek') { $('#loading').classList.add('hide'); resetHint(); }
+}
+
+async function leaveSeek() {
+  clearTimeout(hintTimer); clearTimeout(clearTimer);
+  $('#toast').classList.remove('show');
+  await ar.stop();
+}
+
+$('#startBtn').addEventListener('click', () => {
+  unlockAudio(); sfx('pop');
+  game = createGame(pickedCount);
+  startSeek();
+});
+
+$('#quitBtn').addEventListener('click', () => { sfx('tap'); $('#confirm').hidden = false; });
+$('#confirmNo').addEventListener('click', () => { sfx('tap'); $('#confirm').hidden = true; });
+$('#confirmYes').addEventListener('click', async () => { sfx('tap'); $('#confirm').hidden = true; await leaveSeek(); show('setup'); });
+
+/* ---------- クリア ---------- */
+async function showClear() {
+  await leaveSeek();
+  const box = $('#clearIcons');
+  box.innerHTML = '';
+  game.found.forEach((idx, k) => {
+    const c = CREATURES[idx];
+    const d = document.createElement('div');
+    d.className = 'icon';
+    d.style.setProperty('--c', c.color);
+    d.style.animationDelay = (0.25 + k * 0.12) + 's';
+    d.innerHTML = `<img src="assets/icons/${c.id}.svg" alt=""><p></p>`;
+    d.querySelector('p').textContent = c.name;
+    box.appendChild(d);
+  });
+  show('clear');
+  sfx('clear');
+  confetti(70);
+}
+$('#againBtn').addEventListener('click', () => { sfx('pop'); show('setup'); });
+
+/* ---------- エラー ---------- */
+const ERRORS = {
+  'camera-denied': {
+    icon: '📷', title: 'カメラを つかえないよ',
+    html: `カメラの きょかが ひつようです。<br><b>iPhone</b><ol><li>「せってい」アプリ →「Safari」→「カメラ」</li><li>「きょか」に して もういちど</li></ol>
+      <b>Android</b><ol><li>アドレスバーの 🔒 マーク →「カメラ」</li><li>「きょか」に して もういちど</li></ol>`,
+  },
+  'no-camera': {
+    icon: '📱', title: 'スマホで ひらいてね',
+    html: 'この ゲームは スマホや タブレットの カメラで あそびます。<br>スマホの ブラウザで この ページを ひらいてね。',
+  },
+  'load-failed': {
+    icon: '📶', title: 'よみこめなかったよ',
+    html: 'インターネットの つながりを たしかめて、もういちど ためしてね。<br>ふるい スマホだと うごかない ことが あります。',
+  },
+};
+function onError(kind) {
+  const e = ERRORS[kind] || ERRORS['load-failed'];
+  clearTimeout(hintTimer);
+  $('#errorKind').dataset.kind = kind;
+  $('#errorKind .error-icon').textContent = e.icon;
+  $('#errorTitle').textContent = e.title;
+  $('#errorText').innerHTML = e.html;
+  show('error');
+}
+$('#retryBtn').addEventListener('click', () => {
+  sfx('pop');
+  // 読み込みに失敗したモジュールはブラウザに覚えられてしまうので、ページごと読み直す
+  if ($('#errorKind').dataset.kind === 'load-failed') { location.reload(); return; }
+  startSeek();
+});
+
+/* ---------- アプリ切替・画面ロック ---------- */
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState === 'hidden') {
+    if (screen === 'seek') await ar.stop();
+  } else if (screen === 'seek' && !game.cleared) {
+    await ar.start();
+  }
+});

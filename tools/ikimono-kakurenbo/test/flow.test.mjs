@@ -1,0 +1,88 @@
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { startServer, launch, makeCamVideo, card, TMP, denyCamera } from './helpers.mjs';
+
+const srv = await startServer();
+after(() => srv.close());
+const GAME_URL = () => `${srv.url}/games/ikimono-kakurenbo/`;
+const active = page => page.evaluate(() => document.querySelector('section[data-screen].active')?.dataset.screen);
+
+async function openAndStart(page, n) {
+  await page.goto(GAME_URL());
+  await page.click('#playBtn');
+  await page.click(`#countPicker button[data-n="${n}"]`);
+  await page.addScriptTag({ content: `window.TOASTS=[];new MutationObserver(()=>{const t=document.querySelector('#toast').textContent.trim();if(t&&window.TOASTS.at(-1)!==t)window.TOASTS.push(t)}).observe(document.querySelector('#toast'),{subtree:true,childList:true,characterData:true});` });
+  await page.click('#startBtn');
+}
+
+test('フロー: 3 ひき えらんで 3 まい みつけたらクリア（同じカードは数えない）', async () => {
+  const cam = makeCamVideo([{ png: card(1), seconds: 3 }, { png: null, seconds: 2 }, { png: card(1), seconds: 3 },
+    { png: null, seconds: 2 }, { png: card(4), seconds: 3 }, { png: null, seconds: 2 }, { png: card(6), seconds: 3 }, { png: null, seconds: 2 }],
+    path.join(TMP, 'flow.y4m'));
+  const browser = await launch({ camVideo: cam });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await openAndStart(page, 3);
+    assert.equal(await active(page), 'seek');
+    assert.equal(await page.textContent('#remaining'), '3');
+    await page.waitForFunction(() => document.querySelector('#remaining').textContent === '2', null, { timeout: 60000 });
+    await page.waitForFunction(() => window.TOASTS.some(t => t.includes('もう みつけたよ')), null, { timeout: 60000 });
+    assert.equal(await page.textContent('#remaining'), '2');
+    await page.waitForFunction(() => document.querySelector('section[data-screen="clear"]').classList.contains('active'), null, { timeout: 90000 });
+    assert.equal(await page.locator('section[data-screen="clear"] .icon').count(), 3);
+    assert.ok((await page.evaluate(() => window.TOASTS)).some(t => t.includes('てんとうむし みつけた！')));
+  } finally { await browser.close(); }
+});
+
+test('カメラを拒否するとエラー画面（camera-denied）', async () => {
+  const browser = await launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await denyCamera(page);
+    await openAndStart(page, 6);
+    await page.waitForSelector('#errorKind[data-kind="camera-denied"]', { timeout: 20000 });
+    assert.equal(await active(page), 'error');
+    assert.ok(await page.isVisible('#retryBtn'));
+  } finally { await browser.close(); }
+});
+
+test('ライブラリの読み込みに失敗するとエラー画面（load-failed）', async () => {
+  const browser = await launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.route('**/lib/controller-*.js', r => r.abort());
+    await openAndStart(page, 6);
+    await page.waitForSelector('#errorKind[data-kind="load-failed"]', { timeout: 25000 });
+  } finally { await browser.close(); }
+});
+
+test('画面を離れて戻るとカメラ再開・見つけた数は保持', async () => {
+  const cam = makeCamVideo([{ png: card(1), seconds: 3 }, { png: null, seconds: 2 }, { png: card(4), seconds: 3 }, { png: null, seconds: 2 }],
+    path.join(TMP, 'vis.y4m'));
+  const browser = await launch({ camVideo: cam });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await openAndStart(page, 6);
+    await page.waitForFunction(() => Number(document.querySelector('#remaining').textContent) <= 5, null, { timeout: 60000 });
+    const before = Number(await page.textContent('#remaining'));
+    await page.evaluate(() => {
+      const set = v => Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v });
+      set('hidden'); document.dispatchEvent(new Event('visibilitychange'));
+      window.VIS_DONE = new Promise(r => setTimeout(() => { set('visible'); document.dispatchEvent(new Event('visibilitychange')); r(); }, 1500));
+    });
+    await page.evaluate(() => window.VIS_DONE);
+    assert.equal(Number(await page.textContent('#remaining')), before);
+    await page.waitForFunction(b => Number(document.querySelector('#remaining').textContent) === b - 1, before, { timeout: 60000 });
+  } finally { await browser.close(); }
+});
+
+test('カメラが無い（PC など）とエラー画面（no-camera）', async () => {
+  const browser = await launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.addInitScript(() => Object.defineProperty(navigator, 'mediaDevices', { configurable: true, get: () => undefined }));
+    await openAndStart(page, 6);
+    await page.waitForSelector('#errorKind[data-kind="no-camera"]', { timeout: 20000 });
+  } finally { await browser.close(); }
+});

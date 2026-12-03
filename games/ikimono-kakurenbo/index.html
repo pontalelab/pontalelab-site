@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#6cc8ff">
+<meta name="description" content="カードを へやに かくして、スマホの むしめがねで さがす 親子の かくれんぼ ゲーム。">
+<title>いきもの かくれんぼ｜ぽんたーれらぼ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" href="assets/targets.mind" as="fetch" crossorigin>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+</head>
+<body>
+
+<!-- 背景（タイトル・準備・クリア・エラー共通） -->
+<div class="sky" aria-hidden="true">
+  <div class="sun"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <div class="hill back"></div><div class="hill"></div>
+  <div class="grass"></div>
+</div>
+
+<!-- ===== タイトル ===== -->
+<section data-screen="title" class="screen active">
+  <div class="title-wrap">
+    <p class="brand">ぽんたーれらぼ</p>
+    <h1 class="logo">
+      <span class="logo-sub">いきもの</span>
+      <span class="logo-main"><i>か</i><i>く</i><i>れ</i><i>ん</i><i>ぼ</i></span>
+    </h1>
+    <div class="hero" aria-hidden="true">
+      <img class="peek p1" src="assets/icons/frog.svg" alt="">
+      <img class="peek p2" src="assets/icons/ladybug.svg" alt="">
+      <img class="peek p3" src="assets/icons/bird.svg" alt="">
+      <img class="peek p4" src="assets/icons/snail.svg" alt="">
+      <div class="glass">
+        <div class="glass-lens"><img src="assets/icons/butterfly.svg" alt=""></div>
+        <div class="glass-handle"></div>
+      </div>
+    </div>
+    <p class="catch">かくして、さがそう！</p>
+  </div>
+  <div class="bottom">
+    <button class="btn big red" id="playBtn" type="button"><span class="shine"></span>あそぶ</button>
+    <a class="link-pill" href="print.html">🖨️ カードを いんさつ</a>
+  </div>
+</section>
+
+<!-- ===== 準備（おとなの人へ） ===== -->
+<section data-screen="setup" class="screen">
+  <header class="bar">
+    <button class="round-btn" data-go="title" type="button" aria-label="もどる">‹</button>
+    <p class="bar-title">おとなの ひとへ</p>
+    <span class="bar-space"></span>
+  </header>
+  <div class="setup-body">
+    <ol class="steps">
+      <li class="step">
+        <span class="num">1</span>
+        <div class="step-main">
+          <p class="step-title">カードを いんさつして きりとる</p>
+          <a class="mini-btn" href="print.html">🖨️ いんさつ ページへ</a>
+        </div>
+      </li>
+      <li class="step">
+        <span class="num">2</span>
+        <div class="step-main">
+          <p class="step-title">へやに かくす。いくつ かくした？</p>
+          <div class="count-picker" id="countPicker" role="radiogroup" aria-label="かくした かず">
+            <button type="button" data-n="1">1</button><button type="button" data-n="2">2</button>
+            <button type="button" data-n="3">3</button><button type="button" data-n="4">4</button>
+            <button type="button" data-n="5">5</button><button type="button" data-n="6" class="on">6</button>
+          </div>
+        </div>
+      </li>
+      <li class="step">
+        <span class="num">3</span>
+        <div class="step-main">
+          <p class="step-title">こどもに スマホを わたしてね</p>
+          <p class="step-note">ヒントは くちで「ちかい！ とおい！」と だしてあげてね</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+  <div class="bottom">
+    <button class="btn big green" id="startBtn" type="button"><span class="shine"></span>スタート！</button>
+  </div>
+</section>
+
+<!-- ===== さがす（カメラ） ===== -->
+<section data-screen="seek" class="screen seek">
+  <div class="lens-wrap">
+    <div class="lens-zoom"><div id="arStage"></div></div>
+  </div>
+  <div class="frame" aria-hidden="true"></div>
+  <div class="lens-rim" aria-hidden="true"><span class="glare"></span></div>
+  <div class="handle" aria-hidden="true"></div>
+
+  <header class="hud">
+    <div class="counter">
+      <span class="counter-label">あと</span><span id="remaining" class="counter-num">6</span><span class="counter-label">ひき</span>
+    </div>
+    <button class="round-btn quit" id="quitBtn" type="button" aria-label="おわる">✕</button>
+  </header>
+  <div class="found-row" id="foundIcons" aria-label="みつけた いきもの"></div>
+
+  <p class="seek-hint" id="seekHint">カードを さがして うつしてね</p>
+
+  <div class="toast" id="toast" aria-live="polite"></div>
+
+  <div class="loading" id="loading">
+    <div class="loading-glass"></div>
+    <p>じゅんび ちゅう…</p>
+  </div>
+
+  <div class="confirm" id="confirm" hidden>
+    <div class="confirm-box">
+      <p>おわりに する？</p>
+      <div class="confirm-row">
+        <button class="btn mid gray" id="confirmNo" type="button">つづける</button>
+        <button class="btn mid red" id="confirmYes" type="button">おわる</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== クリア ===== -->
+<section data-screen="clear" class="screen">
+  <div class="clear-wrap">
+    <div class="burst" aria-hidden="true"></div>
+    <h2 class="clear-title"><span>ぜんぶ</span><span>みつけた！</span></h2>
+    <p class="clear-sub">すごい！ かくれんぼ めいじん だね</p>
+    <div class="zukan" id="clearIcons"></div>
+  </div>
+  <div class="bottom">
+    <button class="btn big red" id="againBtn" type="button"><span class="shine"></span>もういっかい</button>
+    <button class="link-pill" data-go="title" type="button">タイトルへ</button>
+  </div>
+</section>
+
+<!-- ===== エラー ===== -->
+<section data-screen="error" class="screen">
+  <div class="error-wrap">
+    <div class="error-card" id="errorKind" data-kind="">
+      <div class="error-icon" aria-hidden="true">📷</div>
+      <h2 class="error-title" id="errorTitle"></h2>
+      <div class="error-text" id="errorText"></div>
+    </div>
+  </div>
+  <div class="bottom">
+    <button class="btn big blue" id="retryBtn" type="button"><span class="shine"></span>もういちど</button>
+    <button class="link-pill" data-go="title" type="button">タイトルへ</button>
+  </div>
+</section>
+
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

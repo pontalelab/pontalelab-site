@@ -209,13 +209,26 @@ def card_svg(idx):
     return '\n'.join(out)
 
 
+def icon_svg(name):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -110 220 220">'
+            f'<g transform="translate(0 6)">{ICONS[name]}</g></svg>')
+
+
 def main():
+    """gen-cards.py <カードSVGの出力先> [アイコンSVGの出力先]"""
     outdir = sys.argv[1] if len(sys.argv) > 1 else '.'
     os.makedirs(outdir, exist_ok=True)
     for i in range(len(CARDS)):
         with open(os.path.join(outdir, f'card-{i + 1}.svg'), 'w', encoding='utf-8') as f:
             f.write(card_svg(i))
     print(f'wrote {len(CARDS)} cards to {outdir}')
+    if len(sys.argv) > 2:
+        icondir = sys.argv[2]
+        os.makedirs(icondir, exist_ok=True)
+        for _, _, _, name in CARDS:
+            with open(os.path.join(icondir, f'{name}.svg'), 'w', encoding='utf-8') as f:
+                f.write(icon_svg(name))
+        print(f'wrote {len(CARDS)} icons to {icondir}')
 
 
 if __name__ == '__main__':

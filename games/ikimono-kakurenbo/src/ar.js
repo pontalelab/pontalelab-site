@@ -3,7 +3,7 @@
 import { CREATURES } from './creatures.js';
 
 const LOAD_TIMEOUT_MS = 20000;
-const CREATURE_SIZE = 0.55; // カード幅に対する生き物の大きさ（いちばん長い辺）
+const CREATURE_SIZE = 0.45; // カード幅に対する生き物の大きさ（いちばん長い辺）
 
 /**
  * @param {HTMLElement} container
