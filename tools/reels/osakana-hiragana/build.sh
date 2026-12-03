@@ -26,7 +26,7 @@ if [ $# -ne 3 ]; then
 fi
 PLAY_A=$(realpath "$1")   # まぐろの回：タイトル画面 → レベル選択 → 問題「まぐろ」
 PLAY_B=$(realpath "$2")   # たいの回：問題「たい」 → 答え → 次の問題
-NARR=$(realpath "$3")     # ナレーション（約26.8秒）
+NARR=$(realpath "$3")     # ナレーション v2（約27.2秒）
 
 DIR=$(cd "$(dirname "$0")" && pwd)
 OUT="$DIR/outputs"
@@ -53,18 +53,20 @@ if [ ! -f "$FONT" ]; then
 fi
 
 # ---------- 3. 構成（秒） ----------
-# ナレーションの無音区間（silencedetect noise=-35dB d=0.25）:
-#   2.92-3.45 / 5.86-6.43 / 8.05-8.51 / 9.54-10.27 / 11.63-11.90 / 13.96-14.42
-#   15.49-16.00 / 17.55-17.91 / 20.73-21.11 / 23.32-23.86 / 24.37-24.63
-TOTAL=26.8          # ナレーション 26.78秒に合わせる
-END_CARD=24.8       # 最後の2秒はエンドカード
+# ナレーション v2 の無音区間（silencedetect noise=-35dB d=0.25）:
+#   2.84-3.38 / 5.78-6.41 / 7.90-8.32 / 9.30-9.99 / 11.62-11.88 / 13.87-14.45
+#   15.53-16.01 / 17.69-18.03 / 20.91-21.39 / 23.48-24.02 / 24.55-24.85
+# テロップの切り替えは、各無音区間の中ほどに合わせている
+TOTAL=27.5          # ナレーション v2（27.17秒、最後の発話は27.0秒まで）＋余韻0.5秒
+END_CARD=25.5       # 最後の2秒はエンドカード
 # レイアウト: テロップは上部の帯（y=230〜520、ぼかし背景の上）に置き、ゲーム画面とは重ねない。
 # ゲーム画面は高さ1240pxに縮小して y=530 に配置（選択肢ボタンが下部320pxの範囲に入らない高さ）
 GAME_H=1240
 GAME_Y=530
 # 区間4: まぐろの回 6.75-13.44秒（6.69秒）を 14-21秒（7.0秒）に → 0.9557倍速
 SP4=0.955714
-# 区間5: たいの回 8.0-12.973秒（4.973秒）を 0.95倍速（5.235秒）＋最終フレームの静止で 21-26.8秒に
+# 区間5: たいの回 8.0-11.2秒（答え「たい」の画面の終わりまで。11.3秒以降は別の問題なので使わない）を
+#        0.95倍速（3.37秒）にし、最終フレームを静止させて 21-27.5秒に（25.5秒以降はエンドカードで隠れる）
 SP5=0.95
 
 # ---------- 4. テロップ（ASS字幕。上220px・下320pxは使わない） ----------
@@ -90,16 +92,16 @@ Style: EndLink,Noto Sans JP,56,&H0096E6FF,&H00FFFFFF,&H00102A1C,&H00000000,-1,0,
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 Dialogue: 1,0:00:00.00,0:00:03.00,Big,,0,0,0,,{\pos(540,305)\fad(0,150)}4歳のパパママへ
-Dialogue: 0,0:00:00.00,0:00:05.90,Main,,0,0,0,,{\pos(540,455)\fs54\fad(0,150)}魚の名前で覚えるゲームを作りました
-Dialogue: 0,0:00:06.00,0:00:08.00,Big,,0,0,0,,{\pos(540,375)\fad(100,100)}この魚、なーんだ？
-Dialogue: 0,0:00:08.00,0:00:09.90,Big,,0,0,0,,{\pos(540,375)\fad(100,100)}正解は『たい』
-Dialogue: 0,0:00:09.90,0:00:14.00,Main,,0,0,0,,{\pos(540,375)\fs62\fad(100,100)}釣れた魚の名前が\Nひらがなで1文字ずつ\N出てきます
-Dialogue: 0,0:00:14.00,0:00:17.73,Main,,0,0,0,,{\pos(540,375)\fad(100,100)}読めなくても大丈夫\Nタップするだけで進みます
-Dialogue: 0,0:00:17.73,0:00:21.00,Main,,0,0,0,,{\pos(540,375)\fad(100,100)}一緒に声に出して\N読むのがおすすめ
-Dialogue: 0,0:00:21.00,0:00:24.80,Main,,0,0,0,,{\pos(540,375)\fs62\fad(100,100)}無料・登録なし・広告なし\N保存して、週末に\N子どもとやってみてください
-Dialogue: 2,0:00:24.80,0:00:26.80,EndTitle,,0,0,0,,{\pos(540,820)\fad(200,0)}ぽんたーれらぼ
-Dialogue: 2,0:00:24.80,0:00:26.80,EndSub,,0,0,0,,{\pos(540,990)\fad(200,0)}無料・登録なし・広告なし
-Dialogue: 2,0:00:24.80,0:00:26.80,EndLink,,0,0,0,,{\pos(540,1100)\fad(200,0)}プロフィールのリンクから遊べます
+Dialogue: 0,0:00:00.00,0:00:05.85,Main,,0,0,0,,{\pos(540,455)\fs54\fad(0,150)}魚の名前で覚えるゲームを作りました
+Dialogue: 0,0:00:06.00,0:00:08.10,Big,,0,0,0,,{\pos(540,375)\fad(100,100)}この魚、なーんだ？
+Dialogue: 0,0:00:08.10,0:00:09.65,Big,,0,0,0,,{\pos(540,375)\fad(100,100)}正解は『たい』
+Dialogue: 0,0:00:09.65,0:00:14.15,Main,,0,0,0,,{\pos(540,375)\fs62\fad(100,100)}見つけた魚の名前が\Nひらがなで1文字ずつ\N出てきます
+Dialogue: 0,0:00:14.15,0:00:17.86,Main,,0,0,0,,{\pos(540,375)\fad(100,100)}読めなくても大丈夫\Nタップするだけで進みます
+Dialogue: 0,0:00:17.86,0:00:21.15,Main,,0,0,0,,{\pos(540,375)\fad(100,100)}一緒に声に出して\N読むのがおすすめ
+Dialogue: 0,0:00:21.15,0:00:27.50,Main,,0,0,0,,{\pos(540,375)\fs62\fad(100,100)}無料・登録なし・広告なし\N保存して、週末に\N子どもとやってみてください
+Dialogue: 2,0:00:25.50,0:00:27.50,EndTitle,,0,0,0,,{\pos(540,820)\fad(200,0)}ぽんたーれらぼ
+Dialogue: 2,0:00:25.50,0:00:27.50,EndSub,,0,0,0,,{\pos(540,990)\fad(200,0)}無料・登録なし・広告なし
+Dialogue: 2,0:00:25.50,0:00:27.50,EndLink,,0,0,0,,{\pos(540,1100)\fad(200,0)}プロフィールのリンクから遊べます
 EOF
 
 # ---------- 5. フィルタ ----------
@@ -109,7 +111,7 @@ VCUT="[0:v]split=2[a1][a2];[1:v]split=3[b1][b2][b3];
 [b1]trim=0:2,setpts=PTS-STARTPTS,fps=30[s2];
 [b2]trim=2:8,setpts=PTS-STARTPTS,fps=30[s3];
 [a2]trim=6.75:13.44,setpts=(PTS-STARTPTS)/${SP4},fps=30[s4];
-[b3]trim=8:12.973,setpts=(PTS-STARTPTS)/${SP5},fps=30,tpad=stop_mode=clone:stop_duration=1[s5];
+[b3]trim=8:11.2,setpts=(PTS-STARTPTS)/${SP5},fps=30,tpad=stop_mode=clone:stop_duration=3.5[s5];
 [s1][s2][s3][s4][s5]concat=n=5:v=1:a=0,trim=0:${TOTAL},setpts=PTS-STARTPTS,
 crop=1170:2392:0:140,split[r1][r2];
 [r1]scale=1080:-2,crop=1080:1920,boxblur=40:2,eq=brightness=-0.06:saturation=0.85[bg];
@@ -128,7 +130,7 @@ ACUT="[0:a]asplit=2[aa1][aa2];[1:a]asplit=3[ab1][ab2][ab3];
 [ab1]atrim=0:2,asetpts=PTS-STARTPTS[g2];
 [ab2]atrim=2:8,asetpts=PTS-STARTPTS[g3];
 [aa2]atrim=6.75:13.44,asetpts=PTS-STARTPTS,atempo=${SP4}[g4];
-[ab3]atrim=8:12.973,asetpts=PTS-STARTPTS,atempo=${SP5},apad=pad_dur=1[g5];
+[ab3]atrim=8:11.2,asetpts=PTS-STARTPTS,atempo=${SP5},apad=pad_dur=3.5[g5];
 [g1][g2][g3][g4][g5]concat=n=5:v=0:a=1,aresample=48000,aformat=channel_layouts=stereo,volume=-20dB,atrim=0:${TOTAL}[game];
 [2:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:${TOTAL}[nar];
 [nar][game]amix=inputs=2:normalize=0:duration=first[mix]"
