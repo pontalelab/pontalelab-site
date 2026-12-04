@@ -164,7 +164,7 @@
 </section>
 
 <!-- ===== かんさつ（見つけた生き物を大きく見る） ===== -->
-<div class="observe" id="observe" hidden data-ready="0">
+<div class="observe" id="observe" hidden data-ready="0" data-mode="rotate">
   <div class="obs-bg" aria-hidden="true"></div>
   <div class="obs-stage" id="obsStage"></div>
   <header class="obs-head">
@@ -178,10 +178,14 @@
     <button class="zoom-btn" id="zoomIn" type="button" aria-label="おおきく">＋</button>
     <button class="zoom-btn" id="zoomOut" type="button" aria-label="ちいさく">−</button>
   </div>
+  <div class="obs-tools">
+    <button class="tool-btn" id="moveMode" type="button" aria-pressed="false"><span class="tool-ico">✋</span><span class="tool-lbl">うごかす</span></button>
+    <button class="tool-btn" id="obsReset" type="button"><span class="tool-ico">⟲</span><span class="tool-lbl">もとに もどす</span></button>
+  </div>
   <div class="obs-info">
     <p class="obs-name" id="obsName"></p>
     <p class="obs-fact" id="obsFact"></p>
-    <p class="obs-tip">ゆびで くるくる・2ほんゆびで おおきく</p>
+    <p class="obs-tip" id="obsTip">ゆびで くるくる・2ほんゆびで おおきく／うごかす</p>
   </div>
   <div class="obs-loading" id="obsLoading">よびだし ちゅう…</div>
 </div>

@@ -181,8 +181,12 @@ async function showObserved() {
     if (!viewer) {
       const { createViewer } = await import('./viewer.js');
       viewer = await createViewer($('#obsStage'), {
-        onZoom: z => { if (ob.dataset.zoom !== String(z)) ob.dataset.zoom = String(z); },
+        onView: ({ zoom, pan }) => {
+          if (ob.dataset.zoom !== String(zoom)) ob.dataset.zoom = String(zoom);
+          if (ob.dataset.pan !== pan) ob.dataset.pan = pan;
+        },
       });
+      viewer.setMode(ob.dataset.mode || 'rotate');
     }
     await viewer.open(CREATURES[obsList[obsIdx]]);
     if (observing) ob.dataset.ready = '1';
@@ -198,6 +202,7 @@ async function openObserve(list, idx) {
   obsList = list; obsIdx = idx;
   $('#obsLoading').textContent = 'よびだし ちゅう…';
   $('#observe').hidden = false;
+  setObsMode('rotate');
   if (screen === 'seek') { clearTimeout(hintTimer); await ar.stop(); } // かんさつ中はカメラを止めて電池を節約
   await showObserved();
 }
@@ -216,6 +221,18 @@ $('#obsClose').addEventListener('click', closeObserve);
 $('#obsPrev').addEventListener('click', () => { sfx('tap'); obsIdx = (obsIdx - 1 + obsList.length) % obsList.length; showObserved(); });
 $('#obsNext').addEventListener('click', () => { sfx('tap'); obsIdx = (obsIdx + 1) % obsList.length; showObserved(); });
 $('#zoomIn').addEventListener('click', () => { sfx('tap'); viewer?.zoom(1.35); });
+function setObsMode(mode) {
+  const ob = $('#observe');
+  ob.dataset.mode = mode;
+  const b = $('#moveMode');
+  b.setAttribute('aria-pressed', String(mode === 'move'));
+  b.querySelector('.tool-ico').textContent = mode === 'move' ? '🔄' : '✋';
+  b.querySelector('.tool-lbl').textContent = mode === 'move' ? 'まわす' : 'うごかす';
+  $('#obsTip').textContent = mode === 'move' ? 'ゆびで なぞると うごくよ' : 'ゆびで くるくる・2ほんゆびで おおきく／うごかす';
+  viewer?.setMode(mode);
+}
+$('#moveMode').addEventListener('click', () => { sfx('tap'); setObsMode($('#observe').dataset.mode === 'move' ? 'rotate' : 'move'); });
+$('#obsReset').addEventListener('click', () => { sfx('pop'); viewer?.reset(); });
 $('#zoomOut').addEventListener('click', () => { sfx('tap'); viewer?.zoom(1 / 1.35); });
 
 async function showClear() {

@@ -249,6 +249,14 @@ img{-webkit-user-drag:none}
 .zoom-btn{width:60px;height:60px;border-radius:50%;font-size:34px;font-weight:900;color:#fff;line-height:1;display:grid;place-items:center;
   background:linear-gradient(180deg,#ffe56e,var(--yellow));box-shadow:0 6px 0 var(--yellow-d),inset 0 4px 0 rgba(255,255,255,.4);text-shadow:0 2px 0 var(--yellow-d)}
 .zoom-btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--yellow-d)}
+.obs-tools{position:absolute;left:14px;bottom:calc(var(--safe-b) + 176px);display:flex;flex-direction:column;gap:12px}
+.tool-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:72px;height:66px;border-radius:20px;
+  background:var(--white);box-shadow:0 6px 0 rgba(0,60,100,.22);font-weight:900;color:var(--ink);transition:background .2s}
+.tool-btn:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,60,100,.22)}
+.tool-ico{font-size:24px;line-height:1.1}
+.tool-lbl{font-size:10px;white-space:nowrap}
+.tool-btn[aria-pressed="true"]{background:linear-gradient(180deg,#86e48c,var(--green));color:#fff;box-shadow:0 6px 0 var(--green-d);text-shadow:0 2px 0 var(--green-d)}
+.tool-btn[aria-pressed="true"]:active{box-shadow:0 1px 0 var(--green-d)}
 .obs-info{position:absolute;left:50%;bottom:calc(var(--safe-b) + 18px);transform:translateX(-50%);width:min(92vw,400px);background:var(--white);
   border-radius:24px;padding:12px 18px 12px;text-align:center;box-shadow:0 6px 0 var(--c,#e8dcc0),0 12px 24px rgba(0,60,100,.18);border:4px solid var(--c,#e8dcc0)}
 .obs-name{font-size:24px;font-weight:900}

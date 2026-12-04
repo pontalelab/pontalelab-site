@@ -134,6 +134,30 @@ test('かんさつ: 見つけた いきものを 大きく見られる（拡大�
     await page.click('#zoomOut');
     await page.waitForTimeout(400);
     assert.ok(Number(await page.getAttribute('#observe', 'data-zoom')) < z1);
+    // うごかす: モードを切りかえて 1本指（ドラッグ）で 見る場所を ずらせる
+    const pan0 = await page.getAttribute('#observe', 'data-pan');
+    await page.click('#moveMode');
+    assert.equal(await page.getAttribute('#observe', 'data-mode'), 'move');
+    const box = await page.locator('#obsStage').boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.45);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 90, box.y + box.height * 0.45 + 60, { steps: 8 });
+    await page.mouse.up();
+    await page.waitForTimeout(400);
+    const pan1 = await page.getAttribute('#observe', 'data-pan');
+    assert.notEqual(pan1, pan0, 'pan changed');
+    // 何度ずらしても 生き物のまわりから はなれすぎない
+    for (let k = 0; k < 6; k++) {
+      await page.mouse.move(box.x + 40, box.y + 120); await page.mouse.down();
+      await page.mouse.move(box.x + box.width - 40, box.y + box.height - 200, { steps: 6 }); await page.mouse.up();
+    }
+    const [px, py, pz] = (await page.getAttribute('#observe', 'data-pan')).split(',').map(Number);
+    assert.ok(Math.abs(px) <= 0.61 && py >= -0.01 && py <= 1.01 && Math.abs(pz) <= 0.61, `clamped ${px},${py},${pz}`);
+    await page.click('#moveMode');
+    assert.equal(await page.getAttribute('#observe', 'data-mode'), 'rotate');
+    await page.click('#obsReset');
+    await page.waitForTimeout(900);
+    assert.equal(await page.getAttribute('#observe', 'data-pan'), pan0);
     assert.equal(await page.isVisible('#obsPrev'), false);              // 1 ぴきだけなら 切りかえ なし
     await page.click('#obsClose');
     await page.waitForSelector('#observe', { state: 'hidden' });

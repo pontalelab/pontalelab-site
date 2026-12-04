@@ -6,9 +6,9 @@ let START_DIST = 3.2, MIN_DIST = 1, MAX_DIST = 6;
 
 /**
  * @param {HTMLElement} stage canvas を入れる要素
- * @param {{baseUrl?: string, onZoom?(level:number):void}} opts
+ * @param {{baseUrl?: string, onView?(v:{zoom:number, pan:string}):void}} opts
  */
-export async function createViewer(stage, { baseUrl = '', onZoom = () => {} } = {}) {
+export async function createViewer(stage, { baseUrl = '', onView = () => {} } = {}) {
   const THREE = await import('three');
   const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
 
@@ -34,11 +34,23 @@ export async function createViewer(stage, { baseUrl = '', onZoom = () => {} } = 
   const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 50);
   const controls = new OrbitControls(camera, renderer.domElement);
   Object.assign(controls, {
-    enableDamping: true, dampingFactor: 0.08, enablePan: false,
+    enableDamping: true, dampingFactor: 0.08, enablePan: true, screenSpacePanning: true, panSpeed: 0.9,
     minPolarAngle: 0.25, maxPolarAngle: Math.PI / 2 - 0.05,
     autoRotate: true, autoRotateSpeed: 1.6, rotateSpeed: 0.9,
   });
-  controls.target.set(0, 0.45, 0);
+  const HOME = new THREE.Vector3(0, 0.45, 0);
+  // 見る場所（target）を動かせる範囲：生き物のまわりだけ
+  const PAN_MIN = new THREE.Vector3(-0.6, 0, -0.6), PAN_MAX = new THREE.Vector3(0.6, 1, 0.6);
+  controls.target.copy(HOME);
+  // 2本指：拡大縮小＋移動。1本指：まわす（うごかすモードでは移動）
+  const setMode = mode => {
+    const pan = mode === 'move';
+    controls.touches.ONE = pan ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
+    controls.touches.TWO = THREE.TOUCH.DOLLY_PAN;
+    controls.mouseButtons.LEFT = pan ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+  };
+  setMode('rotate');
+  let homing = null; // 「もとにもどす」中 { from, t0 }（フレーム数に関係なく 0.5 秒で戻る）
   let current = null, running = false, wantDist = START_DIST, token = 0, touching = false;
   // 指で操作している間は ＋／− のなめらか移動を止め、離したらその距離を目標にする
   controls.addEventListener('start', () => { controls.autoRotate = false; touching = true; });
@@ -73,9 +85,21 @@ export async function createViewer(stage, { baseUrl = '', onZoom = () => {} } = 
       const nd = d + (wantDist - d) * 0.18;
       camera.position.sub(controls.target).setLength(nd).add(controls.target);
     }
+    if (homing) {
+      const p = Math.min((t - homing.t0) / 0.5, 1), e = 1 - Math.pow(1 - p, 3);
+      const next = homing.from.clone().lerp(HOME, e);
+      camera.position.add(next.clone().sub(controls.target)); // カメラも一緒に平行移動
+      controls.target.copy(next);
+      if (p >= 1) homing = null;
+    }
     controls.update();
+    // 範囲の外に出たら、カメラごと戻す（向きは変えない）
+    const before = controls.target.clone();
+    controls.target.clamp(PAN_MIN, PAN_MAX);
+    camera.position.add(controls.target.clone().sub(before));
     renderer.render(scene, camera);
-    onZoom(zoomLevel());
+    const g = controls.target;
+    onView({ zoom: zoomLevel(), pan: `${g.x.toFixed(2)},${g.y.toFixed(2)},${g.z.toFixed(2)}` });
   }
 
   async function show(creature) {
@@ -86,7 +110,8 @@ export async function createViewer(stage, { baseUrl = '', onZoom = () => {} } = 
     m.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
     current = m;
     scene.add(m);
-    camera.position.set(1.6, 1.5, 2.6).setLength(START_DIST);
+    controls.target.copy(HOME); homing = null;
+    camera.position.set(1.6, 1.5, 2.6).setLength(START_DIST).add(HOME);
     wantDist = START_DIST;
     controls.autoRotate = true;
   }
@@ -101,5 +126,15 @@ export async function createViewer(stage, { baseUrl = '', onZoom = () => {} } = 
     close() { running = false; token++; if (current) { scene.remove(current); current = null; } },
     zoom(factor) { wantDist = Math.min(MAX_DIST, Math.max(MIN_DIST, dist() / factor)); controls.autoRotate = false; },
     get zoomLevel() { return zoomLevel(); },
+    /** @param {'rotate'|'move'} mode 1本指で まわす か うごかす か */
+    setMode,
+    /** 見る場所と大きさを はじめの状態へ なめらかに戻す */
+    reset() {
+      // 指を離したあとの「惰性」を先に使い切ってから戻す（残っていると戻ったあとに少しずれる）
+      controls.enableDamping = false; controls.update(); controls.enableDamping = true;
+      controls.target.clamp(PAN_MIN, PAN_MAX);
+      homing = { from: controls.target.clone(), t0: clock.getElapsedTime() };
+      wantDist = START_DIST; controls.autoRotate = false;
+    },
   };
 }
