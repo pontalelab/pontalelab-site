@@ -13,6 +13,7 @@ let game = createGame(6);
 let pickedCount = 6;
 let screen = 'title';
 let hintTimer, toastTimer, doneTimer;
+let observing = false, obsList = [], obsIdx = 0, viewer = null;
 
 /* ---------- 画面 ---------- */
 function show(name) {
@@ -68,6 +69,7 @@ function renderHud(bump = false) {
     }
     row.appendChild(slot);
   }
+  $('#observeBtn').hidden = game.found.length === 0;
 }
 
 function resetHint() {
@@ -138,6 +140,7 @@ async function startSeek() {
 
 async function leaveSeek() {
   clearTimeout(hintTimer); clearTimeout(doneTimer);
+  if (observing) { observing = false; viewer?.close(); $('#observe').hidden = true; }
   $('#toast').classList.remove('show');
   await ar.stop();
 }
@@ -157,6 +160,64 @@ $('#confirmYes').addEventListener('click', async () => { sfx('tap'); $('#confirm
 /* ---------- クリア ---------- */
 $('#resultBtn').addEventListener('click', () => { sfx('pop'); showClear(); });
 
+/* ---------- かんさつ（見つけた生き物を大きく見る） ---------- */
+const foundCreatures = () => game.found.map(card => game.cast[card]);
+
+function renderObsInfo() {
+  const c = CREATURES[obsList[obsIdx]];
+  const ob = $('#observe');
+  ob.dataset.creature = c.id;
+  ob.style.setProperty('--c', c.color);
+  $('#obsName').textContent = c.name;
+  $('#obsFact').textContent = c.fact;
+  $('#obsPrev').hidden = $('#obsNext').hidden = obsList.length < 2;
+}
+
+async function showObserved() {
+  const ob = $('#observe');
+  ob.dataset.ready = '0';
+  renderObsInfo();
+  try {
+    if (!viewer) {
+      const { createViewer } = await import('./viewer.js');
+      viewer = await createViewer($('#obsStage'), {
+        onZoom: z => { if (ob.dataset.zoom !== String(z)) ob.dataset.zoom = String(z); },
+      });
+    }
+    await viewer.open(CREATURES[obsList[obsIdx]]);
+    if (observing) ob.dataset.ready = '1';
+  } catch {
+    $('#obsLoading').textContent = 'よびだせなかったよ';
+  }
+}
+
+async function openObserve(list, idx) {
+  if (!list.length) return;
+  sfx('pop');
+  observing = true;
+  obsList = list; obsIdx = idx;
+  $('#obsLoading').textContent = 'よびだし ちゅう…';
+  $('#observe').hidden = false;
+  if (screen === 'seek') { clearTimeout(hintTimer); await ar.stop(); } // かんさつ中はカメラを止めて電池を節約
+  await showObserved();
+}
+
+async function closeObserve() {
+  if (!observing) return;
+  sfx('tap');
+  observing = false;
+  viewer?.close();
+  $('#observe').hidden = true;
+  if (screen === 'seek') { await ar.start(); if (!game.cleared) resetHint(); }
+}
+
+$('#observeBtn').addEventListener('click', () => { const l = foundCreatures(); openObserve(l, l.length - 1); });
+$('#obsClose').addEventListener('click', closeObserve);
+$('#obsPrev').addEventListener('click', () => { sfx('tap'); obsIdx = (obsIdx - 1 + obsList.length) % obsList.length; showObserved(); });
+$('#obsNext').addEventListener('click', () => { sfx('tap'); obsIdx = (obsIdx + 1) % obsList.length; showObserved(); });
+$('#zoomIn').addEventListener('click', () => { sfx('tap'); viewer?.zoom(1.35); });
+$('#zoomOut').addEventListener('click', () => { sfx('tap'); viewer?.zoom(1 / 1.35); });
+
 async function showClear() {
   await leaveSeek();
   $('#donePanel').hidden = true;
@@ -170,6 +231,8 @@ async function showClear() {
     d.style.animationDelay = (0.25 + k * 0.12) + 's';
     d.innerHTML = `<img src="assets/icons/${c.id}.png" alt=""><p></p>`;
     d.querySelector('p').textContent = c.name;
+    d.setAttribute('role', 'button');
+    d.addEventListener('click', () => openObserve(foundCreatures(), k));
     box.appendChild(d);
   });
   show('clear');
@@ -216,7 +279,7 @@ window.__ikimonoReady = true; // 本体が動いた印（index.html の古いブ
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState === 'hidden') {
     if (screen === 'seek') await ar.stop();
-  } else if (screen === 'seek') {
+  } else if (screen === 'seek' && !observing) {
     await ar.start();
   }
 });

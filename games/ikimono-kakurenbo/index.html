@@ -114,6 +114,7 @@
     <p class="done-sub">カードを うつすと また あえるよ</p>
     <button class="btn mid red" id="resultBtn" type="button"><span class="shine"></span>けっかを みる</button>
   </div>
+  <button class="observe-btn" id="observeBtn" type="button" hidden><span class="obs-ico">🔍</span>かんさつ</button>
 
   <div class="toast" id="toast" aria-live="polite"></div>
 
@@ -161,6 +162,29 @@
     <button class="link-pill" data-go="title" type="button">タイトルへ</button>
   </div>
 </section>
+
+<!-- ===== かんさつ（見つけた生き物を大きく見る） ===== -->
+<div class="observe" id="observe" hidden data-ready="0">
+  <div class="obs-bg" aria-hidden="true"></div>
+  <div class="obs-stage" id="obsStage"></div>
+  <header class="obs-head">
+    <button class="round-btn" id="obsClose" type="button" aria-label="もどる">‹</button>
+    <p class="obs-badge">🔍 かんさつ</p>
+    <span class="bar-space"></span>
+  </header>
+  <button class="obs-arrow left" id="obsPrev" type="button" aria-label="まえの いきもの">‹</button>
+  <button class="obs-arrow right" id="obsNext" type="button" aria-label="つぎの いきもの">›</button>
+  <div class="obs-zoom">
+    <button class="zoom-btn" id="zoomIn" type="button" aria-label="おおきく">＋</button>
+    <button class="zoom-btn" id="zoomOut" type="button" aria-label="ちいさく">−</button>
+  </div>
+  <div class="obs-info">
+    <p class="obs-name" id="obsName"></p>
+    <p class="obs-fact" id="obsFact"></p>
+    <p class="obs-tip">ゆびで くるくる・2ほんゆびで おおきく</p>
+  </div>
+  <div class="obs-loading" id="obsLoading">よびだし ちゅう…</div>
+</div>
 
 <div class="confetti" id="confetti" aria-hidden="true"></div>
 

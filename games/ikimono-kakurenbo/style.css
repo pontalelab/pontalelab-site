@@ -219,6 +219,48 @@ img{-webkit-user-drag:none}
 .error-text ol{padding-left:1.4em;margin-top:6px}
 .error-text b{color:var(--ink)}
 
+/* ===== かんさつ ===== */
+.observe-btn{position:absolute;right:14px;bottom:calc(var(--safe-b) + 84px);z-index:4;display:flex;align-items:center;gap:6px;
+  padding:10px 16px 10px 10px;border-radius:999px;font-size:16px;font-weight:900;color:#fff;
+  background:linear-gradient(180deg,#7fcfff,var(--blue));box-shadow:0 6px 0 var(--blue-d),0 10px 18px rgba(0,0,0,.3);text-shadow:0 2px 0 var(--blue-d);
+  animation:pick .45s cubic-bezier(.2,1.8,.4,1)}
+.done-panel:not([hidden]) + .observe-btn{bottom:calc(var(--safe-b) + 196px)}
+.observe-btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--blue-d)}
+.observe-btn[hidden]{display:none}
+.obs-ico{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;font-size:18px;text-shadow:none}
+.observe{position:fixed;inset:0;z-index:15;overflow:hidden;animation:obsIn .35s ease both}
+.observe[hidden]{display:none}
+@keyframes obsIn{from{opacity:0;transform:scale(1.04)}}
+.obs-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,#ffffff 0%,#e3f6ff 35%,#9edcff 75%,#6cc8ff 100%)}
+.obs-bg::after{content:"";position:absolute;left:50%;top:58%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;
+  background:repeating-conic-gradient(rgba(255,255,255,.28) 0 8deg,rgba(255,255,255,0) 8deg 16deg);animation:spin 40s linear infinite;
+  -webkit-mask:radial-gradient(circle,#000 10%,transparent 60%);mask:radial-gradient(circle,#000 10%,transparent 60%)}
+.obs-stage{position:absolute;inset:0;touch-action:none}
+.obs-stage canvas{display:block;width:100%;height:100%}
+.obs-head{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:calc(var(--safe-t) + 12px) 14px 0;pointer-events:none}
+.obs-head>*{pointer-events:auto}
+.obs-badge{font-size:16px;font-weight:900;background:var(--white);padding:8px 16px;border-radius:999px;box-shadow:0 4px 0 rgba(0,60,100,.18)}
+.obs-arrow{position:absolute;top:46%;width:52px;height:52px;border-radius:50%;background:rgba(255,253,247,.95);font-size:34px;font-weight:900;
+  line-height:1;display:grid;place-items:center;box-shadow:0 5px 0 rgba(0,60,100,.2)}
+.obs-arrow:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,60,100,.2)}
+.obs-arrow.left{left:10px}.obs-arrow.right{right:10px}
+.obs-arrow[hidden]{display:none}
+.obs-zoom{position:absolute;right:14px;bottom:calc(var(--safe-b) + 176px);display:flex;flex-direction:column;gap:12px}
+.zoom-btn{width:60px;height:60px;border-radius:50%;font-size:34px;font-weight:900;color:#fff;line-height:1;display:grid;place-items:center;
+  background:linear-gradient(180deg,#ffe56e,var(--yellow));box-shadow:0 6px 0 var(--yellow-d),inset 0 4px 0 rgba(255,255,255,.4);text-shadow:0 2px 0 var(--yellow-d)}
+.zoom-btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--yellow-d)}
+.obs-info{position:absolute;left:50%;bottom:calc(var(--safe-b) + 18px);transform:translateX(-50%);width:min(92vw,400px);background:var(--white);
+  border-radius:24px;padding:12px 18px 12px;text-align:center;box-shadow:0 6px 0 var(--c,#e8dcc0),0 12px 24px rgba(0,60,100,.18);border:4px solid var(--c,#e8dcc0)}
+.obs-name{font-size:24px;font-weight:900}
+.obs-fact{font-size:14px;font-weight:800;color:#6d5d4b;line-height:1.55;margin-top:2px;word-break:keep-all;overflow-wrap:anywhere}
+.obs-tip{font-size:11px;font-weight:800;color:#a8977f;margin-top:6px}
+.obs-loading{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:18px;font-weight:900;color:#fff;
+  -webkit-text-stroke:5px #1f7cc4;paint-order:stroke fill;pointer-events:none}
+.observe[data-ready="1"] .obs-loading{display:none}
+.zukan .icon{cursor:pointer}
+.zukan .icon::after{content:"🔍";position:absolute;right:6px;top:6px;font-size:14px}
+.zukan .icon{position:relative}
+
 /* ===== 紙吹雪 ===== */
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
 .confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}

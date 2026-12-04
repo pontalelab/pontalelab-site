@@ -110,3 +110,54 @@ test('古いブラウザで本体が読み込めないと「うごかない」�
     assert.equal(await active(page), 'error');
   } finally { await browser.close(); }
 });
+
+test('かんさつ: 見つけた いきものを 大きく見られる（拡大ボタン・とじると カメラ再開）', async () => {
+  const cam = makeCamVideo([{ png: card(1), seconds: 3 }, { png: null, seconds: 2 }], path.join(TMP, 'obs.y4m'));
+  const browser = await launch({ camVideo: cam });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await openAndStart(page, 6);
+    assert.equal(await page.isVisible('#observeBtn'), false);           // まだ見つけていないときは出ない
+    await page.waitForFunction(() => document.querySelector('#remaining').textContent === '5', null, { timeout: 60000 });
+    await page.waitForSelector('#observeBtn', { state: 'visible' });
+    await page.click('#observeBtn');
+    await page.waitForSelector('#observe[data-ready="1"]', { timeout: 20000 });
+    const cast = await page.evaluate(() => document.body.dataset.cast.split(',').map(Number));
+    assert.equal(await page.getAttribute('#observe', 'data-creature'), CREATURES[cast[0]].id);
+    assert.equal(await page.textContent('#obsName'), CREATURES[cast[0]].name);
+    assert.equal(await page.locator('#observe canvas').count(), 1);
+    const z0 = Number(await page.getAttribute('#observe', 'data-zoom'));
+    await page.click('#zoomIn'); await page.click('#zoomIn');
+    await page.waitForTimeout(400);
+    const z1 = Number(await page.getAttribute('#observe', 'data-zoom'));
+    assert.ok(z1 > z0, `zoom ${z0} -> ${z1}`);
+    await page.click('#zoomOut');
+    await page.waitForTimeout(400);
+    assert.ok(Number(await page.getAttribute('#observe', 'data-zoom')) < z1);
+    assert.equal(await page.isVisible('#obsPrev'), false);              // 1 ぴきだけなら 切りかえ なし
+    await page.click('#obsClose');
+    await page.waitForSelector('#observe', { state: 'hidden' });
+    assert.equal(await active(page), 'seek');
+    await page.waitForFunction(() => document.querySelector('#arStage video')?.srcObject?.active, null, { timeout: 20000 });
+    assert.equal(await page.textContent('#remaining'), '5');
+  } finally { await browser.close(); }
+});
+
+test('かんさつ: 結果画面の ずかんを タップしても 開く', async () => {
+  const cam = makeCamVideo([{ png: card(2), seconds: 3 }, { png: null, seconds: 2 }], path.join(TMP, 'obs2.y4m'));
+  const browser = await launch({ camVideo: cam });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await openAndStart(page, 1);
+    await page.waitForSelector('#resultBtn', { state: 'visible', timeout: 60000 });
+    await page.click('#resultBtn');
+    await page.waitForFunction(() => document.querySelector('section[data-screen="clear"]').classList.contains('active'));
+    await page.click('section[data-screen="clear"] .icon');
+    await page.waitForSelector('#observe[data-ready="1"]', { timeout: 20000 });
+    const cast = await page.evaluate(() => document.body.dataset.cast.split(',').map(Number));
+    assert.equal(await page.getAttribute('#observe', 'data-creature'), CREATURES[cast[1]].id);
+    await page.click('#obsClose');
+    await page.waitForSelector('#observe', { state: 'hidden' });
+    assert.equal(await active(page), 'clear');
+  } finally { await browser.close(); }
+});

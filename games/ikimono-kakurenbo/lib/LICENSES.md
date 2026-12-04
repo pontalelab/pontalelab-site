@@ -26,6 +26,7 @@ SOFTWARE.
 ```
 
 ## three.js r160 (https://threejs.org/)
+（three.module.js と addons/ の GLTFLoader・BufferGeometryUtils・CSS3DRenderer・OrbitControls）
 ```
 The MIT License
 
