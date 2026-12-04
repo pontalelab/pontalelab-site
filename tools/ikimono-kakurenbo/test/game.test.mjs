@@ -30,8 +30,26 @@ test('範囲外のカード番号は ignored', () => {
 test('元の state を変更しない', () => {
   const s = createGame(3); markFound(s, 1); assert.deepEqual(s.found, []);
 });
-test('CREATURES は 6 種、名前と fact はひらがな・カタカナ・記号のみ', () => {
-  assert.equal(CREATURES.length, 6);
+test('CREATURES は 11 種、名前と fact はひらがな・カタカナ・記号のみ、id は重複なし', () => {
+  assert.equal(CREATURES.length, 11);
+  assert.equal(new Set(CREATURES.map(c => c.id)).size, 11);
   for (const b of CREATURES) assert.match(b.name + b.fact, /^[ぁ-んァ-ヶー、。！？「」 　]+$/);
   for (const b of CREATURES) assert.ok(['glb', 'proc'].includes(b.model.type));
+});
+
+test('cast: カード 6 まいに ちがう いきものが わりあてられる', () => {
+  const g = createGame(3);
+  assert.equal(g.cast.length, 6);
+  assert.equal(new Set(g.cast).size, 6);
+  for (const c of g.cast) assert.ok(Number.isInteger(c) && c >= 0 && c < CREATURES.length);
+});
+test('cast: 乱数を渡すと決まった わりあてになり、毎回同じとは かぎらない', () => {
+  const seq = vals => { let i = 0; return () => vals[i++ % vals.length]; };
+  assert.deepEqual(createGame(6, seq([0.1, 0.5, 0.9])).cast, createGame(6, seq([0.1, 0.5, 0.9])).cast);
+  const casts = new Set(Array.from({ length: 20 }, () => createGame(6).cast.join(',')));
+  assert.ok(casts.size > 1);
+});
+test('markFound の後も cast は かわらない', () => {
+  const g = createGame(3);
+  assert.deepEqual(markFound(g, 2).state.cast, g.cast);
 });

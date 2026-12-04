@@ -12,6 +12,7 @@ const CREATURE_SIZE = 0.45; // カード幅に対する生き物の大きさ（�
 export function createAR(container, { onFound, onError, baseUrl = '' }) {
   let THREE, buildModel, mindar = null, running = false, starting = null;
   const slots = new Map(); // cardIndex -> { holder, model, anim }
+  let cast = CREATURES.slice(0, 6).map((_, i) => i); // cast[カード番号] = 生き物の番号
   const effects = [];
   let clock;
 
@@ -31,7 +32,7 @@ export function createAR(container, { onFound, onError, baseUrl = '' }) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a66, 2.2));
     const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(0.5, 1, 2); scene.add(sun);
-    CREATURES.forEach((c, i) => {
+    for (let i = 0; i < 6; i++) {
       const anchor = mindar.addAnchor(i);
       // カード面は XY、手前が +z。生き物は y が上なので x 軸で 90° 起こす
       const holder = new THREE.Group();
@@ -40,7 +41,7 @@ export function createAR(container, { onFound, onError, baseUrl = '' }) {
       anchor.group.add(holder);
       slots.set(i, { holder, model: null, anim: null, anchor });
       anchor.onTargetFound = () => onFound(i);
-    });
+    }
     clock = new THREE.Clock();
     renderer.setAnimationLoop(tick);
   }
@@ -48,7 +49,14 @@ export function createAR(container, { onFound, onError, baseUrl = '' }) {
   async function ensureModel(i) {
     const slot = slots.get(i);
     if (!slot.model) {
-      slot.model = buildModel(CREATURES[i].model, baseUrl).then(m => { m.scale.setScalar(CREATURE_SIZE); slot.holder.add(m); return m; });
+      const creature = CREATURES[cast[i]];
+      const p = buildModel(creature.model, baseUrl).then(m => {
+        m.scale.setScalar(CREATURE_SIZE);
+        m.userData.creatureId = creature.id;
+        if (slot.model === p) slot.holder.add(m); // setCast で入れかわっていたら捨てる
+        return m;
+      });
+      slot.model = p;
     }
     return slot.model;
   }
@@ -139,7 +147,7 @@ export function createAR(container, { onFound, onError, baseUrl = '' }) {
         ]);
         running = true;
         // 見つけた瞬間に待たせないよう、モデルを先に作っておく
-        CREATURES.forEach((_, i) => ensureModel(i).catch(() => {}));
+        for (const i of slots.keys()) ensureModel(i).catch(() => {});
       } catch (e) {
         try { mindar?.stop(); } catch {}
         onError(e.kind || 'load-failed');
@@ -168,8 +176,21 @@ export function createAR(container, { onFound, onError, baseUrl = '' }) {
     else slot.anim = { t: 0, dur: 0.5, fn: HOP };
   }
 
+  /** ゲームごとの「カード → 生き物」の割り当て。出ていた生き物は片づける */
+  function setCast(next) {
+    cast = next.slice();
+    for (const slot of slots.values()) {
+      slot.holder.clear();
+      slot.holder.visible = false;
+      slot.model = null; slot.ready = null; slot.anim = null;
+    }
+    effects.length = 0;
+  }
+
   return {
-    start, stop, celebrate,
+    start, stop, celebrate, setCast,
+    /** テスト用: カードの上に置かれている生き物の id */
+    modelIds: i => slots.get(i)?.holder.children.map(c => c.userData.creatureId).filter(Boolean) ?? [],
     get running() { return running; },
   };
 }

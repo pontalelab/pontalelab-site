@@ -14,10 +14,10 @@ import sys
 
 W = 800
 INK = '#2a1f17'
-CENTER_R = 150
+CENTER_R = 112
 
 CARDS = [
-    # (テーマ, 縁の色, 背景色, 生き物アイコン)
+    # (テーマ, 縁の色, 背景色, 名前メモ)
     ('leaf', '#ff3d4f', '#e9f7d4', 'ladybug'),
     ('pond', '#5fd068', '#d4f0ff', 'frog'),
     ('flower', '#ffb02e', '#fff2d6', 'butterfly'),
@@ -116,67 +116,22 @@ def stone(r, x, y, s, a):
 SHAPES = {'leaf': leaf, 'pond': pond, 'flower': flower, 'mushroom': mushroom, 'berry': berry, 'stone': stone}
 
 
-# ---------- 中央の生き物アイコン（座標は -100..100） ----------
-ICONS = {
-    'ladybug': f'''
-      <path d="M-14,-58 L-34,-84 M14,-58 L34,-84" stroke="{INK}" stroke-width="6" stroke-linecap="round"/>
-      <circle cx="0" cy="-52" r="28" fill="{INK}"/>
-      <circle cx="-11" cy="-58" r="7" fill="#fff"/><circle cx="11" cy="-58" r="7" fill="#fff"/>
-      <circle cx="-10" cy="-57" r="3" fill="{INK}"/><circle cx="12" cy="-57" r="3" fill="{INK}"/>
-      <ellipse cx="0" cy="10" rx="64" ry="62" fill="#ff3d4f" stroke="{INK}" stroke-width="7"/>
-      <path d="M0,-50 L0,72" stroke="{INK}" stroke-width="6"/>
-      <circle cx="-30" cy="-12" r="12" fill="{INK}"/><circle cx="32" cy="-6" r="12" fill="{INK}"/>
-      <circle cx="-36" cy="30" r="10" fill="{INK}"/><circle cx="34" cy="34" r="11" fill="{INK}"/>
-      <circle cx="-14" cy="52" r="8" fill="{INK}"/><circle cx="16" cy="50" r="7" fill="{INK}"/>
-      <ellipse cx="-30" cy="-30" rx="10" ry="6" fill="#fff" opacity=".7" transform="rotate(-30 -30 -30)"/>''',
-    'frog': f'''
-      <ellipse cx="0" cy="22" rx="74" ry="56" fill="#5fd068" stroke="{INK}" stroke-width="7"/>
-      <circle cx="-36" cy="-30" r="28" fill="#5fd068" stroke="{INK}" stroke-width="7"/>
-      <circle cx="36" cy="-30" r="28" fill="#5fd068" stroke="{INK}" stroke-width="7"/>
-      <circle cx="-36" cy="-30" r="16" fill="#fff" stroke="{INK}" stroke-width="4"/>
-      <circle cx="36" cy="-30" r="16" fill="#fff" stroke="{INK}" stroke-width="4"/>
-      <circle cx="-32" cy="-28" r="8" fill="{INK}"/><circle cx="40" cy="-28" r="8" fill="{INK}"/>
-      <path d="M-40,28 Q0,56 40,28" stroke="{INK}" stroke-width="6" fill="none" stroke-linecap="round"/>
-      <ellipse cx="-50" cy="20" rx="12" ry="8" fill="#ff8fb4"/><ellipse cx="50" cy="20" rx="12" ry="8" fill="#ff8fb4"/>''',
-    'butterfly': f'''
-      <path d="M-6,-10 C-40,-90 -100,-60 -78,-12 C-66,10 -30,4 -6,-4Z" fill="#ffb02e" stroke="{INK}" stroke-width="7"/>
-      <path d="M6,-10 C40,-90 100,-60 78,-12 C66,10 30,4 6,-4Z" fill="#ffb02e" stroke="{INK}" stroke-width="7"/>
-      <path d="M-6,4 C-50,10 -70,64 -30,66 C-12,66 -6,40 -6,10Z" fill="#ff5c8a" stroke="{INK}" stroke-width="7"/>
-      <path d="M6,4 C50,10 70,64 30,66 C12,66 6,40 6,10Z" fill="#ff5c8a" stroke="{INK}" stroke-width="7"/>
-      <circle cx="-48" cy="-36" r="12" fill="#fff" stroke="{INK}" stroke-width="4"/><circle cx="48" cy="-36" r="12" fill="#fff" stroke="{INK}" stroke-width="4"/>
-      <circle cx="-34" cy="40" r="8" fill="#ffd23f" stroke="{INK}" stroke-width="3"/><circle cx="34" cy="40" r="8" fill="#ffd23f" stroke="{INK}" stroke-width="3"/>
-      <ellipse cx="0" cy="8" rx="10" ry="52" fill="{INK}"/>
-      <path d="M-4,-40 Q-20,-80 -30,-84 M4,-40 Q20,-80 30,-84" stroke="{INK}" stroke-width="5" fill="none" stroke-linecap="round"/>''',
-    'snail': f'''
-      <path d="M-90,60 C-90,40 -40,40 40,40 C70,40 80,20 80,0 L92,-56 M66,4 L60,-58" stroke="{INK}" stroke-width="6" fill="none" stroke-linecap="round"/>
-      <path d="M-90,62 C-90,40 -30,36 40,36 C66,36 78,22 78,0 C78,-20 56,-24 52,0 L48,62Z" fill="#ffe08a" stroke="{INK}" stroke-width="7" stroke-linejoin="round"/>
-      <circle cx="92" cy="-58" r="9" fill="{INK}"/><circle cx="60" cy="-60" r="9" fill="{INK}"/>
-      <circle cx="-14" cy="-6" r="56" fill="#c98a4b" stroke="{INK}" stroke-width="7"/>
-      <path d="M-14,-6 m0,0 a10,10 0 1 1 10,10 a20,20 0 1 1 -24,-20 a32,32 0 1 1 40,32 a44,44 0 1 1 -54,-44" fill="none" stroke="{INK}" stroke-width="6" stroke-linecap="round"/>''',
-    'bird': f'''
-      <path d="M50,20 L92,6 L60,40Z" fill="#4fb3ff" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>
-      <circle cx="-6" cy="10" r="66" fill="#4fb3ff" stroke="{INK}" stroke-width="7"/>
-      <path d="M-30,40 C-6,74 40,60 44,28" fill="#fff" stroke="{INK}" stroke-width="5"/>
-      <path d="M-10,0 C20,-6 46,16 30,40 C10,40 -6,24 -10,0Z" fill="#2a8fe0" stroke="{INK}" stroke-width="6"/>
-      <path d="M-72,0 L-100,-10 L-74,18Z" fill="#ffb02e" stroke="{INK}" stroke-width="6" stroke-linejoin="round"/>
-      <circle cx="-40" cy="-16" r="11" fill="{INK}"/><circle cx="-43" cy="-20" r="4" fill="#fff"/>
-      <ellipse cx="-44" cy="12" rx="10" ry="7" fill="#ff8fb4"/>
-      <path d="M-14,-56 Q-4,-80 10,-60" stroke="{INK}" stroke-width="6" fill="none" stroke-linecap="round"/>''',
-    'turtle': f'''
-      <ellipse cx="-80" cy="18" rx="24" ry="20" fill="#9be06b" stroke="{INK}" stroke-width="6"/>
-      <circle cx="-86" cy="12" r="5" fill="{INK}"/>
-      <ellipse cx="-44" cy="58" rx="16" ry="12" fill="#9be06b" stroke="{INK}" stroke-width="6"/>
-      <ellipse cx="44" cy="58" rx="16" ry="12" fill="#9be06b" stroke="{INK}" stroke-width="6"/>
-      <path d="M70,40 L92,48 L70,54Z" fill="#9be06b" stroke="{INK}" stroke-width="5"/>
-      <path d="M-66,46 C-70,-50 70,-50 72,46Z" fill="#3fae8a" stroke="{INK}" stroke-width="7"/>
-      <path d="M-20,-24 L20,-24 L32,4 L20,30 L-20,30 L-32,4Z" fill="#7fd3a8" stroke="{INK}" stroke-width="5"/>
-      <path d="M-20,-24 L-34,-36 M20,-24 L34,-36 M32,4 L64,10 M-32,4 L-62,10 M-20,30 L-30,46 M20,30 L30,46" stroke="{INK}" stroke-width="5"/>
-      <path d="M-70,46 L74,46" stroke="{INK}" stroke-width="7" stroke-linecap="round"/>''',
-}
+# ---------- 中央の「？」マーク（座標は -100..100） ----------
+# どの生き物が出るかはゲームごとにランダムなので、カードには「？」だけを描く。
+def mystery(edge, r):
+    sparkles = ''.join(
+        f'<path transform="translate({x} {y}) scale({s_})" d="M0,-14 L4,-4 L14,0 L4,4 L0,14 L-4,4 L-14,0 L-4,-4Z" fill="#ffd23f" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>'
+        for x, y, s_ in [(r.uniform(-80, 80), r.uniform(-80, 80), r.uniform(0.7, 1.4)) for _ in range(r.randint(2, 5))])
+    tilt = r.uniform(-25, 25)
+    return (f'{sparkles}<g transform="rotate({tilt:.0f})">'
+            f'<text x="0" y="52" font-family="Arial Rounded MT Bold, Arial Black, Arial, sans-serif" font-size="150" font-weight="900" '
+            f'text-anchor="middle" fill="{edge}" stroke="{INK}" stroke-width="10" paint-order="stroke fill">?</text>'
+            f'<text x="-14" y="10" font-family="Arial Rounded MT Bold, Arial Black, Arial, sans-serif" font-size="40" font-weight="900" '
+            f'text-anchor="middle" fill="#fff" opacity=".55">?</text></g>')
 
 
 def card_svg(idx):
-    theme, edge, bg, icon = CARDS[idx]
+    theme, edge, bg, _ = CARDS[idx]
     r = random.Random(1000 + idx * 7919)
     shape = SHAPES[theme]
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{W}" viewBox="0 0 {W} {W}">',
@@ -200,7 +155,7 @@ def card_svg(idx):
     cx = cy = W / 2
     out.append(f'<circle cx="{cx}" cy="{cy}" r="{CENTER_R + 16}" fill="{edge}" stroke="{INK}" stroke-width="6"/>')
     out.append(f'<circle cx="{cx}" cy="{cy}" r="{CENTER_R}" fill="#fffdf7" stroke="{INK}" stroke-width="5"/>')
-    out.append(f'<g transform="translate({cx} {cy + 6}) scale(1.18)">{ICONS[icon]}</g>')
+    out.append(f'<g transform="translate({cx} {cy}) scale(0.9)">{mystery(edge, r)}</g>')
     # 番号バッジ（左上）と星（右下）— 回転方向の手がかり
     out.append(f'<circle cx="92" cy="92" r="46" fill="#fffdf7" stroke="{INK}" stroke-width="6"/>')
     out.append(f'<text x="92" y="112" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-size="58" font-weight="900" text-anchor="middle" fill="{INK}">{idx + 1}</text>')
@@ -209,27 +164,14 @@ def card_svg(idx):
     return '\n'.join(out)
 
 
-def icon_svg(name):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -110 220 220">'
-            f'<g transform="translate(0 6)">{ICONS[name]}</g></svg>')
-
-
 def main():
-    """gen-cards.py <カードSVGの出力先> [アイコンSVGの出力先]"""
+    """gen-cards.py <カードSVGの出力先>"""
     outdir = sys.argv[1] if len(sys.argv) > 1 else '.'
     os.makedirs(outdir, exist_ok=True)
     for i in range(len(CARDS)):
         with open(os.path.join(outdir, f'card-{i + 1}.svg'), 'w', encoding='utf-8') as f:
             f.write(card_svg(i))
     print(f'wrote {len(CARDS)} cards to {outdir}')
-    if len(sys.argv) > 2:
-        icondir = sys.argv[2]
-        os.makedirs(icondir, exist_ok=True)
-        for _, _, _, name in CARDS:
-            with open(os.path.join(icondir, f'{name}.svg'), 'w', encoding='utf-8') as f:
-                f.write(icon_svg(name))
-        print(f'wrote {len(CARDS)} icons to {icondir}')
-
 
 if __name__ == '__main__':
     main()

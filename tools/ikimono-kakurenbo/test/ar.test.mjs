@@ -34,3 +34,22 @@ test('カメラ拒否で camera-denied', async () => {
     assert.equal(await page.evaluate(() => window.ERR), 'camera-denied');
   } finally { await browser.close(); }
 });
+
+test('setCast を続けて呼んでも、前の割り当ての生き物は まざらない', async () => {
+  const cam = makeCamVideo([{ png: null, seconds: 2 }], path.join(TMP, 'blank.y4m'));
+  const browser = await launch({ camVideo: cam });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 700 } });
+    await page.goto(srv.url + FIX);
+    await page.click('#startBtn');
+    await page.waitForFunction(() => window.STARTED, null, { timeout: 40000 });
+    const ids = await page.evaluate(async () => {
+      window.AR.setCast([6, 7, 8, 9, 10, 0]);   // あり らいおん ペンギン ティラノ パンダ てんとうむし
+      window.AR.setCast([1, 2, 3, 4, 5, 0]);    // すぐ入れかえる
+      await window.AR.celebrate(0, 'new');
+      await new Promise(r => setTimeout(r, 4000)); // 前の割り当ての読み込みが終わるのを待つ
+      return window.AR.modelIds(0);
+    });
+    assert.deepEqual(ids, ['frog']);
+  } finally { await browser.close(); }
+});

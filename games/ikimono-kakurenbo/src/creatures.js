@@ -1,7 +1,7 @@
-// 出てくる生き物の一覧。index = カード番号（card-1 → 0）。
-// 生き物を差し替えるときは model に {type:'glb', src:'assets/xxx.glb'} を書く。
+// 出てくる生き物の一覧。ゲームごとに、この中から 6 種がランダムにカードへ割り当てられる。
+// 生き物を足すときは model に {type:'glb', src:'assets/models/xxx.glb'} を書き、アイコンを作り直す（README 参照）。
 export const CREATURES = Object.freeze([
-  { id: 'ladybug', name: 'てんとうむし', color: '#ff3d4f', model: { type: 'glb', src: 'assets/ladybug.glb' },
+  { id: 'ladybug', name: 'てんとうむし', color: '#ff3d4f', model: { type: 'glb', src: 'assets/models/ladybug.glb' },
     fact: 'てんとうむしは アブラムシを たべてくれる はたけの みかた だよ' },
   { id: 'frog', name: 'かえる', color: '#5fd068', model: { type: 'proc', build: 'frog' },
     fact: 'かえるは ひふからも いきを しているんだって' },
@@ -13,4 +13,14 @@ export const CREATURES = Object.freeze([
     fact: 'ことりの ほねは なかが からっぽで とても かるいんだよ' },
   { id: 'turtle', name: 'かめ', color: '#3fae8a', model: { type: 'proc', build: 'turtle' },
     fact: 'かめの こうらは せなかの ほねと くっついていて ぬげないんだよ' },
+  { id: 'ant', name: 'あり', color: '#8a5a3c', model: { type: 'glb', src: 'assets/models/ant.glb' },
+    fact: 'ありは じぶんの からだより ずっと おもい ものを はこべるよ' },
+  { id: 'lion', name: 'らいおん', color: '#e8a400', model: { type: 'glb', src: 'assets/models/lion.glb' },
+    fact: 'りっぱな たてがみが あるのは オスの らいおん だけ なんだよ' },
+  { id: 'penguin', name: 'ペンギン', color: '#3a6fd8', model: { type: 'glb', src: 'assets/models/penguin.glb' },
+    fact: 'ペンギンは そらを とべないけど うみの なかを すいすい およぐよ' },
+  { id: 'trex', name: 'ティラノサウルス', color: '#7a8f3c', model: { type: 'glb', src: 'assets/models/trex.glb' },
+    fact: 'ティラノサウルスは ずっと むかしに いた きょうりゅう。はは バナナぐらい おおきいよ' },
+  { id: 'panda', name: 'パンダ', color: '#4a4a4a', model: { type: 'glb', src: 'assets/models/panda.glb' },
+    fact: 'パンダは いちにちの ほとんどを ささを たべて すごすよ' },
 ]);

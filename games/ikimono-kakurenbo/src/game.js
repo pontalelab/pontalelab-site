@@ -1,10 +1,22 @@
 // ゲーム状態（DOMに依存しない純粋関数）
+import { CREATURES } from './creatures.js';
+
 export const MAX_CARDS = 6;
 
-/** @param {number} total 隠したカードの数（1〜6。範囲外・非数は6） */
-export function createGame(total) {
+/**
+ * @param {number} total 隠したカードの数（1〜6。範囲外・非数は6）
+ * @param {() => number} rng 0〜1 の乱数（テスト用に差し替え可）
+ * @returns {{total:number, found:number[], cleared:boolean, cast:number[]}}
+ *   cast[カード番号] = そのカードから出てくる生き物（CREATURES の番号）。ゲームごとにランダム
+ */
+export function createGame(total, rng = Math.random) {
   const n = Number.isInteger(total) && total >= 1 && total <= MAX_CARDS ? total : MAX_CARDS;
-  return { total: n, found: [], cleared: false };
+  const pool = CREATURES.map((_, i) => i);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.min(i, Math.floor(rng() * (i + 1)));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return { total: n, found: [], cleared: false, cast: pool.slice(0, MAX_CARDS) };
 }
 
 /**

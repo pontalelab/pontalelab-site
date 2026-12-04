@@ -58,11 +58,12 @@ function renderHud(bump = false) {
   row.innerHTML = '';
   for (let k = 0; k < game.total; k++) {
     const slot = document.createElement('span');
-    const idx = game.found[k];
+    const card = game.found[k];
+    const idx = card === undefined ? undefined : game.cast[card];
     if (idx === undefined) { slot.className = 'slot'; slot.textContent = '?'; }
     else {
       slot.className = 'slot got';
-      const img = new Image(); img.src = `assets/icons/${CREATURES[idx].id}.svg`; img.alt = CREATURES[idx].name;
+      const img = new Image(); img.src = `assets/icons/${CREATURES[idx].id}.png`; img.alt = CREATURES[idx].name;
       slot.appendChild(img);
     }
     row.appendChild(slot);
@@ -81,13 +82,14 @@ function resetHint() {
   }, HINT_AFTER_MS);
 }
 
-function toast(i, kind) {
-  const c = CREATURES[i];
+function toast(card, kind) {
+  const c = CREATURES[game.cast[card]];
   const el = $('#toast');
+  el.dataset.creature = c.id;
   el.className = 'toast' + (kind === 'dup' ? ' dup' : '');
   el.style.setProperty('--c', c.color);
   const title = kind === 'dup' ? `${c.name}は もう みつけたよ` : `${c.name} みつけた！`;
-  el.innerHTML = `<div class="t-card" style="--c:${c.color}"><span class="t-icon"><img src="assets/icons/${c.id}.svg" alt=""></span>
+  el.innerHTML = `<div class="t-card" style="--c:${c.color}"><span class="t-icon"><img src="assets/icons/${c.id}.png" alt=""></span>
     <div><p class="t-title"></p>${kind === 'dup' ? '' : '<p class="t-fact"></p>'}</div></div>`;
   el.querySelector('.t-title').textContent = title;
   if (kind !== 'dup') el.querySelector('.t-fact').textContent = c.fact;
@@ -137,6 +139,8 @@ async function leaveSeek() {
 $('#startBtn').addEventListener('click', () => {
   unlockAudio(); sfx('pop');
   game = createGame(pickedCount);
+  ar.setCast(game.cast);
+  document.body.dataset.cast = game.cast.join(',');
   startSeek();
 });
 
@@ -149,13 +153,13 @@ async function showClear() {
   await leaveSeek();
   const box = $('#clearIcons');
   box.innerHTML = '';
-  game.found.forEach((idx, k) => {
-    const c = CREATURES[idx];
+  game.found.forEach((card, k) => {
+    const c = CREATURES[game.cast[card]];
     const d = document.createElement('div');
     d.className = 'icon';
     d.style.setProperty('--c', c.color);
     d.style.animationDelay = (0.25 + k * 0.12) + 's';
-    d.innerHTML = `<img src="assets/icons/${c.id}.svg" alt=""><p></p>`;
+    d.innerHTML = `<img src="assets/icons/${c.id}.png" alt=""><p></p>`;
     d.querySelector('p').textContent = c.name;
     box.appendChild(d);
   });

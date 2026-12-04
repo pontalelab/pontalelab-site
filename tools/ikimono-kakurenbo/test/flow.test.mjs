@@ -2,6 +2,7 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { startServer, launch, makeCamVideo, card, TMP, denyCamera } from './helpers.mjs';
+import { CREATURES } from '../../../games/ikimono-kakurenbo/src/creatures.js';
 
 const srv = await startServer();
 after(() => srv.close());
@@ -12,7 +13,7 @@ async function openAndStart(page, n) {
   await page.goto(GAME_URL());
   await page.click('#playBtn');
   await page.click(`#countPicker button[data-n="${n}"]`);
-  await page.addScriptTag({ content: `window.TOASTS=[];new MutationObserver(()=>{const t=document.querySelector('#toast').textContent.trim();if(t&&window.TOASTS.at(-1)!==t)window.TOASTS.push(t)}).observe(document.querySelector('#toast'),{subtree:true,childList:true,characterData:true});` });
+  await page.addScriptTag({ content: `window.TOASTS=[];new MutationObserver(()=>{const t=document.querySelector('#toast').textContent.trim();if(t&&window.TOASTS.at(-1)!==t)window.TOASTS.push(t)}).observe(document.querySelector('#toast'),{subtree:true,childList:true,characterData:true});new MutationObserver(()=>{const id=document.querySelector('#toast').dataset.creature;if(id&&!window.FIRST_ID)window.FIRST_ID=id}).observe(document.querySelector('#toast'),{attributes:true});` });
   await page.click('#startBtn');
 }
 
@@ -31,7 +32,11 @@ test('フロー: 3 ひき えらんで 3 まい みつけたらクリア（同�
     assert.equal(await page.textContent('#remaining'), '2');
     await page.waitForFunction(() => document.querySelector('section[data-screen="clear"]').classList.contains('active'), null, { timeout: 90000 });
     assert.equal(await page.locator('section[data-screen="clear"] .icon').count(), 3);
-    assert.ok((await page.evaluate(() => window.TOASTS)).some(t => t.includes('てんとうむし みつけた！')));
+    // カード1 から出たのは、このゲームで カード1 に わりあてられた いきもの
+    const { cast, firstId } = await page.evaluate(() => ({ cast: document.body.dataset.cast.split(',').map(Number), firstId: window.FIRST_ID }));
+    assert.equal(cast.length, 6);
+    assert.equal(firstId, CREATURES[cast[0]].id);
+    assert.ok((await page.evaluate(() => window.TOASTS)).some(t => t.includes(`${CREATURES[cast[0]].name} みつけた！`)));
   } finally { await browser.close(); }
 });
 
