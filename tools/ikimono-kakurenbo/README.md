@@ -4,7 +4,7 @@
 
 ## テスト
 ```bash
-node --test 'tools/ikimono-kakurenbo/test/*.test.mjs'
+node --test --test-concurrency=1 'tools/ikimono-kakurenbo/test/*.test.mjs'   # 画像認識が重いので1本ずつ
 ```
 Playwright（Chromium）と ffmpeg が必要。カメラは偽の映像（y4m）を流して確認する。
 

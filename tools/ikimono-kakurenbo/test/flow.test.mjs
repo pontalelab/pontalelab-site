@@ -13,7 +13,7 @@ async function openAndStart(page, n) {
   await page.goto(GAME_URL());
   await page.click('#playBtn');
   await page.click(`#countPicker button[data-n="${n}"]`);
-  await page.addScriptTag({ content: `window.TOASTS=[];new MutationObserver(()=>{const t=document.querySelector('#toast').textContent.trim();if(t&&window.TOASTS.at(-1)!==t)window.TOASTS.push(t)}).observe(document.querySelector('#toast'),{subtree:true,childList:true,characterData:true});new MutationObserver(()=>{const id=document.querySelector('#toast').dataset.creature;if(id&&!window.FIRST_ID)window.FIRST_ID=id}).observe(document.querySelector('#toast'),{attributes:true});` });
+  await page.addScriptTag({ content: `window.TOASTS=[];new MutationObserver(()=>{const t=document.querySelector('#toast').textContent.trim();if(t&&window.TOASTS.at(-1)!==t)window.TOASTS.push(t)}).observe(document.querySelector('#toast'),{subtree:true,childList:true,characterData:true});window.AR_RUNNING=()=>!document.querySelector('#loading').classList.contains('hide')?false:document.querySelector('#arStage video')!==null;new MutationObserver(()=>{const id=document.querySelector('#toast').dataset.creature;if(id&&!window.FIRST_ID)window.FIRST_ID=id}).observe(document.querySelector('#toast'),{attributes:true});` });
   await page.click('#startBtn');
 }
 
@@ -30,7 +30,14 @@ test('フロー: 3 ひき えらんで 3 まい みつけたらクリア（同�
     await page.waitForFunction(() => document.querySelector('#remaining').textContent === '2', null, { timeout: 60000 });
     await page.waitForFunction(() => window.TOASTS.some(t => t.includes('もう みつけたよ')), null, { timeout: 60000 });
     assert.equal(await page.textContent('#remaining'), '2');
-    await page.waitForFunction(() => document.querySelector('section[data-screen="clear"]').classList.contains('active'), null, { timeout: 90000 });
+    // ぜんぶ見つけても すぐには結果画面に行かず、カメラのまま遊べる
+    await page.waitForFunction(() => document.querySelector('#remaining').textContent === '0', null, { timeout: 90000 });
+    await page.waitForSelector('#resultBtn', { state: 'visible', timeout: 5000 });
+    await page.waitForTimeout(5000);
+    assert.equal(await active(page), 'seek');
+    assert.equal(await page.evaluate(() => window.AR_RUNNING()), true);
+    await page.click('#resultBtn');
+    await page.waitForFunction(() => document.querySelector('section[data-screen="clear"]').classList.contains('active'), null, { timeout: 10000 });
     assert.equal(await page.locator('section[data-screen="clear"] .icon').count(), 3);
     // カード1 から出たのは、このゲームで カード1 に わりあてられた いきもの
     const { cast, firstId } = await page.evaluate(() => ({ cast: document.body.dataset.cast.split(',').map(Number), firstId: window.FIRST_ID }));

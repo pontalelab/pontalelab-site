@@ -7,12 +7,12 @@ import { sfx, unlockAudio } from './sfx.js';
 const $ = sel => document.querySelector(sel);
 const $$ = sel => [...document.querySelectorAll(sel)];
 const HINT_AFTER_MS = 15000;
-const CLEAR_DELAY_MS = 2600;
+const DONE_PANEL_DELAY_MS = 1800; // 最後の1匹の「みつけた！」を見せてから、結果ボタンを出す
 
 let game = createGame(6);
 let pickedCount = 6;
 let screen = 'title';
-let hintTimer, toastTimer, clearTimer;
+let hintTimer, toastTimer, doneTimer;
 
 /* ---------- 画面 ---------- */
 function show(name) {
@@ -111,9 +111,13 @@ function onFound(i) {
     renderHud(true);
     resetHint();
     if (r.cleared) {
+      // すぐ結果画面には行かない。カメラのまま生き物を眺めて遊べるようにし、ボタンで結果へ
       clearTimeout(hintTimer);
-      clearTimer = setTimeout(showClear, CLEAR_DELAY_MS);
+      $('#seekHint').hidden = true;
+      doneTimer = setTimeout(() => { $('#donePanel').hidden = false; sfx('clear'); confetti(50); }, DONE_PANEL_DELAY_MS);
     }
+  } else if (r.event === 'ignored' && game.cleared && game.found.includes(i)) {
+    ar.celebrate(i, 'dup'); // クリア後も、見つけた生き物はかざすたびに ぴょん
   } else if (r.event === 'dup') {
     ar.celebrate(i, 'dup');
     sfx('dup');
@@ -125,13 +129,15 @@ async function startSeek() {
   show('seek');
   $('#loading').classList.remove('hide');
   $('#confirm').hidden = true;
+  $('#donePanel').hidden = !game.cleared;
+  $('#seekHint').hidden = game.cleared;
   renderHud();
   await ar.start();
   if (ar.running && screen === 'seek') { $('#loading').classList.add('hide'); resetHint(); }
 }
 
 async function leaveSeek() {
-  clearTimeout(hintTimer); clearTimeout(clearTimer);
+  clearTimeout(hintTimer); clearTimeout(doneTimer);
   $('#toast').classList.remove('show');
   await ar.stop();
 }
@@ -149,8 +155,11 @@ $('#confirmNo').addEventListener('click', () => { sfx('tap'); $('#confirm').hidd
 $('#confirmYes').addEventListener('click', async () => { sfx('tap'); $('#confirm').hidden = true; await leaveSeek(); show('setup'); });
 
 /* ---------- クリア ---------- */
+$('#resultBtn').addEventListener('click', () => { sfx('pop'); showClear(); });
+
 async function showClear() {
   await leaveSeek();
+  $('#donePanel').hidden = true;
   const box = $('#clearIcons');
   box.innerHTML = '';
   game.found.forEach((card, k) => {
@@ -207,7 +216,7 @@ window.__ikimonoReady = true; // 本体が動いた印（index.html の古いブ
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState === 'hidden') {
     if (screen === 'seek') await ar.stop();
-  } else if (screen === 'seek' && !game.cleared) {
+  } else if (screen === 'seek') {
     await ar.start();
   }
 });
