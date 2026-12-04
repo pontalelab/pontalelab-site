@@ -38,16 +38,17 @@ h1{font-size:clamp(22px,6vw,30px);font-weight:900;color:#fff;-webkit-text-stroke
 .label{font-size:12px;font-weight:800;text-align:center;margin-top:4px;color:#6d5d4b}
 
 @page{size:A4;margin:10mm}
+/* どのブラウザでも A4 1 枚に収まるように：カード 70mm × 3 段 + すき間 ≒ 222mm（余白を 35mm ずつ取られても入る） */
 @media print{
-  body{background:#fff}
+  html,body{background:#fff;min-height:0!important;height:auto!important;overflow:visible!important}
   .no-print{display:none!important}
   .wrap{max-width:none;padding:0}
   .sheet{box-shadow:none;padding:0;border-radius:0}
-  .sheet-title{font-size:9pt;margin:0 0 3mm}
-  .grid{grid-template-columns:repeat(2,80mm);gap:4mm 10mm;justify-content:center}
-  .card{width:80mm;max-width:none;height:80mm;padding:1.5mm;border-radius:3mm}
-  .label{font-size:8pt;margin-top:0.5mm}
-  .cell{break-inside:avoid}
+  .sheet-title{font-size:8pt;margin:0 0 2mm}
+  .grid{grid-template-columns:repeat(2,70mm);gap:3mm 8mm;justify-content:center}
+  .card{width:70mm;max-width:none;height:70mm;padding:1.5mm;border-radius:3mm}
+  .label{display:none}
+  .cell,.sheet{break-inside:avoid;page-break-inside:avoid}
 }
 </style>
 </head>
@@ -61,7 +62,7 @@ h1{font-size:clamp(22px,6vw,30px);font-weight:900;color:#fff;-webkit-text-stroke
   <div class="panel no-print">
     <h2>いんさつの コツ（おとなの ひとへ）</h2>
     <ul class="tips">
-      <li><b>1</b>A4 の かみに「じっさいの サイズ（100%）」で いんさつします。</li>
+      <li><b>1</b>A4 の かみ 1まいに 6まい ならびます。「じっさいの サイズ（100%）」で いんさつしてね。</li>
       <li><b>2</b>テカテカしない ふつうの かみが みつけやすいです。</li>
       <li><b>3</b>てんせんで きりとって、へやの あちこちに かくしてね。</li>
       <li><b>4</b>カードが まがったり くらい ところだと みつけにくく なります。</li>
