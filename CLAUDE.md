@@ -1,18 +1,19 @@
 # CLAUDE.md（Claude 用の手順書）
 
 ## 最初に読むもの
-1. `docs/constitution.md`（憲法）— 必ず守る基本の決まり
-2. `docs/laws/`（法律）— 施行中のもの
-3. `README.md` — サイトとゲームの構成
+1. `docs/README.md`（文書管理規程）— 文書の置き場所と扱い方
+2. `docs/charter.md`（憲章）— 必ず守る基本の決まり
+3. `docs/policies/`（方針）と、作業対象の `docs/specs/`（仕様書）
+4. `README.md` — サイトとゲームの構成
 
-依頼が憲法・法律とぶつかるときは、作業の前にオーナーに伝える。
+依頼が憲章・方針・仕様書とぶつかるときは、作業の前にオーナーに伝える。
 
 ## オーナーへの報告
 - 報告は日本語。専門用語はかみくだく。
 - 終わったら「終わった」とはっきり書く。時間がかかるときは「処理中」と伝える。
 - 確かめていないことは、確かめていないと書く。
 
-## 作業の流れ（憲法 第7条）
+## 作業の流れ（憲章 第7条）
 1. 作業ブランチで変更し、push する（`main` に直接 push しない）。
 2. プルリクエストを作る（`.github/pull_request_template.md` の見出しに沿う）。
    Cloudflare Pages のテスト環境 URL は、PR の「Cloudflare Pages」チェックの結果に出る（`docs/test-environment.md`）。
