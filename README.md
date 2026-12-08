@@ -1,93 +1,204 @@
 # pontalelab-site
 
-[Pontalelab](https://pontalelab.com/) — 親子向けデジタル研究所のWebサイト・ゲーム一式のリポジトリです。
-会員登録・課金・広告・チャット機能なしで遊べる、無料のブラウザゲームを提供しています。
+[Pontalelab（ぽんたーれらぼ）](https://pontalelab.com/) のWebサイトとゲーム一式のリポジトリです。
 
-GitHub Pagesでホスティングされており、`main`ブランチの内容がそのまま https://pontalelab.com/ に公開されます（`CNAME`参照）。
+## Pontalelab について
 
-## サイト構成
+**親子で楽しむ、発見の研究所**です。子どもが遊びながら、生き物・自然・科学の「なんだろう？」に出会い、親子で一緒に楽しめる場所をつくっています。
 
-```
-/                トップページ
-/games/          ゲーム一覧
-/games/<name>/   各ゲーム本体
-/parents/        おうちの人へ（保護者向けページ）
-/support/        ぽんたーれらぼを応援する（応援ページ、決済手段は準備中）
-/about/          Pontalelabについて
-/contact/        お問い合わせ（mailto形式）
-/privacy/        プライバシーポリシー
-/css, /js        トップページ・共通ページ用のスタイル/スクリプト
-/icons           favicon・PWAアイコン
-manifest.json    PWA用マニフェスト
-```
+- 対象：小さな子ども（ゲームごとの対象年齢の目安は2〜8歳）と、その保護者
+- ゲームは会員登録なし・無料で遊べます。ゲームの画面には、広告・課金・外部サイトへのリンクを置きません
+- 開発で必ず守る決まりは [憲章（docs/charter.md）](docs/charter.md) にまとめています
 
-## ゲーム一覧
+## 公開サイト
 
-| 表示名 | フォルダ | ステータス | 技術構成 |
+| | URL |
+|---|---|
+| 本番 | https://pontalelab.com/ （独自ドメイン。`CNAME` で設定） |
+| テスト環境 | プルリクエストごとに `https://<ID>.pontalelab-site.pages.dev` が自動で作られる（[テスト環境](#テスト環境)） |
+
+## ゲーム一覧と開発状況
+
+### 公開中（ゲーム一覧 `/games/` からリンク）
+
+| 表示名 | フォルダ | 作り | ビルド |
 |---|---|---|---|
-| むしたん | `games/mushimushi/` | 公開中（GitHub Actionsで自動ビルド） | Vite + React + TypeScript + Zustand |
-| おさかなひらがな | `games/pokopokosea/` | 公開中（手動ビルド。むしたんと同じCI化が未着手） | Vite + React + TypeScript |
-| あみあみうみ | `games/fishinggame/` | 公開中 | 素のJS/CSS（ビルド不要） |
-| けんけんちず | `games/kenkenchizu/` | 公開中・47都道府県すべて実装（GitHub Actionsで自動ビルド） | Vite + React |
-| まぜまぜ研究室 | `games/mazemaze/` | 実装あり・`games/index.html`未リンク（開発中扱い） | 素のJS/CSS（ビルド不要） |
-| ポコポコ楽団 | 未実装 | 開発中（「もうすぐ」表示のみ） | - |
+| むしたん | [`games/mushimushi/`](games/mushimushi/) | Vite + React + TypeScript | 必要（自動） |
+| アゲハのそら | [`games/agehanosora/`](games/agehanosora/) | 1つの HTML ファイル | 不要 |
+| けんけんちず | [`games/kenkenchizu/`](games/kenkenchizu/) | Vite + React | 必要（自動） |
+| おさかなひらがな | [`games/pokopokosea/`](games/pokopokosea/) | Vite + React + TypeScript | 必要（自動） |
+| あみあみうみ | [`games/fishinggame/`](games/fishinggame/) | HTML / CSS / JavaScript | 不要 |
+| おとのえほん | [`games/otonoehon/`](games/otonoehon/) | 1つの HTML ファイル（Tone.js を CDN から読み込み） | 不要 |
+| おさるのたいこ | [`games/osarunotaiko/`](games/osarunotaiko/) | 1つの HTML ファイル | 不要 |
 
-昆虫図鑑（`/zukan/mushi/`）は`tools/zukan-build/`のNode.jsスクリプトで生成する静的ページです。
+### 開発中（ゲーム一覧に「開発中」として表示。遊べるリンクはなし）
 
-> **フォルダ名と表示名が一致しないゲームがあります。** 例えば `games/pokopokosea/` は現在「おさかなひらがな」として公開されています。ゲームを探すときは `games/index.html` 内の `href` で実際のリンク先を確認してください。
+| 表示名 | フォルダ | 状態 |
+|---|---|---|
+| まぜまぜ研究室 | [`games/mazemaze/`](games/mazemaze/) | 実装あり（HTML / CSS / JavaScript、ビルド不要）。ゲーム一覧からは未リンク |
+| ポコポコ楽団 | なし | ゲーム一覧に「もうすぐ」と表示しているだけで、実装はまだない |
 
-## ローカルでの開発
+> **フォルダ名と表示名が一致しないゲームがあります**（例：`games/pokopokosea/` ＝「おさかなひらがな」、`games/fishinggame/` ＝「あみあみうみ」）。実際のリンク先は `games/index.html` の `href` で確認してください。
 
-### Vite製・CI自動ビルドのゲーム（むしたん / けんけんちず）
+### ゲーム以外のページ
 
-```bash
-cd games/mushimushi   # または games/kenkenchizu
-npm install
-npm run dev            # 開発サーバー起動
+| パス | 内容 |
+|---|---|
+| `/` | トップページ |
+| `/games/` | ゲーム一覧（サムネイルは `games/thumbs/`） |
+| `/zukan/mushi/` | 昆虫図鑑（7種類。生成方法は下記） |
+| `/parents/` | おうちの人へ（保護者向け） |
+| `/support/` | 応援する（保護者向け。応援の受け付けは準備中） |
+| `/about/` | Pontalelab について |
+| `/contact/` | お問い合わせフォーム（Supabase 経由でメール送信） |
+| `/privacy/`・`/terms/` | プライバシーポリシー・利用規約（使用素材のクレジットを含む） |
+
+サイトのページは日本語・英語の切り替えに対応しています（文言は `js/main.js` の `i18n`）。
+
+## システム構成
+
+```
+            作業ブランチ ──push──▶ Cloudflare Pages（テスト環境・プルリクエストごと）
+                 │
+          プルリクエスト → オーナーの承認 → マージ
+                 ▼
+  main ブランチ ──▶ GitHub Actions（Vite 製ゲームを自動ビルドして main にコミット）
+                 ▼
+            GitHub Pages ──▶ https://pontalelab.com/（本番）
+
+  ブラウザ ──▶ Google Analytics 4（アクセス解析）
+  お問い合わせ ──▶ Supabase Edge Function ──▶ Resend ──▶ 運営者のメール
 ```
 
-`src/`・`index.dev.html`等を変更して`main`にpushすると、GitHub Actionsが自動的にビルドして配信ディレクトリへ反映します（詳細は各ゲームのREADME.mdを参照）。手元で`npm run build`やビルド成果物のコミットをする必要はありません。
+- 画面は静的なファイル（HTML / CSS / JavaScript）が基本です。サーバーは持たず、必要な機能だけ外部サービスを使います。
+- `main` ブランチの内容が、そのまま本番に公開されます。
 
-### Vite製・手動ビルドのゲーム（おさかなひらがな）
+## 技術スタック
 
-```bash
-cd games/pokopokosea
-npm install
-npm run dev            # 開発サーバー起動
-npm run build           # dist/ に本番ビルドを生成
+| 分類 | 使っているもの |
+|---|---|
+| サイト共通 | HTML / CSS（`css/style.css`）/ JavaScript（`js/`） |
+| ゲーム | Vite + React（+ TypeScript）、または素の HTML / JavaScript。音は Web Audio API、Tone.js |
+| 図鑑の生成 | Node.js のスクリプト（外部ライブラリなし） |
+| Node.js | バージョン 20（`.node-version`） |
+| 公開 | GitHub Pages（本番）、Cloudflare Pages（テスト環境） |
+| 自動処理 | GitHub Actions |
+
+## ディレクトリ構成
+
+```
+/                     トップページ（index.html）、manifest.json、sitemap.xml、robots.txt、CNAME
+about/ contact/ parents/ privacy/ support/ terms/   各ページ
+games/                ゲーム一覧（index.html）と各ゲーム、サムネイル（thumbs/）
+zukan/                昆虫図鑑（tools/zukan-build で生成したファイル）
+css/  js/             サイト共通のスタイルとスクリプト（main.js / analytics.js / why.js）
+icons/  ogp/          アイコン（ホーム画面用を含む）、SNS 共有用の画像
+supabase/             お問い合わせ用 Edge Function（functions/contact-form）とデータベースの定義（migrations/）
+tools/                図鑑の生成スクリプト（zukan-build）と、ゲームごとの作業メモ・素材作成スクリプト
+scripts/              テスト環境用のビルドスクリプト（build-preview.sh）
+docs/                 開発文書（憲章・方針・仕様書など）
+.github/              GitHub Actions、プルリクエストと Issue のテンプレート
+CLAUDE.md             Claude（AI）用の作業手順書
 ```
 
-`dist/`（ビルド成果物）は**ソースと一緒にリポジトリにコミットされ、そのまま本番で配信されます**。むしたん・けんけんちずと違いCI化されていないため、コードを変更したら手元で `npm run build` を実行し、`dist/` の差分も含めてコミット・pushしてください。
+## ゲームの開発・ビルド方式
 
-### 素のJS/CSSのゲーム（あみあみうみ / まぜまぜ研究室）
-
-ビルド不要。`index.html` を直接ブラウザで開くか、任意の静的サーバーで配信して確認してください。
+### Vite 製のゲーム（むしたん・けんけんちず・おさかなひらがな）
 
 ```bash
-npx serve games/fishinggame
+cd games/mushimushi   # または games/kenkenchizu / games/pokopokosea
+npm ci
+npm run dev           # 開発用サーバー
 ```
 
-## デプロイ
+- **元のファイル（ソース）は `src/`・`public/`・`index.dev.html`** です。`index.dev.html` が、ビルドの元になる HTML です。
+- `main` にマージすると GitHub Actions がビルドし、できたファイルを**同じフォルダの直下**（`games/<name>/index.html`・`assets/` など）にコピーして、`main` に自動でコミットします。
+- そのため、フォルダ直下の `index.html`・`assets/` などは**自動で作られるファイル**です。手で直さないでください。詳しくは各ゲームの README（[むしたん](games/mushimushi/README.md)・[けんけんちず](games/kenkenchizu/README.md)）を見てください。
 
-`main`ブランチへのpushをトリガーに、GitHub Pagesが自動的にビルド・公開します（Actionsタブの `pages build and deployment` ワークフロー）。追加のビルドステップは無く、リポジトリ内のファイルがそのまま配信されるため、**静的アセットは配信したい状態のままコミットする必要があります**。
+### ビルド不要のゲーム（アゲハのそら・あみあみうみ・おとのえほん・おさるのたいこ・まぜまぜ研究室）
 
-## テスト環境（プレビューURL）
+ファイルを直接直します。確認は静的サーバーで開きます。
 
-ブランチを push / PR を作成すると、Cloudflare Pages が確認用URL（`https://<ブランチ名>.pontalelab-site.pages.dev`）を自動発行します。本番（GitHub Pages）の公開方法は変わりません。初回セットアップ手順と仕組みは [docs/test-environment.md](docs/test-environment.md) を参照してください。
+```bash
+npx serve .           # リポジトリのルートで実行し、/games/<name>/ を開く
+```
+
+### 昆虫図鑑
+
+`tools/zukan-build/data/` の JSON から `zukan/` を生成します。図鑑の HTML を直すときは、生成スクリプトも直してください。
+
+```bash
+node tools/zukan-build/generate.js
+```
+
+手順は [tools/zukan-build/README.md](tools/zukan-build/README.md) を見てください。
+
+## GitHub Actions
+
+| ワークフロー | 動くとき | すること |
+|---|---|---|
+| `build-mushimushi.yml`・`build-kenkenchizu.yml`・`build-pokopokosea.yml` | 各ゲームのソースを変えたプルリクエスト、`main` へのマージ | プルリクエストではビルドの確認だけ。`main` ではビルドして成果物を自動コミット |
+| `supabase-keepalive.yml` | 3日おき、または手動 | Supabase（無料プラン）が使われずに一時停止しないよう、データを1件読み取る |
+| `pages build and deployment` | `main` の更新 | GitHub Pages への公開（GitHub が自動で用意するもの） |
+
+`main` への自動コミットは、オーナーが承認したマージをきっかけに行われるもので、[憲章 第7条](docs/charter.md) で認めている例外です。
+
+## バックエンド・外部サービス
+
+秘密の鍵やパスワードは、このリポジトリには置いていません（Supabase 側の設定などにだけあります）。
+
+| サービス | 状態 | 使い方 |
+|---|---|---|
+| GitHub Pages | 使用中 | 本番の公開 |
+| Cloudflare Pages | 使用中 | テスト環境（プルリクエストごと） |
+| Google Analytics 4 | 使用中 | アクセス解析（`js/analytics.js`）。Google シグナルと広告のパーソナライズは止めている。テスト環境では動かない |
+| Supabase | 使用中 | お問い合わせの中継（Edge Function `contact-form`）。トップページの「今日のなんで」用のデータもあるが、表示は現在止めている |
+| Resend | 使用中 | お問い合わせを運営者にメールで送る（Supabase から呼び出す） |
+| Google Fonts・cdnjs | 使用中 | 一部のゲームの文字と、おとのえほんの音のライブラリの読み込み |
+
+送るデータと保存先の一覧は [方針「子どもの安全・プライバシー」](docs/policies/safety-privacy.md) にあります。お問い合わせ機能の設定方法は [supabase/README.md](supabase/README.md) を見てください。
 
 ## 開発ワークフロー
 
-現状はGitHub Web UIからの直接アップロードで`main`に反映する運用ですが、今後は以下を基本フローとします。
+人も AI（Claude）も、**`main` に直接変更を入れません**（[憲章 第7条](docs/charter.md)）。
 
-1. 変更用のブランチを切る（例: `feat/mushimushi-new-stage`, `fix/contact-form`）
-2. 変更をコミットする。コミットメッセージは「何を変えたか」が一言でわかる内容にする
-   - 良い例: `fix: あみあみうみのリセットボタンが反応しない不具合を修正`
-   - 避けたい例: `Add files via upload`, `ｃ２`, `upし直し`
-3. `main`向けにPull Requestを作成し、変更内容を簡単に説明する
-4. PRに付くプレビューURL（テスト環境）で動作確認（できればスクリーンショットや実機確認）をしてからマージする
+1. 作業ブランチを作って変更し、push する
+2. `main` 向けのプルリクエストを作る（[テンプレート](.github/pull_request_template.md) の見出しに沿う）
+3. テスト環境で確認する（画面を変えたときは、スマホ幅と PC 幅で確認する）
+4. **オーナーが確認・承認**する
+5. マージする
+6. 変更が `main` に入ったこと、自動ビルドと公開が成功したことを確かめる
 
-不具合報告・要望は [Issues](https://github.com/pontalelab/pontalelab-site/issues) にテンプレートを用意しているので、そちらを使って登録してください。
+不具合の報告や要望は [Issues](https://github.com/pontalelab/pontalelab-site/issues) のテンプレートから登録できます。
+
+## テスト環境
+
+ブランチに push したりプルリクエストを作ったりすると、Cloudflare Pages が確認用の URL を自動で作ります。URL はプルリクエストの「Cloudflare Pages」チェックの結果に表示されます。
+
+- アクセス解析は止まり、お問い合わせは実際には送られません
+- 検索エンジンには載らない設定です
+- URL を知っていれば誰でも見られるので、本物の個人情報は使いません
+
+仕組みと初回の設定方法は [docs/test-environment.md](docs/test-environment.md) を見てください。
+
+## 開発ドキュメント
+
+| 文書 | 内容 |
+|---|---|
+| [docs/README.md](docs/README.md) | 文書管理規程（どこに何があるか、文書の作り方・変え方） |
+| [docs/charter.md](docs/charter.md) | 憲章（必ず守る基本の決まり） |
+| [docs/policies/](docs/policies/) | 方針（安全・プライバシー、収益化、デザイン、技術・素材） |
+| [docs/specs/](docs/specs/) | 仕様書（ゲーム・ページごと。ひな形あり、必要になったものから作成） |
+| [docs/assets-ledger.md](docs/assets-ledger.md) | 素材台帳（画像・音などの出どころと利用条件） |
+| [docs/reviews/](docs/reviews/) | Claude と ChatGPT のレビュー記録 |
+| [docs/plans/](docs/plans/) | 検討中・保留中の計画 |
+| [CLAUDE.md](CLAUDE.md) | Claude 用の作業手順書 |
+
+## 今後の開発方針
+
+- 収益は保護者向けの形でつくり、応援を中心に検討しています。買い物リンクと広告は当面置きません（[方針「収益化」](docs/policies/monetization.md)）
+- 検討中・保留中の計画は [docs/plans/](docs/plans/) にあります（例：[いいねボタン](docs/plans/like-button.md)）
 
 ## お問い合わせ
 
-pontalelab@gmail.com
+サイトの [お問い合わせフォーム](https://pontalelab.com/contact/) からどうぞ。
