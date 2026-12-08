@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { loadAudioUrl } from './obfuscatedAudio';
 import { BGM_GAIN, routeBgm } from './bgmMixer';
 
-// OpenTracks のライセンスに合わせ、変換・難読化した .dat を復号して再生する
+// 変換・難読化した .dat を復号して再生する（BGM の出どころと利用条件は docs/assets-ledger.md を参照）
 const BGM_SRC = `${import.meta.env.BASE_URL}bgm.dat`;
 const MUTE_KEY = 'pokopoko-sea-bgm-muted';
 

@@ -1,4 +1,4 @@
-// OpenTracks のライセンス（音源ファイルを直接取得できる状態での利用は禁止）に合わせ、
+// 音源ファイルを直接取得できる状態にしないため（BGM の出どころと利用条件は docs/assets-ledger.md を参照）、
 // BGM は変換・難読化した .dat で配信し、ここで復号して Blob URL にしてから再生する。
 const cache = new Map<string, Promise<string>>();
 

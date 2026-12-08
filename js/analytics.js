@@ -19,7 +19,12 @@
   function gtag() { window.dataLayer.push(arguments); }
   window.gtag = gtag;
   gtag("js", new Date());
-  gtag("config", GA_MEASUREMENT_ID);
+  // 子ども向けサイトのため、Google シグナルと広告のパーソナライズは使わない
+  // （方針「子どもの安全・プライバシー」docs/policies/safety-privacy.md）。
+  gtag("config", GA_MEASUREMENT_ID, {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+  });
 })();
 
 /* ============================================================
