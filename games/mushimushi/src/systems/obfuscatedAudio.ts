@@ -1,4 +1,4 @@
-// OpenTracks のライセンス（音源ファイルを直接取得できる状態での利用は禁止）に合わせ、
+// BGM の提供元 VSQ plus+ の利用規約（音源ファイルを元の状態のまま単体で配布・再配信することは禁止）に合わせ、
 // BGM は変換・難読化した .dat で配信し、ここで復号して Blob URL にしてから再生する。
 const cache = new Map<string, Promise<string>>();
 const ready = new Map<string, string>();
