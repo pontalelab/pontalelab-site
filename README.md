@@ -152,7 +152,7 @@ node tools/zukan-build/generate.js
 | GitHub Pages | 使用中 | 本番の公開 |
 | Cloudflare Pages | 使用中 | テスト環境（プルリクエストごと） |
 | Google Analytics 4 | 使用中 | アクセス解析（`js/analytics.js`）。テスト環境では動かない。Google シグナルと広告のパーソナライズは、**コード側では止めている**（`allow_google_signals: false` など）。**GA4 管理画面側の設定は未確認**（オーナー確認待ち） |
-| Supabase | 稼働を確認（2026-12-10。Edge Function の応答と、テスト送信のメール到達をオーナーが確認） | お問い合わせの中継（Edge Function `contact-form`）。`js/main.js` の `CONTACT_FUNCTION_URL` に設定済み。応答の確認は、中身が空の送信で行った（メールは送らない確認）。トップページの「今日のなんで」用のデータもあるが、表示は現在止めている |
+| Supabase | 稼働を確認（2026-12-10。Edge Function の応答を Claude が、テスト送信のメール到達をオーナーが確認） | お問い合わせの中継（Edge Function `contact-form`）。`js/main.js` の `CONTACT_FUNCTION_URL` に設定済み。応答の確認は、中身が空の送信で行った（メールは送らない確認）。トップページの「今日のなんで」用のデータもあるが、表示は現在止めている |
 | Resend | 稼働を確認（2026-12-10。テスト送信のメール到達をオーナーが確認） | お問い合わせを運営者にメールで送る（Supabase から呼び出す） |
 | Google Fonts・cdnjs | 使用中 | 一部のゲームの文字と、おとのえほんの音のライブラリの読み込み |
 
