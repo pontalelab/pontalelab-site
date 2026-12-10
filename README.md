@@ -152,8 +152,8 @@ node tools/zukan-build/generate.js
 | GitHub Pages | 使用中 | 本番の公開 |
 | Cloudflare Pages | 使用中 | テスト環境（プルリクエストごと） |
 | Google Analytics 4 | 使用中 | アクセス解析（`js/analytics.js`）。テスト環境では動かない。Google シグナルと広告のパーソナライズは、**コード側では止めている**（`allow_google_signals: false` など）。**GA4 管理画面側の設定は未確認**（オーナー確認待ち） |
-| Supabase | 接続設定済み。Edge Function の応答確認済み（2026-12-10）。メール送信の継続稼働は未確認 | お問い合わせの中継（Edge Function `contact-form`）。`js/main.js` の `CONTACT_FUNCTION_URL` に設定済み。応答の確認は、中身が空の送信で行った（メールは送らない確認）。トップページの「今日のなんで」用のデータもあるが、表示は現在止めている |
-| Resend | 送信設定あり。実際のメール受信は 2026-11 に確認。それ以降は未確認 | お問い合わせを運営者にメールで送る（Supabase から呼び出す） |
+| Supabase | 稼働を確認（2026-12-10。Edge Function の応答と、テスト送信のメール到達をオーナーが確認） | お問い合わせの中継（Edge Function `contact-form`）。`js/main.js` の `CONTACT_FUNCTION_URL` に設定済み。応答の確認は、中身が空の送信で行った（メールは送らない確認）。トップページの「今日のなんで」用のデータもあるが、表示は現在止めている |
+| Resend | 稼働を確認（2026-12-10。テスト送信のメール到達をオーナーが確認） | お問い合わせを運営者にメールで送る（Supabase から呼び出す） |
 | Google Fonts・cdnjs | 使用中 | 一部のゲームの文字と、おとのえほんの音のライブラリの読み込み |
 
 送るデータと保存先の一覧は [方針「子どもの安全・プライバシー」](docs/policies/safety-privacy.md) にあります。お問い合わせ機能の設定方法は [supabase/README.md](supabase/README.md) を見てください（同ファイルの「`CONTACT_FUNCTION_URL` は現在プレースホルダー」という記述は古く、現在は設定済みです）。
