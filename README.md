@@ -15,7 +15,7 @@
 | | URL |
 |---|---|
 | 本番 | https://pontalelab.com/ （独自ドメイン。`CNAME` で設定） |
-| テスト環境 | プルリクエストごとに `https://<ID>.pontalelab-site.pages.dev` が自動で作られる（[テスト環境](#テスト環境)） |
+| テスト環境 | ブランチごとに `https://<ブランチ名>.pontalelab-site.pages.dev` が自動で作られる（[テスト環境](#テスト環境)） |
 
 ## ゲーム一覧と開発状況
 
@@ -50,7 +50,7 @@
 | `/parents/` | おうちの人へ（保護者向け） |
 | `/support/` | 応援する（保護者向け。応援の受け付けは準備中） |
 | `/about/` | Pontalelab について |
-| `/contact/` | お問い合わせフォーム（Supabase 経由でメール送信） |
+| `/contact/` | お問い合わせフォーム（Supabase 経由で運営者にメールを送る。稼働状況は[外部サービス](#バックエンド外部サービス)） |
 | `/privacy/`・`/terms/` | プライバシーポリシー・利用規約（使用素材のクレジットを含む） |
 
 サイトのページは日本語・英語の切り替えに対応しています（文言は `js/main.js` の `i18n`）。
@@ -151,12 +151,12 @@ node tools/zukan-build/generate.js
 |---|---|---|
 | GitHub Pages | 使用中 | 本番の公開 |
 | Cloudflare Pages | 使用中 | テスト環境（プルリクエストごと） |
-| Google Analytics 4 | 使用中 | アクセス解析（`js/analytics.js`）。Google シグナルと広告のパーソナライズは止めている。テスト環境では動かない |
-| Supabase | 使用中 | お問い合わせの中継（Edge Function `contact-form`）。トップページの「今日のなんで」用のデータもあるが、表示は現在止めている |
-| Resend | 使用中 | お問い合わせを運営者にメールで送る（Supabase から呼び出す） |
+| Google Analytics 4 | 使用中 | アクセス解析（`js/analytics.js`）。テスト環境では動かない。Google シグナルと広告のパーソナライズは、**コード側では止めている**（`allow_google_signals: false` など）。**GA4 管理画面側の設定は未確認**（オーナー確認待ち） |
+| Supabase | 使用中 | お問い合わせの中継（Edge Function `contact-form`）。`js/main.js` の `CONTACT_FUNCTION_URL` に設定済み。関数が応答することを 2026-12-10 に確認（中身が空の送信で、メールは送らない確認）。トップページの「今日のなんで」用のデータもあるが、表示は現在止めている |
+| Resend | 使用中 | お問い合わせを運営者にメールで送る（Supabase から呼び出す）。実際のメール受信は 2026-11 にオーナーが確認。それ以降の送信は未確認 |
 | Google Fonts・cdnjs | 使用中 | 一部のゲームの文字と、おとのえほんの音のライブラリの読み込み |
 
-送るデータと保存先の一覧は [方針「子どもの安全・プライバシー」](docs/policies/safety-privacy.md) にあります。お問い合わせ機能の設定方法は [supabase/README.md](supabase/README.md) を見てください。
+送るデータと保存先の一覧は [方針「子どもの安全・プライバシー」](docs/policies/safety-privacy.md) にあります。お問い合わせ機能の設定方法は [supabase/README.md](supabase/README.md) を見てください（同ファイルの「`CONTACT_FUNCTION_URL` は現在プレースホルダー」という記述は古く、現在は設定済みです）。
 
 ## 開発ワークフロー
 
@@ -174,6 +174,10 @@ node tools/zukan-build/generate.js
 ## テスト環境
 
 ブランチに push したりプルリクエストを作ったりすると、Cloudflare Pages が確認用の URL を自動で作ります。URL はプルリクエストの「Cloudflare Pages」チェックの結果に表示されます。
+
+- ブランチごとの URL：`https://<ブランチ名>.pontalelab-site.pages.dev`（ブランチ名の記号は `-` に変わり、長い名前は途中で切られます）
+- push ごとの URL：`https://<ランダムな英数字>.pontalelab-site.pages.dev`
+- `https://pontalelab-site.pages.dev`：今の `main` と同じ内容
 
 - アクセス解析は止まり、お問い合わせは実際には送られません
 - 検索エンジンには載らない設定です
