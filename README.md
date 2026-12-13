@@ -37,6 +37,7 @@
 |---|---|---|
 | まぜまぜ研究室 | [`games/mazemaze/`](games/mazemaze/) | 実装あり（HTML / CSS / JavaScript、ビルド不要）。ゲーム一覧からは未リンク |
 | ポコポコ楽団 | なし | ゲーム一覧に「もうすぐ」と表示しているだけで、実装はまだない |
+| チンアナゴのむれ（仮題） | [`games/chinanago/`](games/chinanago/) | MVP 実装あり（1つの HTML ファイル、ビルド不要）。ゲーム一覧には未掲載で、URL を直接開けば遊べる（`noindex`）。仕様書は [docs/specs/games/chinanago.md](docs/specs/games/chinanago.md) |
 
 > **フォルダ名と表示名が一致しないゲームがあります**（例：`games/pokopokosea/` ＝「おさかなひらがな」、`games/fishinggame/` ＝「あみあみうみ」）。実際のリンク先は `games/index.html` の `href` で確認してください。
 
@@ -115,7 +116,7 @@ npm run dev           # 開発用サーバー
 - `main` にマージすると GitHub Actions がビルドし、できたファイルを**同じフォルダの直下**（`games/<name>/index.html`・`assets/` など）にコピーして、`main` に自動でコミットします。
 - そのため、フォルダ直下の `index.html`・`assets/` などは**自動で作られるファイル**です。手で直さないでください。詳しくは各ゲームの README（[むしたん](games/mushimushi/README.md)・[けんけんちず](games/kenkenchizu/README.md)）を見てください。
 
-### ビルド不要のゲーム（アゲハのそら・あみあみうみ・おとのえほん・おさるのたいこ・まぜまぜ研究室）
+### ビルド不要のゲーム（アゲハのそら・あみあみうみ・おとのえほん・おさるのたいこ・まぜまぜ研究室・チンアナゴのむれ）
 
 ファイルを直接直します。確認は静的サーバーで開きます。
 
