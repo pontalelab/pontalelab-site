@@ -30,6 +30,7 @@
 | あみあみうみ | [`games/fishinggame/`](games/fishinggame/) | HTML / CSS / JavaScript | 不要 |
 | おとのえほん | [`games/otonoehon/`](games/otonoehon/) | 1つの HTML ファイル（Tone.js を CDN から読み込み） | 不要 |
 | おさるのたいこ | [`games/osarunotaiko/`](games/osarunotaiko/) | 1つの HTML ファイル | 不要 |
+| チンアナゴのむれ | [`games/chinanago/`](games/chinanago/) | 1つの HTML ファイル（MVP。仕様書：[docs/specs/games/chinanago.md](docs/specs/games/chinanago.md)） | 不要 |
 
 ### 開発中（ゲーム一覧に「開発中」として表示。遊べるリンクはなし）
 
@@ -37,7 +38,6 @@
 |---|---|---|
 | まぜまぜ研究室 | [`games/mazemaze/`](games/mazemaze/) | 実装あり（HTML / CSS / JavaScript、ビルド不要）。ゲーム一覧からは未リンク |
 | ポコポコ楽団 | なし | ゲーム一覧に「もうすぐ」と表示しているだけで、実装はまだない |
-| チンアナゴのむれ（仮題） | [`games/chinanago/`](games/chinanago/) | MVP 実装あり（1つの HTML ファイル、ビルド不要）。ゲーム一覧には未掲載で、URL を直接開けば遊べる（`noindex`）。仕様書は [docs/specs/games/chinanago.md](docs/specs/games/chinanago.md) |
 
 > **フォルダ名と表示名が一致しないゲームがあります**（例：`games/pokopokosea/` ＝「おさかなひらがな」、`games/fishinggame/` ＝「あみあみうみ」）。実際のリンク先は `games/index.html` の `href` で確認してください。
 
