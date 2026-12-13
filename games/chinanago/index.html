@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>チンアナゴのむれ | Pontalelab</title>
-<meta name="description" content="チンアナゴを動かして、なかまを25ひき あつめよう。対象年齢の目安：3〜8歳。">
+<meta name="description" content="チンアナゴを動かして、なかまを25ひき あつめよう。対象年齢の目安：3〜6歳。">
 <meta property="og:title" content="チンアナゴのむれ | Pontalelab">
-<meta property="og:description" content="チンアナゴを動かして、なかまを25ひき あつめよう。対象年齢の目安：3〜8歳。">
+<meta property="og:description" content="チンアナゴを動かして、なかまを25ひき あつめよう。対象年齢の目安：3〜6歳。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pontalelab.com/games/chinanago/">
 <meta property="og:image" content="https://pontalelab.com/ogp/chinanago.jpg">
@@ -84,6 +84,7 @@
   .btn-main:active{transform:translateY(5px);box-shadow:0 2px 0 var(--gold-edge),0 6px 12px rgba(0,25,45,.3),inset 0 3px 0 rgba(255,255,255,.65);}
   @keyframes shine{0%,55%{left:-50%}85%,100%{left:130%}}
   .btn-sub{
+    min-height:46px;
     appearance:none;border:0;cursor:pointer;
     font-family:var(--font);font-weight:800;font-size:16px;color:var(--ink);
     padding:11px 26px;border-radius:999px;
@@ -96,6 +97,7 @@
   /* ---------- タイトル ---------- */
   #title{justify-content:space-between;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 34px);}
   .back{
+    min-height:44px;
     position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:calc(env(safe-area-inset-left) + 12px);
     display:flex;align-items:center;gap:4px;
     font-weight:800;font-size:14px;color:#fff;text-decoration:none;
@@ -232,7 +234,7 @@
   }
   .tally canvas{width:44px;height:44px;flex:none;border-radius:12px;background:linear-gradient(180deg,#bfe6ee,#f2e3b8);}
   .tally .nm{font-weight:900;font-size:16px;color:var(--ink);line-height:1.2;white-space:nowrap;}
-  .tally .sci{font-size:11px;font-style:italic;color:var(--ink-soft);line-height:1.2;margin-top:1px;}
+  .tally .sci{font-size:12px;font-style:italic;color:var(--ink-soft);line-height:1.2;margin-top:1px;}
   .tally .n{margin-left:auto;font-weight:900;font-size:22px;color:#ff7a00;white-space:nowrap;}
   .tally .n small{font-size:12px;color:var(--ink-soft);margin-right:1px;}
   .clear-btns{display:flex;flex-direction:column;align-items:center;gap:12px;}
@@ -380,7 +382,7 @@ const CONFIG = {
 const SPECIES = {
   hassi:    { name: 'チンアナゴ',     sci: 'Heteroconger hassi',    point: '#ffffff', pointDark: '#cfd8dc', icon: '#2b4757', glow: 'rgba(255,255,255,', body: '#f6f0de', head: '#f8f3e4', outline: '#5f5848', shade: 'rgba(160,140,100,0.30)', pattern: 'dots' },
   preclara: { name: 'ニシキアナゴ',   sci: 'Gorgasia preclara',     point: '#ff8a2a', pointDark: '#d85d00', icon: '#fff3e2', glow: 'rgba(255,150,60,', body: '#f98a3c', head: '#fa9348', outline: '#8a3a0c', shade: 'rgba(150,50,0,0.28)', pattern: 'bands', band: '#fff1dc', bandStart: 15, bandPeriod: 17, bandWidth: 4.2 },
-  polyzona: { name: 'ゼブラアナゴ',   sci: 'Heteroconger polyzona', point: '#23272f', pointDark: '#0d0f13', icon: '#ffffff', glow: 'rgba(170,200,230,', body: '#f3eee2', head: '#f3eee2', outline: '#33333a', shade: 'rgba(90,90,100,0.25)', pattern: 'bands', band: '#2b2b31', bandStart: 11, bandPeriod: 12.5, bandWidth: 5.5 },
+  polyzona: { name: 'ゼブラアナゴ',   sci: 'Heteroconger polyzona', point: '#23272f', pointDark: '#0d0f13', icon: '#ffffff', glow: 'rgba(170,200,230,', body: '#f3eee2', head: '#f3eee2', outline: '#33333a', shade: 'rgba(90,90,100,0.25)', pattern: 'bands', band: '#2b2b31', bandStart: 10, bandPeriod: 7.2, bandWidth: 2.6, bandCover: 0.72 },
   japonica: { name: 'シンジュアナゴ', sci: 'Gorgasia japonica',     point: '#7fd8f5', pointDark: '#2fa3cc', icon: '#0c5a7a', glow: 'rgba(120,220,255,', body: '#d6ebf1', head: '#dcf0f5', outline: '#4f7f8e', shade: 'rgba(70,130,160,0.28)', pattern: 'pearls' },
 };
 const SPECIES_KEYS = ['hassi', 'preclara', 'polyzona', 'japonica']; // 出現確率は均等（各25%）
@@ -963,7 +965,9 @@ function drawEel(g, e, t, alphaMul) {
       g.lineCap = 'butt';
       for (let dh = sp.bandStart * s; dh < L; dh += sp.bandPeriod * s) {
         const d1 = L - dh, d0 = Math.max(0, d1 - sp.bandWidth * s);
-        strokeRange(g, d0, d1, 0, w * 0.98, sp.band);
+        // bandCover：縞が体をどれだけ囲むか（ゼブラアナゴは細い縞が密に並び、多くはおなかまで回らない）
+        const cover = sp.bandCover || 0.98;
+        strokeRange(g, d0, d1, (0.98 - cover) * w * 0.5, w * cover, sp.band);
       }
       g.lineCap = 'round';
     } else if (sp.pattern === 'dots') {
@@ -994,7 +998,7 @@ function drawEel(g, e, t, alphaMul) {
     const hr = w * 0.62, hl = w * 0.8;
     g.fillStyle = sp.outline; ellipse(g, w * 0.1, 0, hl + 1.5 * s, hr + 1.5 * s);
     g.fillStyle = sp.head; ellipse(g, w * 0.1, 0, hl, hr);
-    if (e.species === 'polyzona') { g.fillStyle = sp.band; g.fillRect(-w * 0.55, -hr, w * 0.32, hr * 2); }
+    if (e.species === 'polyzona') { g.fillStyle = sp.band; g.fillRect(-w * 0.5, -hr, w * 0.17, hr * 1.5); g.fillRect(-w * 0.15, -hr * 0.95, w * 0.14, hr * 1.2); }
     if (e.species === 'preclara') { g.fillStyle = 'rgba(255,240,220,0.55)'; ellipse(g, w * 0.4, hr * 0.35, w * 0.4, hr * 0.35); }
     g.fillStyle = 'rgba(255,255,255,0.45)'; ellipse(g, w * 0.15, -hr * 0.55, w * 0.42, hr * 0.22);
     // 口（うけ口）
