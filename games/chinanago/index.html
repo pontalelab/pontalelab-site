@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>チンアナゴのむれ | Pontalelab</title>
+<title>にょろにょろチンアナゴ | Pontalelab</title>
 <meta name="description" content="チンアナゴを動かして、なかまを25ひき あつめよう。対象年齢の目安：3〜6歳。">
-<meta property="og:title" content="チンアナゴのむれ | Pontalelab">
+<meta property="og:title" content="にょろにょろチンアナゴ | Pontalelab">
 <meta property="og:description" content="チンアナゴを動かして、なかまを25ひき あつめよう。対象年齢の目安：3〜6歳。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pontalelab.com/games/chinanago/">
@@ -143,24 +143,10 @@
     display:inline-block;font-weight:800;font-size:12px;letter-spacing:.32em;color:#bff1ff;
     padding:4px 12px 4px 16px;border-radius:999px;background:rgba(2,36,60,.35);margin-bottom:10px;
   }
-  .logo{margin:0;line-height:1.05;font-weight:900;}
-  .logo > span{display:block;position:relative;}
-  .logo > span::before{ /* ふちどりと影（文字の後ろに置く） */
-    content:attr(data-t);position:absolute;inset:0;
-    -webkit-text-stroke:11px #073652;color:#073652;
-    text-shadow:0 7px 0 #052a40,0 14px 24px rgba(0,0,0,.35);
-  }
-  .logo i{font-style:normal;position:relative;display:inline-block;}
-  .logo .l1 i{
-    background:linear-gradient(180deg,#ffffff 30%,#c8f2ff 100%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-  }
-  .logo .l1{font-size:clamp(30px,9vw,52px);letter-spacing:.02em;}
-  .logo .l2{font-size:clamp(64px,22vw,120px);letter-spacing:.06em;margin-top:-2px;}
-  .logo .l2 i{
-    background:linear-gradient(180deg,#fff6b8 0%,#ffd34a 45%,#ff9a1f 100%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-  }
+  /* ロゴは SVG で描く（iPhone の Safari で、文字のふちどり＋ぼかし影が黒い四角に化けるため） */
+  .logo{margin:0;line-height:0;}
+  .logo svg{width:min(94vw,560px);height:auto;overflow:visible;}
+  .logo text{font-family:var(--font);font-weight:900;}
   .tagline{
     margin:14px auto 0;display:inline-flex;align-items:center;gap:8px;
     font-weight:800;font-size:15px;color:var(--ink);
@@ -242,7 +228,7 @@
 
   @media (max-height:520px){
     .logo-wrap{margin-top:4px}
-    .logo .l2{font-size:64px}
+    .logo svg{width:min(60vw,330px)}
     .card{padding-top:38px}
     .tally{margin-bottom:12px}
   }
@@ -250,7 +236,7 @@
 </head>
 <body>
 <div id="stage">
-  <canvas id="game" aria-label="チンアナゴのむれ ゲームがめん"></canvas>
+  <canvas id="game" aria-label="にょろにょろチンアナゴ ゲームがめん"></canvas>
   <div id="vignette"></div>
 
   <!-- ゲーム中の表示：いまの数 / 25 -->
@@ -282,7 +268,7 @@
     </a>
     <div class="logo-wrap">
       <div class="logo-sub">PONTALELAB</div>
-      <h1 class="logo"><span class="l1" data-t="チンアナゴの"><i>チンアナゴの</i></span><span class="l2" data-t="むれ"><i>むれ</i></span></h1>
+      <h1 class="logo" aria-label="にょろにょろチンアナゴ"><svg viewBox="0 0 400 200" aria-hidden="true" focusable="false"><defs><linearGradient id="lgA" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#ffffff"/><stop offset="1" stop-color="#b9efff"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b8"/><stop offset=".45" stop-color="#ffd34a"/><stop offset="1" stop-color="#ff9a1f"/></linearGradient></defs><text x="200" y="73" font-size="60" text-anchor="middle" textLength="300" lengthAdjust="spacingAndGlyphs" rotate="-7 6 -7 6 -7 6" fill="#052a40" stroke="#052a40" stroke-width="15" stroke-linejoin="round">にょろにょろ</text><text x="200" y="66" font-size="60" text-anchor="middle" textLength="300" lengthAdjust="spacingAndGlyphs" rotate="-7 6 -7 6 -7 6" fill="#073652" stroke="#073652" stroke-width="13" stroke-linejoin="round">にょろにょろ</text><text x="200" y="66" font-size="60" text-anchor="middle" textLength="300" lengthAdjust="spacingAndGlyphs" rotate="-7 6 -7 6 -7 6" fill="url(#lgA)">にょろにょろ</text><text x="200" y="179" font-size="104" text-anchor="middle" textLength="372" lengthAdjust="spacingAndGlyphs"  fill="#052a40" stroke="#052a40" stroke-width="15" stroke-linejoin="round">チンアナゴ</text><text x="200" y="172" font-size="104" text-anchor="middle" textLength="372" lengthAdjust="spacingAndGlyphs"  fill="#073652" stroke="#073652" stroke-width="13" stroke-linejoin="round">チンアナゴ</text><text x="200" y="172" font-size="104" text-anchor="middle" textLength="372" lengthAdjust="spacingAndGlyphs"  fill="url(#lgB)">チンアナゴ</text></svg></h1>
       <div class="tagline">なかまを <b>25</b>ひき あつめよう</div>
     </div>
     <div class="title-bottom">

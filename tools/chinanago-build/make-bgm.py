@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""チンアナゴのむれ の BGM を作る。
+"""にょろにょろチンアナゴ の BGM を作る。
 
 元の mp3（OpenTracks「In My Dreams」by Kei Morimoto、ループ版）を
 AAC（m4a）に変換し、かんたんな難読化をかけて games/chinanago/bgm.dat に書き出す。

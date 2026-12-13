@@ -79,7 +79,7 @@ Claude と ChatGPT は、作業の前にこのファイルと憲章を読みま�
 ### ゲーム仕様書
 | ファイル | 名前 | 状態 |
 |---|---|---|
-| `specs/games/chinanago.md` | チンアナゴのむれ | 案 |
+| `specs/games/chinanago.md` | にょろにょろチンアナゴ | 施行中 |
 
 （ひな形：`specs/games/_template.md`）
 

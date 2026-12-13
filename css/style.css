@@ -1062,6 +1062,7 @@ body[data-page="games"] .btn-play:hover { transform: none; }
 body[data-page="games"] .sect-games { padding-left: 0; padding-right: 0; }
 body[data-page="games"] .sect-games .inner { padding: 0 16px; }
 body[data-page="games"] .game-card-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body[data-page="games"] .game-card-title.is-long { font-size: clamp(0.68rem, 2.85vw, 1.1rem); letter-spacing: -0.02em; }
 body[data-page="games"] .game-card-age { white-space: nowrap; font-size: clamp(0.6rem, 2.4vw, 0.72rem); }
 @media (max-width: 559px) {
   body[data-page="games"] .game-card-full a:not(.btn-play) { display: none; }
