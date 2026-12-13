@@ -27,10 +27,10 @@
 | アゲハのそら | [`games/agehanosora/`](games/agehanosora/) | 1つの HTML ファイル | 不要 |
 | けんけんちず | [`games/kenkenchizu/`](games/kenkenchizu/) | Vite + React | 必要（自動） |
 | おさかなひらがな | [`games/pokopokosea/`](games/pokopokosea/) | Vite + React + TypeScript | 必要（自動） |
+| にょろにょろチンアナゴ | [`games/chinanago/`](games/chinanago/) | 1つの HTML ファイル（MVP。仕様書：[docs/specs/games/chinanago.md](docs/specs/games/chinanago.md)） | 不要 |
 | あみあみうみ | [`games/fishinggame/`](games/fishinggame/) | HTML / CSS / JavaScript | 不要 |
 | おとのえほん | [`games/otonoehon/`](games/otonoehon/) | 1つの HTML ファイル（Tone.js を CDN から読み込み） | 不要 |
 | おさるのたいこ | [`games/osarunotaiko/`](games/osarunotaiko/) | 1つの HTML ファイル | 不要 |
-| にょろにょろチンアナゴ | [`games/chinanago/`](games/chinanago/) | 1つの HTML ファイル（MVP。仕様書：[docs/specs/games/chinanago.md](docs/specs/games/chinanago.md)） | 不要 |
 
 ### 開発中（ゲーム一覧に「開発中」として表示。遊べるリンクはなし）
 
