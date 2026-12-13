@@ -385,8 +385,8 @@ const SPECIES = {
   hassi:    { name: 'チンアナゴ',     sci: 'Heteroconger hassi',    point: '#ffffff', pointDark: '#cfd8dc', icon: '#2b4757', glow: 'rgba(255,255,255,', body: '#f6f0de', head: '#f8f3e4', outline: '#5f5848', shade: 'rgba(160,140,100,0.30)', pattern: 'dots' },
   preclara: { name: 'ニシキアナゴ',   sci: 'Gorgasia preclara',     point: '#ff8a2a', pointDark: '#d85d00', icon: '#fff3e2', glow: 'rgba(255,150,60,', body: '#f98a3c', head: '#fa9348', outline: '#8a3a0c', shade: 'rgba(150,50,0,0.28)', pattern: 'bands', band: '#fff1dc', bandStart: 15, bandPeriod: 17, bandWidth: 4.2 },
   polyzona: { name: 'ゼブラアナゴ',   sci: 'Heteroconger polyzona', point: '#23272f', pointDark: '#0d0f13', icon: '#ffffff', glow: 'rgba(170,200,230,', body: '#f3eee2', head: '#f3eee2', outline: '#33333a', shade: 'rgba(90,90,100,0.25)', pattern: 'bands', band: '#2b2b31', bandStart: 10, bandPeriod: 7.2, bandWidth: 2.6, bandCover: 0.72 },
-  // シンジュアナゴ：濃い褐色〜黒の体に、白い斑点（真珠のような点）が体側に並ぶ（ChatGPT レビューの資料による。ポイントの色は仕様どおり水色）
-  japonica: { name: 'シンジュアナゴ', sci: 'Gorgasia japonica',     point: '#7fd8f5', pointDark: '#2fa3cc', icon: '#0c5a7a', glow: 'rgba(120,220,255,', body: '#3b2f29', head: '#43362f', outline: '#1a1411', shade: 'rgba(0,0,0,0.30)', pattern: 'pearls' },
+  // シンジュアナゴ：灰色がかったオリーブ色の細い体に、青白い小さな斑点（真珠のような点）が体側に一列に並ぶ。目のまわりは白っぽい（オーナー提供の写真 2026-12-13 を参考。ポイントの色は仕様どおり水色）
+  japonica: { name: 'シンジュアナゴ', sci: 'Gorgasia japonica',     point: '#7fd8f5', pointDark: '#2fa3cc', icon: '#0c5a7a', glow: 'rgba(120,220,255,', body: '#857f6c', head: '#77725f', outline: '#34322a', shade: 'rgba(30,28,20,0.30)', pattern: 'pearls' },
 };
 const SPECIES_KEYS = ['hassi', 'preclara', 'polyzona', 'japonica']; // 出現確率は均等（各25%）
 
@@ -983,15 +983,12 @@ function drawEel(g, e, t, alphaMul) {
       if (L > 18 * s) { pointAt(L - 15 * s, -w * 0.05, TMP); ellipse(g, TMP.x, TMP.y, 3.3 * s, 3.3 * s); }
       if (L > 62 * s) { pointAt(L - 58 * s, w * 0.08, TMP); ellipse(g, TMP.x, TMP.y, 3.6 * s, 3.6 * s); }
     } else if (sp.pattern === 'pearls') {
-      // 体側に一列に並ぶ白い斑点＋頭の近くの小さな白い点
-      for (let dh = 9 * s; dh < L - 3 * s; dh += 6.5 * s) {
-        pointAt(L - dh, -w * 0.02, TMP);
-        g.fillStyle = 'rgba(255,255,255,0.35)'; ellipse(g, TMP.x, TMP.y, 2.2 * s, 2.2 * s);
-        g.fillStyle = '#fbfbf5'; ellipse(g, TMP.x, TMP.y, 1.35 * s, 1.35 * s);
-      }
-      g.fillStyle = '#fbfbf5';
-      for (let dh = 6 * s, k = 0; dh < Math.min(L - 3 * s, 20 * s); dh += 4.5 * s, k++) {
-        pointAt(L - dh, (k % 2 ? 1 : -1) * w * 0.3, TMP); ellipse(g, TMP.x, TMP.y, 0.8 * s, 0.8 * s);
+      // 背中側を少し暗く＋体側に一列に並ぶ青白い斑点（間をあけて並ぶ）
+      strokeRange(g, 0, Math.max(0, L - 6 * s), w * 0.3, w * 0.34, 'rgba(45,42,34,0.35)');
+      for (let dh = 13 * s; dh < L - 4 * s; dh += 10.5 * s) {
+        pointAt(L - dh, -w * 0.1, TMP);
+        g.fillStyle = 'rgba(190,228,255,0.35)'; ellipse(g, TMP.x, TMP.y, 2.2 * s, 2.2 * s);
+        g.fillStyle = '#e4f4ff'; ellipse(g, TMP.x, TMP.y, 1.35 * s, 1.35 * s);
       }
     }
     // おなかの影とつや
@@ -1025,7 +1022,7 @@ function drawEel(g, e, t, alphaMul) {
       g.strokeStyle = '#1d1a18'; g.lineWidth = 1 * s; g.beginPath(); g.arc(ex, ey, w * 0.33, 0, TAU); g.stroke();
       g.fillStyle = '#1d1a18'; ellipse(g, ex, ey, w * 0.12, w * 0.12);
     } else {
-      if (e.species === 'japonica') { g.fillStyle = '#d9cfc0'; ellipse(g, ex, ey, w * 0.34, w * 0.34); }
+      if (e.species === 'japonica') { g.fillStyle = '#eef3f2'; ellipse(g, ex, ey, w * 0.36, w * 0.36); }
       g.fillStyle = '#1d1a18'; ellipse(g, ex, ey, w * 0.27, w * 0.27);
       g.fillStyle = 'rgba(210,190,120,0.6)'; g.lineWidth = 0.8 * s; g.strokeStyle = 'rgba(210,190,120,0.7)';
       g.beginPath(); g.arc(ex, ey, w * 0.27, 0, TAU); g.stroke();
