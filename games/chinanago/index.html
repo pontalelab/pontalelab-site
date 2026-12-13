@@ -362,6 +362,8 @@ const CONFIG = {
   gaps: { obsSameLane: 170, obsOtherLanes: 140, pointObs: 95 }, // 最低間隔（回避不能を防ぐ）
   point: { r: 16 },
   hit: { laneTol: 38, headR: 14 },
+  // 回避不能を防ぐ：出す前に、海藻の速さの変化もふくめて「プレイヤーに届くまで」の位置を予測して確かめる
+  safety: { step: 0.03, reactSec: 0.12, pointMargin: 20 },
   input: { swipePx: 26 },
   sound: {
     bgmVolume: 0.32,      // BGM の大きさ（効果音より小さめ）
@@ -383,7 +385,8 @@ const SPECIES = {
   hassi:    { name: 'チンアナゴ',     sci: 'Heteroconger hassi',    point: '#ffffff', pointDark: '#cfd8dc', icon: '#2b4757', glow: 'rgba(255,255,255,', body: '#f6f0de', head: '#f8f3e4', outline: '#5f5848', shade: 'rgba(160,140,100,0.30)', pattern: 'dots' },
   preclara: { name: 'ニシキアナゴ',   sci: 'Gorgasia preclara',     point: '#ff8a2a', pointDark: '#d85d00', icon: '#fff3e2', glow: 'rgba(255,150,60,', body: '#f98a3c', head: '#fa9348', outline: '#8a3a0c', shade: 'rgba(150,50,0,0.28)', pattern: 'bands', band: '#fff1dc', bandStart: 15, bandPeriod: 17, bandWidth: 4.2 },
   polyzona: { name: 'ゼブラアナゴ',   sci: 'Heteroconger polyzona', point: '#23272f', pointDark: '#0d0f13', icon: '#ffffff', glow: 'rgba(170,200,230,', body: '#f3eee2', head: '#f3eee2', outline: '#33333a', shade: 'rgba(90,90,100,0.25)', pattern: 'bands', band: '#2b2b31', bandStart: 10, bandPeriod: 7.2, bandWidth: 2.6, bandCover: 0.72 },
-  japonica: { name: 'シンジュアナゴ', sci: 'Gorgasia japonica',     point: '#7fd8f5', pointDark: '#2fa3cc', icon: '#0c5a7a', glow: 'rgba(120,220,255,', body: '#d6ebf1', head: '#dcf0f5', outline: '#4f7f8e', shade: 'rgba(70,130,160,0.28)', pattern: 'pearls' },
+  // シンジュアナゴ：濃い褐色〜黒の体に、白い斑点（真珠のような点）が体側に並ぶ（ChatGPT レビューの資料による。ポイントの色は仕様どおり水色）
+  japonica: { name: 'シンジュアナゴ', sci: 'Gorgasia japonica',     point: '#7fd8f5', pointDark: '#2fa3cc', icon: '#0c5a7a', glow: 'rgba(120,220,255,', body: '#3b2f29', head: '#43362f', outline: '#1a1411', shade: 'rgba(0,0,0,0.30)', pattern: 'pearls' },
 };
 const SPECIES_KEYS = ['hassi', 'preclara', 'polyzona', 'japonica']; // 出現確率は均等（各25%）
 
@@ -980,12 +983,15 @@ function drawEel(g, e, t, alphaMul) {
       if (L > 18 * s) { pointAt(L - 15 * s, -w * 0.05, TMP); ellipse(g, TMP.x, TMP.y, 3.3 * s, 3.3 * s); }
       if (L > 62 * s) { pointAt(L - 58 * s, w * 0.08, TMP); ellipse(g, TMP.x, TMP.y, 3.6 * s, 3.6 * s); }
     } else if (sp.pattern === 'pearls') {
-      strokeRange(g, 0, Math.max(0, L - 10 * s), w * 0.18, w * 0.3, 'rgba(140,200,225,0.45)');
-      let k = 0;
-      for (let dh = 10 * s; dh < L - 3 * s; dh += 7 * s, k++) {
-        pointAt(L - dh, (k % 2 ? 1 : -1) * w * 0.22, TMP);
-        g.fillStyle = 'rgba(255,255,255,0.5)'; ellipse(g, TMP.x, TMP.y, 2.3 * s, 2.3 * s);
-        g.fillStyle = '#ffffff'; ellipse(g, TMP.x, TMP.y, 1.4 * s, 1.4 * s);
+      // 体側に一列に並ぶ白い斑点＋頭の近くの小さな白い点
+      for (let dh = 9 * s; dh < L - 3 * s; dh += 6.5 * s) {
+        pointAt(L - dh, -w * 0.02, TMP);
+        g.fillStyle = 'rgba(255,255,255,0.35)'; ellipse(g, TMP.x, TMP.y, 2.2 * s, 2.2 * s);
+        g.fillStyle = '#fbfbf5'; ellipse(g, TMP.x, TMP.y, 1.35 * s, 1.35 * s);
+      }
+      g.fillStyle = '#fbfbf5';
+      for (let dh = 6 * s, k = 0; dh < Math.min(L - 3 * s, 20 * s); dh += 4.5 * s, k++) {
+        pointAt(L - dh, (k % 2 ? 1 : -1) * w * 0.3, TMP); ellipse(g, TMP.x, TMP.y, 0.8 * s, 0.8 * s);
       }
     }
     // おなかの影とつや
@@ -1019,6 +1025,7 @@ function drawEel(g, e, t, alphaMul) {
       g.strokeStyle = '#1d1a18'; g.lineWidth = 1 * s; g.beginPath(); g.arc(ex, ey, w * 0.33, 0, TAU); g.stroke();
       g.fillStyle = '#1d1a18'; ellipse(g, ex, ey, w * 0.12, w * 0.12);
     } else {
+      if (e.species === 'japonica') { g.fillStyle = '#d9cfc0'; ellipse(g, ex, ey, w * 0.34, w * 0.34); }
       g.fillStyle = '#1d1a18'; ellipse(g, ex, ey, w * 0.27, w * 0.27);
       g.fillStyle = 'rgba(210,190,120,0.6)'; g.lineWidth = 0.8 * s; g.strokeStyle = 'rgba(210,190,120,0.7)';
       g.beginPath(); g.arc(ex, ey, w * 0.27, 0, TAU); g.stroke();
@@ -1061,7 +1068,9 @@ function makeWeedShape() {
 function addPoint(lane, x) {
   if (!pointAllowed(lane, x)) return false;
   const ls = CONFIG.world.laneScale[lane];
-  game.items.push({ lane, x, y: CONFIG.world.laneY[lane], r: CONFIG.point.r * ls, species: pick(SPECIES_KEYS), ph: rand(0, TAU), dead: false, fade: 1 });
+  const it = { lane, x, y: CONFIG.world.laneY[lane], r: CONFIG.point.r * ls, species: pick(SPECIES_KEYS), ph: rand(0, TAU), dead: false, fade: 1 };
+  if (!layoutSafe([], [it])) return false;
+  game.items.push(it);
   return true;
 }
 function addObstacle(lane, x) {
@@ -1070,13 +1079,51 @@ function addObstacle(lane, x) {
   const size = weighted(CONFIG.obstacleSizes);
   const ls = CONFIG.world.laneScale[lane];
   const r = size.r * ls;
-  game.obs.push({
+  const o = {
     kind, size: size.k, lane, x, y: CONFIG.world.laneY[lane], r,
     hitR: r * (kind === 'rock' ? 0.82 : 0.72),
     rot: rand(0, TAU), ph: rand(0, TAU),
     shape: kind === 'rock' ? makeRockShape() : makeWeedShape(),
     bumped: false, alpha: 1, vx: 0, vy: 0, spin: 0,
-  });
+  };
+  if (!layoutSafe([o], [])) return false;
+  game.obs.push(o);
+  return true;
+}
+/* dt 秒後の位置（今の速さのまま）。海藻は update と同じ式（速さ × (1 + A·sin(ωt + ph))）を積分して求める */
+function predictX(o, dt, v) {
+  if (o.kind !== 'weed') return o.x - v * dt;
+  const A = CONFIG.weed.speedVar, w = CONFIG.weed.speedFreq, t0 = game.time;
+  return o.x - v * (dt + A / w * (Math.cos(w * t0 + o.ph) - Math.cos(w * (t0 + dt) + o.ph)));
+}
+/* 新しく出すもの（extraObs / extraItems）が加わっても、プレイヤーに届くまでのあいだに
+   ・3レーンが同時に障害物でふさがる
+   ・ポイントと同じレーンの障害物が重なって、取ろうとすると必ず当たる
+   ことが起きないかを、少しずつ時間を進めて確かめる（新しく出すものがかかわる場合だけを見る） */
+function layoutSafe(extraObs, extraItems) {
+  const v = baseSpeed(), hx = headXLogic(), HR = CONFIG.hit.headR, S = CONFIG.safety;
+  const obs = game.obs.filter(o => !o.bumped).concat(extraObs);
+  const items = game.items.filter(i => !i.dead).concat(extraItems);
+  const isNewO = (o) => extraObs.includes(o), isNewI = (i) => extraItems.includes(i);
+  let maxX = hx;
+  for (const o of extraObs) maxX = Math.max(maxX, o.x);
+  for (const i of extraItems) maxX = Math.max(maxX, i.x);
+  const T = (maxX - hx) / (v * (1 - CONFIG.weed.speedVar)) + 0.5;
+  for (let dt = 0; dt <= T; dt += S.step) {
+    const blockers = [[], [], []];
+    const ox = obs.map(o => predictX(o, dt, v));
+    obs.forEach((o, k) => { if (Math.abs(ox[k] - hx) < o.hitR + HR * 0.6 + v * S.reactSec) blockers[o.lane].push(o); });
+    if (blockers.every(b => b.length) && blockers.some(b => b.some(isNewO))) return false;
+    for (const it of items) {
+      const ix = it.x - v * dt;
+      if (Math.abs(ix - hx) > it.r + HR) continue;
+      for (let k = 0; k < obs.length; k++) {
+        const o = obs[k];
+        if (o.lane !== it.lane || !(isNewO(o) || isNewI(it))) continue;
+        if (Math.abs(ox[k] - ix) < o.hitR + it.r + HR * 0.6 + S.pointMargin) return false;
+      }
+    }
+  }
   return true;
 }
 function obstacleAllowed(lane, x) {
@@ -1250,7 +1297,8 @@ function setPlayer(level, hidden) {
   p.level = level; p.hidden = hidden;
   game.history.push({ t: game.time, level, hidden });
 }
-function canControl() { return (game.state === 'playing' || game.state === 'starting') && game.player && game.player.state !== 'waiting' && game.player.stateT > 0.3; }
+// 開始演出（プレイヤーと最初の仲間3匹の登場）が終わり、playing になってから操作できる（元の仕様書 10-2）
+function canControl() { return game.state === 'playing' && game.player && game.player.state === 'idle'; }
 function tapAction() {
   if (!canControl()) return;
   const p = game.player;
