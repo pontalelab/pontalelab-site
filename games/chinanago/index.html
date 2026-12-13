@@ -279,7 +279,8 @@ const CONFIG = {
     height: 800,
     horizonY: 290,                 // 砂地の奥のはし
     laneY: [550, 440, 330],        // 下・中・上 のレーンの高さ
-    laneScale: [1.06, 0.95, 0.84], // 奥ほど小さく見せる
+    laneScale: [1, 1, 1],          // 3レーンともプレイヤーと同じ奥行きを流れる（ちがうのは高さだけ）
+    flowGroundY: 694,              // ポイント・障害物の影が落ちる砂の線（プレイヤーの巣穴の列）
     burrowY: 690,                  // プレイヤーの巣穴の高さ
     playerXRatio: 0.2, playerXMin: 64, playerXMax: 300,
     playerScale: 1.06,
@@ -701,6 +702,23 @@ function drawAmbientBack(g, t) {
     }
   }
 }
+/* プレイヤーの列にそって、流れが来る道をそっと見せる（砂がうっすら明るく、すじが左へ流れる） */
+function drawFlowTrack(g, t) {
+  const gy = CONFIG.world.flowGroundY, px = game.playerX;
+  const gr = g.createLinearGradient(px, 0, WW, 0);
+  gr.addColorStop(0, 'rgba(255,255,240,0.20)'); gr.addColorStop(1, 'rgba(255,255,240,0.05)');
+  g.fillStyle = gr; ellipse(g, (px + WW) / 2 + 10, gy, (WW - px) / 2 + 40, 9);
+  const v = baseSpeed() * 0.8;
+  g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 1.4; g.lineCap = 'round';
+  const gap = 46;
+  const off = (t * v) % gap;
+  for (let x = WW + gap - off; x > px + 20; x -= gap) {
+    const a = clamp((x - px) / 160, 0, 1);
+    g.globalAlpha = a * 0.8;
+    g.beginPath(); g.moveTo(x, gy + 2); g.quadraticCurveTo(x + 8, gy - 1, x + 16, gy + 2); g.stroke();
+  }
+  g.globalAlpha = 1;
+}
 function drawAmbientFront(g) {
   g.fillStyle = 'rgba(235,250,255,0.35)';
   for (const s of ambient.snow) ellipse(g, s.x, s.y, s.r, s.r);
@@ -969,15 +987,20 @@ function pointAllowed(lane, x) {
   return true;
 }
 
-function drawShadow(g, x, y, r) {
-  g.fillStyle = 'rgba(70,50,25,0.16)'; ellipse(g, x, y, r, r * 0.3);
+/* 影はプレイヤーの巣穴の列（同じ奥行き）の砂に落とす。高いところにあるほど、小さく・うすく */
+function drawGroundShadow(g, x, y, r) {
+  const gy = CONFIG.world.flowGroundY;
+  const k = clamp(1 - (gy - y) / 520, 0.25, 1);
+  const rr = r * (0.7 + 0.55 * k);
+  const gr = g.createRadialGradient(x, gy, 0, x, gy, rr);
+  gr.addColorStop(0, `rgba(60,42,20,${0.22 + 0.22 * k})`); gr.addColorStop(0.6, `rgba(60,42,20,${0.10 + 0.10 * k})`); gr.addColorStop(1, 'rgba(60,42,20,0)');
+  g.fillStyle = gr; ellipse(g, x, gy, rr, rr * 0.3);
 }
 function drawPoint(g, p, t) {
   const sp = SPECIES[p.species], r = p.r;
   const bob = Math.sin(t * 3 + p.ph) * 3;
   const x = p.x, y = p.y + bob;
   g.save(); g.globalAlpha = p.fade;
-  drawShadow(g, x, p.y + r * 1.5, r * 0.85);
   // 光
   const pulse = 0.85 + 0.15 * Math.sin(t * 5 + p.ph);
   let gr = g.createRadialGradient(x, y, r * 0.5, x, y, r * 2.3 * pulse);
@@ -1009,7 +1032,6 @@ function drawStar(g, x, y, r, c) {
 function drawObstacle(g, o, t) {
   g.save(); g.globalAlpha = o.alpha;
   const r = o.r;
-  if (!o.bumped) drawShadow(g, o.x, o.lane !== undefined ? CONFIG.world.laneY[o.lane] + r * 0.95 : o.y + r, r * 0.95);
   g.translate(o.x, o.y);
   if (o.kind === 'rock') {
     g.rotate(o.rot);
@@ -1475,14 +1497,19 @@ function render() {
   const p = game.player;
   let blink = 1;
   if (p && game.time < game.invulnUntil && game.time >= game.blinkFrom) blink = Math.floor(game.time * 12) % 2 ? 0.3 : 1;
-  for (const e of eels) drawEel(ctx, e, t, e === p ? blink : 1);
-
-  // 奥のレーンから順に
+  // ポイント・障害物はプレイヤーの列を流れるので、その列より奥のなかま → 流れるもの → 手前のなかま の順に描く
+  const gy = CONFIG.world.flowGroundY;
+  for (const e of eels) if (e.y <= gy) drawEel(ctx, e, t, e === p ? blink : 1);
+  if (game.state === 'playing' || game.state === 'starting') drawFlowTrack(ctx, t);
+  for (const o of game.obs) if (!o.bumped && o.alpha > 0) { ctx.globalAlpha = o.alpha; drawGroundShadow(ctx, o.x, CONFIG.world.laneY[o.lane], o.r * 0.95); }
+  for (const it of game.items) { ctx.globalAlpha = Math.max(0, it.fade); drawGroundShadow(ctx, it.x, CONFIG.world.laneY[it.lane], it.r * 0.9); }
+  ctx.globalAlpha = 1;
   const things = [];
   for (const o of game.obs) things.push({ lane: o.lane, o });
   for (const it of game.items) things.push({ lane: it.lane, it });
   things.sort((a, b) => b.lane - a.lane);
   for (const th of things) th.o ? drawObstacle(ctx, th.o, t) : drawPoint(ctx, th.it, t);
+  for (const e of eels) if (e.y > gy) drawEel(ctx, e, t, e === p ? blink : 1);
 
   drawParticles(ctx);
   drawAmbientFront(ctx);
