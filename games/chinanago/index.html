@@ -320,6 +320,13 @@ const CONFIG = {
   point: { r: 16 },
   hit: { laneTol: 38, headR: 14 },
   input: { swipePx: 26 },
+  sound: {
+    bgmVolume: 0.32,      // BGM の大きさ（効果音より小さめ）
+    bgmDuck: 0.12,        // クリアのダンス中は BGM を小さくする
+    // ポイントの音階：曲（ト長調）に合わせる。開始の4匹を ソ として、1匹増えるごとに1音上がる（25匹で3オクターブ上のソ）
+    scaleRootHz: 196,     // G3（ソ）
+    scaleSteps: [0, 2, 4, 5, 7, 9, 11], // ドレミの並び（長音階）
+  },
   anim: {
     appearDelay: 0.4, appearDur: 0.95,
     hopDur: 0.45, joyWave: 0.35,
@@ -367,7 +374,8 @@ const Sound = {
       this.ctx = new AC();
       this.master = this.ctx.createGain(); this.master.gain.value = 0.7; this.master.connect(this.ctx.destination);
       this.sfxBus = this.ctx.createGain(); this.sfxBus.connect(this.master);
-      this.bgmBus = this.ctx.createGain(); this.bgmBus.gain.value = 0.5; this.bgmBus.connect(this.master); // 将来のBGM用
+      this.bgmBus = this.ctx.createGain(); this.bgmBus.gain.value = 0; this.bgmBus.connect(this.master);
+      Bgm.attach(this.ctx, this.bgmBus);
       const len = this.ctx.sampleRate * 1;
       this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const d = this.noiseBuf.getChannelData(0);
@@ -401,11 +409,17 @@ const Sound = {
     src.connect(fl); fl.connect(g); g.connect(this.sfxBus);
     src.start(t0); src.stop(t0 + dur + 0.02);
   },
-  // ポイントをキャッチした音（きらっ）
-  catch() {
-    this.tone({ f: 988, f2: 1480, dur: 0.12, type: 'triangle', vol: 0.22 });
-    this.tone({ f: 1480, f2: 1976, dur: 0.18, type: 'sine', vol: 0.16, at: 0.07 });
-    this.tone({ f: 2960, dur: 0.09, type: 'sine', vol: 0.05, at: 0.14 });
+  // ポイントをキャッチした音：音階（n = キャッチしたあとの合計匹数。5匹目が ラ、…、25匹目が3オクターブ上の ソ）
+  catch(n) {
+    const S = CONFIG.sound, steps = S.scaleSteps;
+    const k = Math.max(0, n - 1 - CONFIG.initialFollowers);
+    const semi = steps[k % 7] + 12 * Math.floor(k / 7);
+    const f = S.scaleRootHz * Math.pow(2, semi / 12);
+    // ベルのような音（基音＋倍音）
+    this.tone({ f, dur: 0.55, type: 'sine', vol: 0.26, attack: 0.004 });
+    this.tone({ f: f * 2, dur: 0.32, type: 'sine', vol: 0.10, attack: 0.004 });
+    this.tone({ f: f * 3, dur: 0.16, type: 'triangle', vol: 0.04, attack: 0.003 });
+    this.tone({ f: 2960, dur: 0.07, type: 'sine', vol: 0.03, at: 0.05 }); // きらっ
   },
   // 仲間が砂から出てくる音（しゅるるっ→ぽん）
   appear() {
@@ -430,14 +444,56 @@ const Sound = {
   emerge() { this.tone({ f: 480, f2: 860, dur: 0.09, type: 'sine', vol: 0.07 }); },
   // クリアのダンス（効果音のジングル）
   dance(beat, beats) {
-    const mel = [523, 659, 784, 659, 587, 698, 880, 698, 523, 0, 1047, 988, 1047, 1319];
-    const bass = [131, 131, 165, 165, 147, 147, 175, 175, 131, 0, 196, 196, 131, 131];
+    const tr = Math.pow(2, -5 / 12); // BGM（ト長調）に合わせてハ長調から移調
+    const mel = [523, 659, 784, 659, 587, 698, 880, 698, 523, 0, 1047, 988, 1047, 1319].map(f => f * tr * 2);
+    const bass = [131, 131, 165, 165, 147, 147, 175, 175, 131, 0, 196, 196, 131, 131].map(f => f * tr * 2);
     for (let i = 0; i < beats; i++) {
       if (mel[i]) this.tone({ f: mel[i], dur: beat * 0.8, type: 'triangle', vol: 0.13, at: i * beat });
       if (bass[i]) this.tone({ f: bass[i], dur: beat * 0.5, type: 'sine', vol: 0.16, at: i * beat });
       if (i !== 9) this.noise({ dur: 0.05, vol: 0.05, f: 6000, type: 'highpass', at: i * beat + beat / 2 });
     }
-    this.tone({ f: 1568, dur: 0.6, type: 'sine', vol: 0.06, at: 9 * beat });
+    this.tone({ f: 1568 * tr * 2, dur: 0.6, type: 'sine', vol: 0.06, at: 9 * beat });
+  },
+};
+
+/* ---------- BGM：「In My Dreams」by Kei Morimoto（OpenTracks）
+   ライセンスに合わせて変換・難読化した bgm.dat を復号して Web Audio で鳴らす（tools/chinanago-build/make-bgm.py）
+   最初の操作（あそぶ）から鳴らし、ループ再生する ---------- */
+const Bgm = {
+  raw: fetch('bgm.dat').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null),
+  ctx: null, bus: null, buf: null, src: null, want: false, level: 0, loopS: 0, loopE: 0,
+  decode(b) {
+    const u = new Uint8Array(b), o = new Uint8Array(u.length - 4);
+    for (let i = 0; i < o.length; i++) o[i] = u[i + 4] ^ ((i * 31 + 90) & 255);
+    return o.buffer;
+  },
+  attach(ctx, bus) {
+    this.ctx = ctx; this.bus = bus;
+    this.raw.then(b => b && new Promise((res, rej) => ctx.decodeAudioData(this.decode(b), res, rej))).then(buf => {
+      if (!buf) return;
+      // 変換で入る前後の無音を切って、つなぎ目なくループさせる
+      const d = buf.getChannelData(0), th = 1e-3; let i = 0, j = d.length - 1;
+      while (i < j && Math.abs(d[i]) < th) i++;
+      while (j > i && Math.abs(d[j]) < th) j--;
+      this.loopS = i / buf.sampleRate; this.loopE = (j + 1) / buf.sampleRate;
+      this.buf = buf; this.sync();
+    }).catch(() => {});
+  },
+  play() { this.want = true; this.setLevel(CONFIG.sound.bgmVolume); this.sync(); },
+  duck(on) { this.setLevel(on ? CONFIG.sound.bgmDuck : CONFIG.sound.bgmVolume, on ? 0.4 : 1.2); },
+  setLevel(v, fade = 1.0) {
+    this.level = v;
+    if (!this.ctx || !this.bus) return;
+    const t = this.ctx.currentTime, g = this.bus.gain;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(v, t + fade);
+  },
+  sync() {
+    if (!this.want || !this.buf || this.src) return;
+    const s = this.ctx.createBufferSource();
+    s.buffer = this.buf; s.loop = true; s.loopStart = this.loopS; s.loopEnd = this.loopE;
+    s.connect(this.bus); s.start(0, this.loopS);
+    this.src = s;
+    this.setLevel(this.level, 1.5);
   },
 };
 
@@ -1191,7 +1247,7 @@ function startAppear(e) {
 function catchPoint(item) {
   item.dead = true;
   const p = game.player, sp = SPECIES[item.species];
-  Sound.catch();
+  Sound.catch(count() + (count() < CONFIG.goal ? 1 : 0));
   const col = item.species === 'polyzona' ? '#ffffff' : sp.point;
   sparkle(item.x, item.y, col, 12, 170); ring(item.x, item.y, 'rgba(255,255,255,0.9)', item.r, item.r * 3.2);
   // みんなで喜ぶ（プレイヤーから波のように伝わる）
@@ -1305,10 +1361,12 @@ function startDance() {
   for (const e of game.eels) { e.hidden = false; e.mood = 'happy'; e.moodT = 99; }
   const A = CONFIG.anim;
   Sound.dance(A.danceBeat, A.danceBeats);
+  Bgm.duck(true);
   addTimer(A.danceBeat * A.danceBeats + 0.3, showClear);
 }
 function showClear() {
   game.state = 'cleared';
+  Bgm.duck(false);
   hud.classList.remove('show');
   const tally = { hassi: 1, preclara: 0, polyzona: 0, japonica: 0 };
   for (const m of game.members) tally[m.species]++;
@@ -1574,6 +1632,7 @@ window.addEventListener('keydown', (ev) => {
 document.getElementById('playBtn').addEventListener('click', () => {
   if (game.state !== 'title') return;
   Sound.unlock();
+  Bgm.play();
   game.state = 'toGame';
   titleEl.classList.remove('show');
   hideAllEels(0.5);
@@ -1615,7 +1674,7 @@ setupTitle();
 requestAnimationFrame(frame);
 
 // 確認用（URL に ?debug をつけたときだけ）
-if (/[?&]debug\b/.test(location.search)) window.__chin = { game, CONFIG, slots: () => slots, catchPoint, addPoint, addObstacle, startClear, count, update };
+if (/[?&]debug\b/.test(location.search)) window.__chin = { game, CONFIG, Sound, Bgm, slots: () => slots, catchPoint, addPoint, addObstacle, startClear, count, update };
 })();
 </script>
 </body>
