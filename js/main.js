@@ -61,6 +61,10 @@ const i18n = {
 
     /* --- Research Log --- */
     "log:heading": "研究記録",
+    "log4:date":  "2026年12月13日",
+    "log4:title": "「にょろにょろチンアナゴ」公開！",
+    "log4:text":  "新しいゲーム「にょろにょろチンアナゴ」を公開しました。チンアナゴを動かして、なかまを25ひき集めよう！",
+    "log4:link":  "遊んでみる →",
     "log3:date":  "2026年11月14日",
     "log3:title": "Pontalelab オープン！",
     "log3:text":  "親子向けデジタル研究所「Pontalelab」をオープンしました。これからもいろんなゲームを追加していきます！",
@@ -259,6 +263,10 @@ const i18n = {
 
     /* --- Research Log --- */
     "log:heading": "Research Log",
+    "log4:date":  "December 13, 2026",
+    "log4:title": "New Game: Wiggly Garden Eels!",
+    "log4:text":  "Our new game Wiggly Garden Eels is here. Guide a garden eel and gather 25 friends!",
+    "log4:link":  "Play now →",
     "log3:date":  "November 14, 2026",
     "log3:title": "Pontalelab is Open!",
     "log3:text":  "Welcome to Pontalelab, a digital lab for families! We'll keep adding new games.",

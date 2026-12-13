@@ -597,6 +597,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .log-date  { font-size: 0.78rem; color: var(--text-lt); font-weight: 600; }
 .log-title { font-size: 1rem;    font-weight: 700; color: var(--forest-xdk); }
 .log-text  { font-size: 0.9rem;  color: var(--text-mid); }
+.log-link  { display: inline-block; margin-top: 8px; font-size: 0.9rem; font-weight: 700; color: var(--forest-dk); }
 
 /* ===========================
    11. About Dark Section
