@@ -143,7 +143,8 @@
     display:inline-block;font-weight:800;font-size:12px;letter-spacing:.32em;color:#bff1ff;
     padding:4px 12px 4px 16px;border-radius:999px;background:rgba(2,36,60,.35);margin-bottom:10px;
   }
-  /* ロゴは SVG で描く（iPhone の Safari で、文字のふちどり＋ぼかし影が黒い四角に化けるため） */
+  /* ロゴは SVG で描く（iPhone の Safari で、文字のふちどり＋ぼかし影が黒い四角に化けるため）。
+     文字の幅を引きのばす指定（textLength）は Safari で色とふちがずれるので使わない。ふちと色は同じ text 要素で描く（paint-order） */
   .logo{margin:0;line-height:0;}
   .logo svg{width:min(94vw,560px);height:auto;overflow:visible;}
   .logo text{font-family:var(--font);font-weight:900;}
@@ -268,7 +269,7 @@
     </a>
     <div class="logo-wrap">
       <div class="logo-sub">PONTALELAB</div>
-      <h1 class="logo" aria-label="にょろにょろチンアナゴ"><svg viewBox="0 0 400 200" aria-hidden="true" focusable="false"><defs><linearGradient id="lgA" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#ffffff"/><stop offset="1" stop-color="#b9efff"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b8"/><stop offset=".45" stop-color="#ffd34a"/><stop offset="1" stop-color="#ff9a1f"/></linearGradient></defs><text x="200" y="71" font-size="60" text-anchor="middle" textLength="300" lengthAdjust="spacingAndGlyphs" rotate="-7 6 -7 6 -7 6" fill="#052a40" stroke="#052a40" stroke-width="11" stroke-linejoin="round">にょろにょろ</text><text x="200" y="66" font-size="60" text-anchor="middle" textLength="300" lengthAdjust="spacingAndGlyphs" rotate="-7 6 -7 6 -7 6" fill="#073652" stroke="#073652" stroke-width="9" stroke-linejoin="round">にょろにょろ</text><text x="200" y="66" font-size="60" text-anchor="middle" textLength="300" lengthAdjust="spacingAndGlyphs" rotate="-7 6 -7 6 -7 6" fill="url(#lgA)">にょろにょろ</text><text x="200" y="177" font-size="104" text-anchor="middle" textLength="372" lengthAdjust="spacingAndGlyphs"  fill="#052a40" stroke="#052a40" stroke-width="11" stroke-linejoin="round">チンアナゴ</text><text x="200" y="172" font-size="104" text-anchor="middle" textLength="372" lengthAdjust="spacingAndGlyphs"  fill="#073652" stroke="#073652" stroke-width="9" stroke-linejoin="round">チンアナゴ</text><text x="200" y="172" font-size="104" text-anchor="middle" textLength="372" lengthAdjust="spacingAndGlyphs"  fill="url(#lgB)">チンアナゴ</text></svg></h1>
+      <h1 class="logo" aria-label="にょろにょろチンアナゴ"><svg viewBox="0 0 380 170" aria-hidden="true" focusable="false"><defs><linearGradient id="lgA" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#ffffff"/><stop offset="1" stop-color="#b9efff"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b8"/><stop offset=".45" stop-color="#ffd34a"/><stop offset="1" stop-color="#ff9a1f"/></linearGradient></defs><text x="190" text-anchor="middle" font-size="54" letter-spacing="1" stroke-linejoin="round" y="67" fill="#052a40" stroke="#052a40" stroke-width="11">にょろにょろ</text><text x="190" text-anchor="middle" font-size="54" letter-spacing="1" stroke-linejoin="round" y="62" fill="url(#lgA)" stroke="#073652" stroke-width="9" paint-order="stroke fill">にょろにょろ</text><text x="190" text-anchor="middle" font-size="70" letter-spacing="2" stroke-linejoin="round" y="155" fill="#052a40" stroke="#052a40" stroke-width="11">チンアナゴ</text><text x="190" text-anchor="middle" font-size="70" letter-spacing="2" stroke-linejoin="round" y="150" fill="url(#lgB)" stroke="#073652" stroke-width="9" paint-order="stroke fill">チンアナゴ</text></svg></h1>
       <div class="tagline">なかまを <b>25</b>ひき あつめよう</div>
     </div>
     <div class="title-bottom">
