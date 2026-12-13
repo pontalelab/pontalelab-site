@@ -27,6 +27,7 @@
 | アゲハのそら | [`games/agehanosora/`](games/agehanosora/) | 1つの HTML ファイル | 不要 |
 | けんけんちず | [`games/kenkenchizu/`](games/kenkenchizu/) | Vite + React | 必要（自動） |
 | おさかなひらがな | [`games/pokopokosea/`](games/pokopokosea/) | Vite + React + TypeScript | 必要（自動） |
+| にょろにょろチンアナゴ | [`games/chinanago/`](games/chinanago/) | 1つの HTML ファイル（MVP。仕様書：[docs/specs/games/chinanago.md](docs/specs/games/chinanago.md)） | 不要 |
 | あみあみうみ | [`games/fishinggame/`](games/fishinggame/) | HTML / CSS / JavaScript | 不要 |
 | おとのえほん | [`games/otonoehon/`](games/otonoehon/) | 1つの HTML ファイル（Tone.js を CDN から読み込み） | 不要 |
 | おさるのたいこ | [`games/osarunotaiko/`](games/osarunotaiko/) | 1つの HTML ファイル | 不要 |
@@ -115,7 +116,7 @@ npm run dev           # 開発用サーバー
 - `main` にマージすると GitHub Actions がビルドし、できたファイルを**同じフォルダの直下**（`games/<name>/index.html`・`assets/` など）にコピーして、`main` に自動でコミットします。
 - そのため、フォルダ直下の `index.html`・`assets/` などは**自動で作られるファイル**です。手で直さないでください。詳しくは各ゲームの README（[むしたん](games/mushimushi/README.md)・[けんけんちず](games/kenkenchizu/README.md)）を見てください。
 
-### ビルド不要のゲーム（アゲハのそら・あみあみうみ・おとのえほん・おさるのたいこ・まぜまぜ研究室）
+### ビルド不要のゲーム（アゲハのそら・あみあみうみ・おとのえほん・おさるのたいこ・まぜまぜ研究室・にょろにょろチンアナゴ）
 
 ファイルを直接直します。確認は静的サーバーで開きます。
 

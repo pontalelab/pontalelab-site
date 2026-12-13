@@ -597,6 +597,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .log-date  { font-size: 0.78rem; color: var(--text-lt); font-weight: 600; }
 .log-title { font-size: 1rem;    font-weight: 700; color: var(--forest-xdk); }
 .log-text  { font-size: 0.9rem;  color: var(--text-mid); }
+.log-link  { display: inline-block; margin-top: 8px; font-size: 0.9rem; font-weight: 700; color: var(--forest-dk); }
 
 /* ===========================
    11. About Dark Section
@@ -1059,9 +1060,22 @@ body[data-page="games"] .badge {
   padding: 2px 10px;
 }
 body[data-page="games"] .btn-play:hover { transform: none; }
+/* 新しいゲームの「NEW」マーク（サムネの右下。上側だとサムネのタイトル文字に重なるため） */
+body[data-page="games"] .badge-new {
+  top: auto;
+  bottom: 8px;
+  background: linear-gradient(180deg, #ff6b5a 0%, #e8402f 100%);
+  color: #fff;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 0 #b52a1d, 0 4px 10px rgba(0, 0, 0, 0.18);
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+  padding: 1px 9px;
+}
 body[data-page="games"] .sect-games { padding-left: 0; padding-right: 0; }
 body[data-page="games"] .sect-games .inner { padding: 0 16px; }
 body[data-page="games"] .game-card-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body[data-page="games"] .game-card-title.is-long { font-size: clamp(0.68rem, 2.85vw, 1.1rem); letter-spacing: -0.02em; }
 body[data-page="games"] .game-card-age { white-space: nowrap; font-size: clamp(0.6rem, 2.4vw, 0.72rem); }
 @media (max-width: 559px) {
   body[data-page="games"] .game-card-full a:not(.btn-play) { display: none; }
