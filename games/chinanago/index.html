@@ -227,6 +227,88 @@
   .clear-btns{display:flex;flex-direction:column;align-items:center;gap:12px;}
   #againBtn{font-size:24px;padding:16px 40px 18px 46px;letter-spacing:.1em;}
 
+  /* ---------- ずかん ---------- */
+  .zukan-btn{display:flex;align-items:center;gap:8px;padding:9px 22px 9px 14px;}
+  .zukan-btn svg{width:26px;height:26px;flex:none;}
+  .zukan-btn .sub{display:none;font-size:11px;font-weight:800;color:var(--ink-soft);line-height:1.1;}
+  .zukan-btn.locked{background:linear-gradient(180deg,#eef3f5,#cfdde3);color:#6b8996;box-shadow:0 4px 0 #8fadba,0 8px 14px rgba(0,30,50,.18);}
+  .zukan-btn.locked .sub{display:block;}
+  .zukan-btn .ico-book,.zukan-btn .ico-lock{display:block;width:26px;height:26px;flex:none;}
+  .zukan-btn .ico-lock{display:none;} .zukan-btn.locked .ico-lock{display:block;} .zukan-btn.locked .ico-book{display:none;}
+  .zukan-btn .lbl{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;}
+  .zukan-btn.shake{animation:shake .42s ease;}
+  .zukan-btn .newdot{display:none;font-size:10px;font-weight:900;color:#fff;background:#e8402f;border-radius:99px;padding:2px 7px;margin-left:2px;box-shadow:0 2px 0 #b52a1d;}
+  .zukan-btn.isnew .newdot{display:inline-block;}
+  .zk-unlock{
+    display:none;align-items:center;justify-content:center;gap:8px;margin:-4px auto 14px;width:fit-content;
+    font-weight:900;font-size:15px;color:#8a4a00;padding:7px 16px;border-radius:999px;
+    background:linear-gradient(180deg,#fff6c9,#ffe08a);box-shadow:0 3px 0 #e0a83a;
+    animation:numPop .7s cubic-bezier(.2,1.6,.4,1);
+  }
+  .zk-unlock.show{display:flex;}
+  .zk-unlock svg{width:20px;height:20px;}
+
+  #zukan{justify-content:center;padding:calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 10px);background:rgba(3,30,52,.5);z-index:5;}
+  .zk-panel{
+    width:min(96vw,560px);max-height:100%;display:flex;flex-direction:column;
+    border-radius:28px;overflow:hidden;
+    background:linear-gradient(180deg,#f7fcfd,#e5f4f8);
+    box-shadow:0 8px 0 rgba(7,54,82,.3),0 26px 50px rgba(0,20,40,.45);
+    transform:translateY(30px) scale(.94);opacity:0;
+    transition:transform .5s cubic-bezier(.2,1.3,.4,1), opacity .3s ease;
+  }
+  #zukan.show .zk-panel{transform:none;opacity:1;}
+  .zk-head{
+    position:relative;display:flex;align-items:center;justify-content:center;gap:8px;
+    padding:14px 56px 12px;
+    background:linear-gradient(180deg,#1f86b5,#0f5f8c);color:#fff;
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.12);
+  }
+  .zk-head h2{margin:0;font-size:21px;font-weight:900;letter-spacing:.06em;text-shadow:0 2px 0 rgba(0,40,70,.45);}
+  .zk-head svg{width:26px;height:26px;flex:none;}
+  .zk-close{
+    position:absolute;right:10px;top:50%;transform:translateY(-50%);
+    width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;
+    background:rgba(255,255,255,.92);box-shadow:0 3px 0 rgba(0,40,70,.35);
+    display:grid;place-items:center;touch-action:manipulation;
+  }
+  .zk-close svg{width:18px;height:18px;}
+  .zk-close:active{transform:translateY(calc(-50% + 2px));box-shadow:0 1px 0 rgba(0,40,70,.35);}
+  .zk-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 10px 4px;}
+  .zk-tab{
+    appearance:none;border:0;cursor:pointer;font-family:var(--font);
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    padding:6px 2px 7px;border-radius:16px;background:#fff;
+    box-shadow:0 3px 0 rgba(7,54,82,.14);touch-action:manipulation;
+    transition:transform .15s ease, background .15s ease;
+  }
+  .zk-tab canvas{width:40px;height:40px;border-radius:12px;background:linear-gradient(180deg,#bfe6ee,#f2e3b8);}
+  .zk-tab span{font-size:10.5px;font-weight:900;color:var(--ink);white-space:nowrap;letter-spacing:-.02em;}
+  .zk-tab[aria-selected="true"]{background:linear-gradient(180deg,#ffe58a,#ffc23a);box-shadow:0 3px 0 #d88a00;transform:translateY(-2px);}
+  .zk-body{
+    overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;
+    padding:8px 14px 18px;
+  }
+  .zk-name{display:flex;flex-direction:column;align-items:center;margin:4px 0 10px;}
+  .zk-name b{font-size:26px;font-weight:900;color:var(--ink);letter-spacing:.04em;}
+  .zk-name i{font-size:13px;color:var(--ink-soft);}
+  .zk-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .zk-fig{margin:0;display:flex;flex-direction:column;gap:5px;}
+  .zk-frame{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;box-shadow:0 4px 0 rgba(7,54,82,.16), inset 0 0 0 3px #fff;}
+  .zk-frame.game{background:linear-gradient(180deg,#7fc6dc 0%,#b9e0e2 52%,#ecdcb0 53%,#e3cf9c 100%);}
+  .zk-frame canvas,.zk-frame img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;}
+  .zk-dummy{position:absolute;right:6px;top:6px;font-size:10px;font-weight:900;color:#fff;background:rgba(11,58,82,.72);border-radius:99px;padding:2px 8px;}
+  .zk-fig figcaption{text-align:center;font-size:12.5px;font-weight:900;color:var(--ink-soft);}
+  .zk-fig figcaption::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px;background:#ffb02e;}
+  .zk-fig + .zk-fig figcaption::before{background:#2a9ccc;}
+  .zk-sec{margin-top:12px;padding:11px 14px 12px;border-radius:18px;background:#fff;box-shadow:0 3px 0 rgba(7,54,82,.1);}
+  .zk-sec h3{margin:0 0 5px;display:flex;align-items:center;gap:7px;font-size:15px;font-weight:900;color:var(--ink);}
+  .zk-sec h3 i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;flex:none;}
+  .zk-sec h3 svg{width:16px;height:16px;}
+  .zk-sec p{margin:0;font-size:15px;line-height:1.75;color:#24485a;font-weight:600;}
+  .zk-sec.pat h3 i{background:#ffe2a8;} .zk-sec.home h3 i{background:#c9ecf7;} .zk-sec.more h3 i{background:#d8f0cf;}
+  .zk-note{margin:14px 2px 0;font-size:11px;line-height:1.6;color:var(--ink-soft);text-align:center;}
+
   @media (max-height:520px){
     .logo-wrap{margin-top:4px}
     .logo svg{width:min(60vw,330px)}
@@ -274,6 +356,10 @@
     </div>
     <div class="title-bottom">
       <button id="playBtn" class="btn-main" type="button">あそぶ</button>
+      <button id="zukanBtn" class="btn-sub zukan-btn locked" type="button">
+        <span class="ico-book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C5.5 4.3 8.6 4.4 12 6.2c3.4-1.8 6.5-1.9 9-.7v13c-2.5-1.2-5.6-1.1-9 .7-3.4-1.8-6.5-1.9-9-.7z" fill="#2a9ccc" stroke="#0b3a52" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6.2v13" stroke="#0b3a52" stroke-width="1.6"/><path d="M5.5 8.5c1.6-.4 3.1-.2 4.5.5M5.5 11.5c1.6-.4 3.1-.2 4.5.5M14 9c1.4-.7 2.9-.9 4.5-.5" stroke="#fff" stroke-width="1.3" stroke-linecap="round" fill="none"/></svg></span><span class="ico-lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#8fadba"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#8fadba" stroke-width="2.4"/><circle cx="12" cy="15.3" r="1.7" fill="#fff"/></svg></span>
+        <span class="lbl"><span>ずかん<b class="newdot">NEW</b></span><span class="sub">クリアすると ひらくよ</span></span>
+      </button>
     </div>
   </div>
 
@@ -283,10 +369,23 @@
       <div class="ribbon">クリア！</div>
       <p class="clear-msg"><b>25</b>ひきの むれが できたよ！</p>
       <ul class="tally" id="tally"></ul>
+      <div class="zk-unlock" id="zkUnlock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C5.5 4.3 8.6 4.4 12 6.2c3.4-1.8 6.5-1.9 9-.7v13c-2.5-1.2-5.6-1.1-9 .7-3.4-1.8-6.5-1.9-9-.7z" fill="#2a9ccc" stroke="#0b3a52" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6.2v13" stroke="#0b3a52" stroke-width="1.6"/><path d="M5.5 8.5c1.6-.4 3.1-.2 4.5.5M5.5 11.5c1.6-.4 3.1-.2 4.5.5M14 9c1.4-.7 2.9-.9 4.5-.5" stroke="#fff" stroke-width="1.3" stroke-linecap="round" fill="none"/></svg>ずかんが ひらいたよ！</div>
       <div class="clear-btns">
         <button id="againBtn" class="btn-main" type="button">もう一度あそぶ</button>
+        <button id="zukanBtn2" class="btn-sub zukan-btn" type="button"><span class="ico-book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C5.5 4.3 8.6 4.4 12 6.2c3.4-1.8 6.5-1.9 9-.7v13c-2.5-1.2-5.6-1.1-9 .7-3.4-1.8-6.5-1.9-9-.7z" fill="#2a9ccc" stroke="#0b3a52" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6.2v13" stroke="#0b3a52" stroke-width="1.6"/><path d="M5.5 8.5c1.6-.4 3.1-.2 4.5.5M5.5 11.5c1.6-.4 3.1-.2 4.5.5M14 9c1.4-.7 2.9-.9 4.5-.5" stroke="#fff" stroke-width="1.3" stroke-linecap="round" fill="none"/></svg></span><span class="lbl"><span>ずかんを みる<b class="newdot">NEW</b></span></span></button>
         <button id="toTitleBtn" class="btn-sub" type="button">タイトルへ</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ずかん（はじめてクリアすると ひらく） -->
+  <div id="zukan" class="screen" role="dialog" aria-modal="true" aria-labelledby="zkTitle">
+    <div class="zk-panel">
+      <div class="zk-head"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C5.5 4.3 8.6 4.4 12 6.2c3.4-1.8 6.5-1.9 9-.7v13c-2.5-1.2-5.6-1.1-9 .7-3.4-1.8-6.5-1.9-9-.7z" fill="#2a9ccc" stroke="#0b3a52" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6.2v13" stroke="#0b3a52" stroke-width="1.6"/><path d="M5.5 8.5c1.6-.4 3.1-.2 4.5.5M5.5 11.5c1.6-.4 3.1-.2 4.5.5M14 9c1.4-.7 2.9-.9 4.5-.5" stroke="#fff" stroke-width="1.3" stroke-linecap="round" fill="none"/></svg><h2 id="zkTitle">チンアナゴずかん</h2>
+        <button id="zkClose" class="zk-close" type="button" aria-label="ずかんを とじる"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" stroke="#0b3a52" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="zk-tabs" id="zkTabs" role="tablist" aria-label="しゅるい"></div>
+      <div class="zk-body" id="zkBody" role="tabpanel"></div>
     </div>
   </div>
 </div>
@@ -1466,6 +1565,7 @@ function showClear() {
     const n = document.createElement('div'); n.className = 'n'; n.innerHTML = `<small>×</small>${tally[k]}`;
     li.append(cv, box, n); ul.appendChild(li);
   }
+  zkUnlock.classList.toggle('show', Zukan.unlock());  // はじめてのクリアで ずかんが ひらく
   clearEl.classList.add('show');
 }
 function setupTitle() {
@@ -1577,7 +1677,7 @@ function update(dt) {
   updateAmbient(dt);
 
   if (game.state === 'title') updateTitleAI();
-  const showSnd = game.state === 'title' || game.state === 'cleared';
+  const showSnd = (game.state === 'title' || game.state === 'cleared') && !Zukan.isOpen;
   if (soundBtn.classList.contains('show') !== showSnd) soundBtn.classList.toggle('show', showSnd);
 
   // 仲間はプレイヤーの動きを少し遅れてまねする
@@ -1756,6 +1856,132 @@ document.getElementById('toTitleBtn').addEventListener('click', () => {
   addTimer(0.85, setupTitle);
 });
 
+/* =====================================================================
+   ずかん（はじめてクリアすると ひらく）
+   - localStorage「chinanago-zukan」：なし＝まだ ／ 1＝ひらいた（まだ見ていない）／ 2＝見た
+   - 文章は Claude が調べて書いた案。オーナー・ChatGPT の確認待ち（仕様書「ずかん」に記載）
+   - 写真は今はダミー（zukan/<種類>.webp）。ほんものに差しかえるときは photo と credit を書きかえる
+   ===================================================================== */
+const ZUKAN = {
+  hassi: {
+    pattern: 'しろっぽい からだに、ちいさな くろい てんが たくさん あるよ。えらの あたりと おなかの あたりには、すこし おおきな くろい てんが あるよ。',
+    home: 'あたたかい うみの、すなの そこに すんでいるよ。にほんでは、おきなわ などの うみで みられるよ。',
+    more: 'すなに あなを ほって、しっぽを あなに いれたまま からだを のばし、ながれてくる ちいさな いきもの（プランクトン）を たべるよ。なかまと たくさん あつまって くらしていて、ちかづくと するっと すなに かくれちゃう。',
+    photo: 'zukan/hassi.webp', dummy: true, credit: '',
+  },
+  preclara: {
+    pattern: 'オレンジいろと しろの、くっきりした しましま もようだよ。',
+    home: 'あたたかい うみの、すなの そこに すんでいるよ。チンアナゴより すこし ふかい ところで みられる ことが おおいよ。',
+    more: 'チンアナゴと おなじように、すなから からだを だして、ながれてくる エサを たべるよ。「にしき」は、いろとりどりの きれいな ぬのの こと。きれいな もようから この なまえが ついたよ。',
+    photo: 'zukan/preclara.webp', dummy: true, credit: '',
+  },
+  polyzona: {
+    pattern: 'しろい からだに、ほそい くろい しまが たくさん ならんでいるよ。シマウマ（ゼブラ）みたいだね。',
+    home: 'あたたかい うみの、すなの そこに すんでいるよ。',
+    more: 'チンアナゴの なかまで、すなに あなを ほって くらし、ながれてくる エサを たべるよ。しまの おおくは、おなかまで ぐるっと まわっていないよ。',
+    photo: 'zukan/polyzona.webp', dummy: true, credit: '',
+  },
+  japonica: {
+    pattern: 'はいいろっぽい からだに、しんじゅ（パール）のような しろい てんが ならんでいるよ。めの まわりも しろっぽいよ。',
+    home: 'にほんの まわりの うみの、すなの そこに すんでいるよ。',
+    more: 'せかいで つかう なまえ（がくめい）の「ジャポニカ」は、「にほんの」という いみだよ。からだの てんが しんじゅのように みえるので、シンジュアナゴと よばれているよ。',
+    photo: 'zukan/japonica.webp', dummy: true, credit: '',
+  },
+};
+const ZK_ICON = {
+  pattern: '<svg viewBox="0 0 16 16"><circle cx="5" cy="5" r="2.2" fill="#e08a00"/><circle cx="11" cy="6" r="1.6" fill="#e08a00"/><circle cx="7" cy="11" r="1.8" fill="#e08a00"/></svg>',
+  home: '<svg viewBox="0 0 16 16"><path d="M1.5 6c2-1.6 4-1.6 6.5 0s4.5 1.6 6.5 0M1.5 10c2-1.6 4-1.6 6.5 0s4.5 1.6 6.5 0" fill="none" stroke="#1f86b5" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  more: '<svg viewBox="0 0 16 16"><path d="M8 1.8l1.8 3.9 4.2.5-3.1 2.9.8 4.2L8 11.2l-3.7 2.1.8-4.2L2 6.2l4.2-.5z" fill="#4fa84a"/></svg>',
+};
+const zukanEl = document.getElementById('zukan');
+const zkTabs = document.getElementById('zkTabs');
+const zkBody = document.getElementById('zkBody');
+const zukanBtn = document.getElementById('zukanBtn');
+const zukanBtn2 = document.getElementById('zukanBtn2');
+const zkUnlock = document.getElementById('zkUnlock');
+const Zukan = {
+  level: (() => { try { return Number(localStorage.getItem('chinanago-zukan')) || 0; } catch (e) { return 0; } })(),
+  isOpen: false, from: null, cur: 'hassi', eel: null, cv: null, lastT: 0, hopAt: 0,
+  get unlocked() { return this.level >= 1; },
+  save(v) { this.level = v; try { localStorage.setItem('chinanago-zukan', String(v)); } catch (e) {} this.renderButtons(); },
+  unlock() { if (this.unlocked) return false; this.save(1); return true; },
+  renderButtons() {
+    zukanBtn.classList.toggle('locked', !this.unlocked);
+    zukanBtn.setAttribute('aria-label', this.unlocked ? 'ずかん' : 'ずかん（クリアすると ひらくよ）');
+    for (const b of [zukanBtn, zukanBtn2]) b.classList.toggle('isnew', this.level === 1);
+  },
+  buildTabs() {
+    zkTabs.innerHTML = '';
+    for (const k of SPECIES_KEYS) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'zk-tab'; b.setAttribute('role', 'tab'); b.dataset.k = k;
+      const cv = document.createElement('canvas'); renderIcon(cv, k);
+      const sp = document.createElement('span'); sp.textContent = SPECIES[k].name;
+      b.append(cv, sp);
+      b.addEventListener('click', () => { Sound.move(); this.select(k); });
+      zkTabs.appendChild(b);
+    }
+  },
+  select(k) {
+    this.cur = k;
+    for (const b of zkTabs.children) b.setAttribute('aria-selected', String(b.dataset.k === k));
+    const sp = SPECIES[k], z = ZUKAN[k];
+    const sec = (cls, title, text) => `<section class="zk-sec ${cls}"><h3><i>${ZK_ICON[cls === 'pat' ? 'pattern' : cls]}</i>${title}</h3><p>${text}</p></section>`;
+    zkBody.innerHTML =
+      `<div class="zk-name"><b>${sp.name}</b><i>${sp.sci}</i></div>` +
+      `<div class="zk-compare">` +
+        `<figure class="zk-fig"><div class="zk-frame game"><canvas id="zkEel" aria-label="ゲームの ${sp.name}"></canvas></div><figcaption>ゲームの すがた</figcaption></figure>` +
+        `<figure class="zk-fig"><div class="zk-frame photo"><img src="${z.photo}" alt="${sp.name}の しゃしん${z.dummy ? '（ダミー）' : ''}" decoding="async">${z.dummy ? '<span class="zk-dummy">ダミー</span>' : ''}</div><figcaption>ほんものの しゃしん</figcaption></figure>` +
+      `</div>` +
+      sec('pat', 'もよう', z.pattern) + sec('home', 'くらしている ばしょ', z.home) + sec('more', 'ほかの とくちょう', z.more) +
+      (z.dummy ? '<p class="zk-note">しゃしんは じゅんびちゅうです（いまは ダミーの えが はいっています）</p>' : (z.credit ? `<p class="zk-note">しゃしん：${z.credit}</p>` : ''));
+    zkBody.scrollTop = 0;
+    this.cv = document.getElementById('zkEel');
+    this.eel = null; this.hopAt = game.time + 1.2;
+  },
+  open(from) {
+    if (this.isOpen) return;
+    this.isOpen = true; this.from = from;
+    if (this.level === 1) this.save(2);
+    (from === 'title' ? titleEl : clearEl).classList.remove('show');
+    if (!zkTabs.children.length) this.buildTabs();
+    this.select(this.cur);
+    zukanEl.classList.add('show');
+    document.getElementById('zkClose').focus({ preventScroll: true });
+  },
+  close() {
+    if (!this.isOpen) return;
+    this.isOpen = false;
+    zukanEl.classList.remove('show');
+    (this.from === 'title' ? titleEl : clearEl).classList.add('show');
+    (this.from === 'title' ? zukanBtn : zukanBtn2).focus({ preventScroll: true });
+  },
+  draw(t) {
+    const cv = this.cv; if (!cv) return;
+    const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+    const d = Math.min(2, window.devicePixelRatio || 1);
+    if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); this.eel = null; }
+    if (!this.eel) this.eel = new Eel({ x: W * 0.44, y: H * 0.86, s: H / 150, species: this.cur, h: H * 0.6, hidden: false, state: 'idle', holeA: 1, swayAmp: 5, phase: 0 });
+    const e = this.eel, dt = Math.min(0.05, Math.max(0, t - this.lastT)); this.lastT = t;
+    if (t > this.hopAt) { e.hopT = 0; e.mood = 'happy'; e.moodT = 0.8; this.hopAt = t + rand(2.6, 4); }
+    if (e.hopT >= 0) { e.hopT += dt; if (e.hopT > CONFIG.anim.hopDur) e.hopT = -1; }
+    if (e.moodT > 0) { e.moodT -= dt; if (e.moodT <= 0) e.mood = 'normal'; }
+    const c = cv.getContext('2d');
+    c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H);
+    drawEel(c, e, t); drawHoleFront(c, e);
+  },
+};
+zukanBtn.addEventListener('click', () => {
+  if (game.state !== 'title') return;
+  Sound.unlock();
+  if (!Zukan.unlocked) { zukanBtn.classList.remove('shake'); void zukanBtn.offsetWidth; zukanBtn.classList.add('shake'); Sound.hide(); return; }
+  Sound.emerge(); Zukan.open('title');
+});
+zukanBtn2.addEventListener('click', () => { if (game.state !== 'cleared') return; Sound.unlock(); Sound.emerge(); Zukan.open('clear'); });
+document.getElementById('zkClose').addEventListener('click', () => { Sound.move(); Zukan.close(); });
+window.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && Zukan.isOpen) Zukan.close(); });
+Zukan.renderButtons();
+
 /* ---------- ループ ---------- */
 let last = performance.now(), paused = false;
 document.addEventListener('visibilitychange', () => {
@@ -1768,6 +1994,7 @@ function frame(now) {
   dt = Math.min(dt, 1 / 20);
   if (!paused) update(dt);
   render();
+  if (Zukan.isOpen) Zukan.draw(game.time);
   requestAnimationFrame(frame);
 }
 window.addEventListener('resize', resize);
@@ -1776,7 +2003,7 @@ setupTitle();
 requestAnimationFrame(frame);
 
 // 確認用（URL に ?debug をつけたときだけ）
-if (/[?&]debug\b/.test(location.search)) window.__chin = { game, CONFIG, Sound, Bgm, slots: () => slots, catchPoint, addPoint, addObstacle, startClear, count, update };
+if (/[?&]debug\b/.test(location.search)) window.__chin = { game, CONFIG, Sound, Bgm, slots: () => slots, catchPoint, addPoint, addObstacle, startClear, count, update, Zukan };
 })();
 </script>
 </body>
