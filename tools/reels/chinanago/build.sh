@@ -109,10 +109,12 @@ WrapStyle: 2
 ScaledBorderAndShadow: yes
 
 [V4+ Styles]
+; テロップの帯は BorderStyle 4（テロップ全体に1枚の帯）。行ごとの帯（BorderStyle 3）は
+; 2行のときに帯が重なって濃くなるため使わない。OutlineColour は透明にして、帯は BackColour で描く
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Big,Noto Sans JP,84,&H00FFFFFF,&H00FFFFFF,&H40102A1C,&H00000000,-1,0,0,0,100,100,2,0,3,22,0,5,40,40,0,1
-Style: Main,Noto Sans JP,64,&H00FFFFFF,&H00FFFFFF,&H40102A1C,&H00000000,-1,0,0,0,100,100,1,0,3,20,0,5,40,40,0,1
-Style: Label,Noto Sans JP,32,&H00FFFFFF,&H00FFFFFF,&H60000000,&H00000000,-1,0,0,0,100,100,1,0,3,10,0,3,40,40,0,1
+Style: Big,Noto Sans JP,84,&H00FFFFFF,&H00FFFFFF,&HFF102A1C,&H40102A1C,-1,0,0,0,100,100,2,0,4,22,0,5,40,40,0,1
+Style: Main,Noto Sans JP,64,&H00FFFFFF,&H00FFFFFF,&HFF102A1C,&H40102A1C,-1,0,0,0,100,100,1,0,4,20,0,5,40,40,0,1
+Style: Label,Noto Sans JP,32,&H00FFFFFF,&H00FFFFFF,&HFF000000,&H60000000,-1,0,0,0,100,100,1,0,4,10,0,3,40,40,0,1
 Style: EndTitle,Noto Sans JP,92,&H00FFFFFF,&H00FFFFFF,&H00102A1C,&H00000000,-1,0,0,0,100,100,3,0,1,6,0,5,40,40,0,1
 Style: EndSub,Noto Sans JP,54,&H00FFFFFF,&H00FFFFFF,&H00102A1C,&H00000000,-1,0,0,0,100,100,1,0,1,5,0,5,40,40,0,1
 Style: EndLink,Noto Sans JP,54,&H0096E6FF,&H00FFFFFF,&H00102A1C,&H00000000,-1,0,0,0,100,100,1,0,1,5,0,5,40,40,0,1
