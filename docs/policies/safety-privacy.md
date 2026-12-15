@@ -34,8 +34,9 @@
 | Google Analytics 4 | 全ページ（`js/analytics.js`）。テスト環境では止めている | アクセス解析 | ページビュー・利用環境など（Cookie を使う） | Google |
 | Supabase | お問い合わせ（Edge Function）、「今日のなんで」（現在は非表示） | お問い合わせの中継、質問データの配信 | お問い合わせの内容（名前・メール・本文）。質問データは読み取りのみ | お問い合わせの内容は保存せず中継のみ。質問データは Supabase のデータベース |
 | Resend | お問い合わせ（Supabase 経由） | 運営者へのメール送信 | お問い合わせの内容 | Resend の送信記録・運営者のメール |
-| Google Fonts | アゲハのそら、おさかなひらがな | 文字の読み込み | ブラウザから Google への接続情報 | Google |
+| Google Fonts | アゲハのそら、おさかなひらがな、ふみふみヤドカリ（試作） | 文字の読み込み | ブラウザから Google への接続情報 | Google |
 | cdnjs（Cloudflare） | おとのえほん | 音のライブラリ（Tone.js）の読み込み | ブラウザから cdnjs への接続情報 | Cloudflare |
+| jsDelivr・Google Cloud Storage | ふみふみヤドカリ（**試作・テスト環境のみ。本番公開は未承認**） | 足の位置を見つける部品（MediaPipe）の読み込み | ブラウザからの接続情報のみ。カメラの映像は端末の中だけで処理し、送信も保存もしない | jsDelivr、Google |
 | GitHub Pages | 本番の公開 | サイトの配信 | ブラウザからの接続情報 | GitHub |
 | Cloudflare Pages | テスト環境のみ | 変更の事前確認 | ブラウザからの接続情報 | Cloudflare |
 
