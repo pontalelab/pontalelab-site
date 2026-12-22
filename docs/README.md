@@ -75,7 +75,7 @@ Claude と ChatGPT は、作業の前にこのファイルと憲章を読みま�
 | `policies/monetization.md` | 収益化 | 施行中 |
 | `policies/design.md` | デザイン・見た目 | 施行中 |
 | `policies/tech.md` | 技術・素材 | 施行中 |
-| `policies/brand.md` | ブランド・広報 | 案（このプルリクエストのマージで施行） |
+| `policies/brand.md` | ブランド・広報 | 施行中 |
 
 ### ゲーム仕様書
 | ファイル | 名前 | 状態 |
