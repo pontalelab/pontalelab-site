@@ -81,6 +81,7 @@ Claude と ChatGPT は、作業の前にこのファイルと憲章を読みま�
 | ファイル | 名前 | 状態 |
 |---|---|---|
 | `specs/games/chinanago.md` | にょろにょろチンアナゴ | 施行中 |
+| `specs/games/amenbo.md` | アメンボレース | 案 |
 
 （ひな形：`specs/games/_template.md`）
 
