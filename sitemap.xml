@@ -46,6 +46,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://pontalelab.com/games/amenbo/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://pontalelab.com/games/agehanosora/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
