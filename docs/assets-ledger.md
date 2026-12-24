@@ -1,6 +1,6 @@
 # 素材台帳
 
-- 状態：**施行中**（2026-12-08 オーナー承認） ／ 最終更新：2026-12-22（Claude。アメンボレースの素材を追加）
+- 状態：**施行中**（2026-12-08 オーナー承認） ／ 最終更新：2026-12-24（Claude。アメンボレースの BGM を追加）
 - 決まり：方針「技術・素材」（`docs/policies/tech.md`）
 
 サイトとゲームで使っている素材の、出どころと利用条件の一覧です。
@@ -19,7 +19,8 @@
 | おとのえほん 曲のなぞり書き | 元の MIDI ファイル：`tools/otonoehon-build/midi-source/bunbunbun.mid`・`shabondama.mid`（2026-09-07 にリポジトリへ追加）。ゲームでは、ここから取り出した冒頭メロディの音の高さと長さを `games/otonoehon/index.html` に数値で記載（MIDI ファイル自体は配信していない） | 曲：ボヘミア民謡（ぶんぶんぶん）、中山晋平 作曲（シャボン玉）。**MIDI ファイルの作成者（編曲・打ち込み）は不明**（`shabondama.mid` の著作権欄は「Copyright(C) by ?」で空欄のまま。`bunbunbun.mid` は記載なし） | MIDI の入手先：**要確認** | 2026-09-07 以前 | 曲（原曲）の著作権は保護期間が切れていると考えられる（専門家の確認ではない）。**MIDI ファイル（編曲・打ち込み）の利用条件は要確認**。原曲と MIDI の権利は分けて扱う | メロディだけ抽出・1オクターブ下げ（シャボン玉） | MIDI の作成者が分かるまで判断できない | 要確認（MIDI の入手先） |
 | おとのえほん・まぜまぜ研究室・あみあみうみ の効果音 | コード（Web Audio API・Tone.js）で合成 | 自作（コード） | — | — | Tone.js：MIT ライセンス | — | 不要 | コードの外部由来は未確認 |
 | にょろにょろチンアナゴ BGM | 「In My Dreams」（ループ版）`games/chinanago/bgm.dat`（約176秒） | Kei Morimoto／OpenTracks（旧 DOVA-SYNDROME） | https://opentracks.com/bgm/detail/17366 | 2026-12-13（オーナーが提供） | OpenTracks 音源利用ライセンス：背景音楽として商用利用可・クレジット任意・加工可。音源のまま容易に取り出せる状態での利用と配布は禁止。2026-12-13 Claude がライセンスページを確認 | AAC に変換・難読化して配信（`tools/chinanago-build/make-bgm.py`） | 任意（利用規約に記載） | 確認済み |
-| アメンボレース 効果音 | コード（Web Audio API）で合成。BGM なし | 自作（コード） | — | 2026-12-22 | — | — | 不要 | 確認済み |
+| アメンボレース BGM | 「Obtain」`games/amenbo/bgm.dat`（約89秒のループ曲） | RockCapers／OpenTracks（旧 DOVA-SYNDROME） | https://opentracks.com/bgm/detail/24042 | 2026-12-24（オーナーが提供） | OpenTracks 音源利用ライセンス（https://opentracks.com/help/articles/license/）：商用・非商用とも無償で利用可・クレジット原則不要・加工可。コンバート等をせず容易に音源ファイルとして取り出せる状態での利用は禁止。2026-12-24 Claude がライセンスページを確認。作曲者から「【RockCapers】の表記をして頂けましたら幸いです」とのお願いあり | AAC に変換・難読化して配信（`tools/amenbo-build/make-bgm.py`） | 任意（作曲者の希望に合わせ、利用規約に記載） | 確認済み |
+| アメンボレース 効果音 | コード（Web Audio API）で合成 | 自作（コード） | — | 2026-12-22 | — | — | 不要 | 確認済み |
 | にょろにょろチンアナゴ の効果音 | コード（Web Audio API）で合成 | 自作（Claude がコードで作成、2026-12-13） | — | — | 外部の音源・ライブラリなし | — | 不要 | 確認済み |
 
 ## 画像
