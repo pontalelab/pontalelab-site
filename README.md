@@ -28,7 +28,7 @@
 | けんけんちず | [`games/kenkenchizu/`](games/kenkenchizu/) | Vite + React | 必要（自動） |
 | おさかなひらがな | [`games/pokopokosea/`](games/pokopokosea/) | Vite + React + TypeScript | 必要（自動） |
 | にょろにょろチンアナゴ | [`games/chinanago/`](games/chinanago/) | 1つの HTML ファイル（MVP。仕様書：[docs/specs/games/chinanago.md](docs/specs/games/chinanago.md)） | 不要 |
-| アメンボレース | [`games/amenbo/`](games/amenbo/) | 1つの HTML ファイル（仕様書：[docs/specs/games/amenbo.md](docs/specs/games/amenbo.md)） | 不要 |
+| アメンボレース | [`games/amenbo/`](games/amenbo/) | 1つの HTML ファイル＋ BGM（`bgm.dat`。`tools/amenbo-build/make-bgm.py` で作成。仕様書：[docs/specs/games/amenbo.md](docs/specs/games/amenbo.md)） | 不要 |
 | あみあみうみ | [`games/fishinggame/`](games/fishinggame/) | HTML / CSS / JavaScript | 不要 |
 | おとのえほん | [`games/otonoehon/`](games/otonoehon/) | 1つの HTML ファイル（Tone.js を CDN から読み込み） | 不要 |
 | おさるのたいこ | [`games/osarunotaiko/`](games/osarunotaiko/) | 1つの HTML ファイル | 不要 |

@@ -36,7 +36,7 @@
 | アメンボの絵（水面4コマ・飛行4コマ。HTML に画像データとして埋め込み） | 生成AI（Gemini）で作成（オーナー確認 2026-12-23） | ほかの Gemini 製の画像と同じ扱い。Google の利用規約・使ったプランは要確認（素材台帳） |
 | 背景・水たまり・草・花・木などの絵 | コード（Canvas）で描画 | 自作（コード） |
 | 効果音 | Web Audio API でコード合成。外部の音源ファイルなし | 自作（コード） |
-| BGM | なし | — |
+| BGM（`games/amenbo/bgm.dat`） | 「Obtain」作曲 RockCapers（OpenTracks。https://opentracks.com/bgm/detail/24042）。オーナー提供の mp3 を `tools/amenbo-build/make-bgm.py` で AAC に変換・難読化 | OpenTracks 音源利用ライセンス（2026-12-24 確認）。クレジットは任意だが、作曲者の希望に合わせて利用規約に記載 |
 | 文字 | Google Fonts（Mochiy Pop One・M PLUS Rounded 1c） | SIL Open Font License（フォント名ごとの確認は要確認） |
 | サムネ（`games/thumbs/amenbo.webp`）・共有画像（`ogp/amenbo.jpg`） | ゲームのタイトル画面を撮影して作成（Claude） | アメンボの絵と同じ |
 
@@ -100,4 +100,5 @@
 | 日付 | 内容 | 承認 |
 |---|---|---|
 | 2026-12-22 | 初版の案（アーティファクトを取り込み、今の作りを書き写した） | 未 |
+| 2026-12-24 | BGM「Obtain」（RockCapers／OpenTracks）を追加。スタートのカウントダウンから小さめの音でループし、結果画面では さらに小さくする。音を消すボタンで BGM も消え、別のタブに切り替えると止まる | 未 |
 | 2026-12-23 | 絵の出どころ（Gemini）、3レースの通し確認、生き物の特徴の確認（Wikipedia）、オーナー判断（対象年齢 4〜6歳、絵の表現はこのまま、図鑑確認は保留、楽しさは確認済み）を反映 | 未 |

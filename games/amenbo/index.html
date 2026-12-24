@@ -573,7 +573,7 @@ function newRace(){
   G.strokeCount=0;G.sweetStreak=0;G.rank=1;G.camX=G.player.wx+30;G.camY=G.player.wy-150;
 }
 function startCountdown(){
-  Sound.init();
+  Sound.init();Bgm.play();
   newRace(); showCourseBanner();
   G.phase='countdown';G.cd=3;G.cdShown=-1;
   $('#title').hidden=true;$('#result').hidden=true;$('#final').hidden=true;$('#hud').hidden=false;
@@ -1097,7 +1097,7 @@ function showResult(){
     list.appendChild(li);
   });
   $('#nextLabel').innerHTML=last?'そうごう けっかへ':`つぎのレースへ<small>${S.idx+2}/${SERIES.RACES}</small>`;
-  $('#hud').hidden=true;$('#result').hidden=false;
+  $('#hud').hidden=true;$('#result').hidden=false;Bgm.duck(true);
   G.phase='result'; // 得点の二重加算を防ぐ
 }
 function showFinal(){
@@ -1124,10 +1124,10 @@ function fanfare(rank){
 }
 
 /* =========================================================
-   9. サウンド（WebAudioで合成、外部ファイルなし）
+   9. サウンド（効果音は WebAudio で合成。BGM は bgm.dat）
    ========================================================= */
 const Sound={ac:null,muted:false,nb:null,
-  init(){try{if(!this.ac)this.ac=new(window.AudioContext||window.webkitAudioContext)();if(this.ac.state==='suspended')this.ac.resume();}catch(e){}},
+  init(){try{if(!this.ac){this.ac=new(window.AudioContext||window.webkitAudioContext)();Bgm.attach(this.ac);}if(this.ac.state==='suspended')this.ac.resume();}catch(e){}},
   blip(f0,f1,dur,type,vol,delay){if(!this.ac||this.muted)return;const t=this.ac.currentTime+(delay||0);
     const o=this.ac.createOscillator(),g=this.ac.createGain();o.type=type||'sine';
     o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
@@ -1139,6 +1139,43 @@ const Sound={ac:null,muted:false,nb:null,
     s.buffer=this.nb;f.type='bandpass';f.frequency.value=freq;f.Q.value=1.2;
     g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
     s.connect(f).connect(g).connect(this.ac.destination);s.start(t);s.stop(t+dur+0.02);},
+};
+/* BGM：「Obtain」by RockCapers（OpenTracks）
+   ライセンスに合わせて変換・難読化した bgm.dat を復号して Web Audio で鳴らす（tools/amenbo-build/make-bgm.py）
+   スタート（カウントダウン）から小さめの音でループ再生し、結果画面では さらに小さくする */
+const Bgm={
+  VOL:0.16,DUCK:0.06,
+  raw:fetch('bgm.dat').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null),
+  ctx:null,bus:null,buf:null,src:null,want:false,level:0,loopS:0,loopE:0,
+  decode(b){const u=new Uint8Array(b),o=new Uint8Array(u.length-4);
+    for(let i=0;i<o.length;i++)o[i]=u[i+4]^((i*31+90)&255);return o.buffer;},
+  attach(ctx){
+    this.ctx=ctx;this.bus=ctx.createGain();this.bus.gain.value=0;this.bus.connect(ctx.destination);
+    this.raw.then(b=>b&&new Promise((res,rej)=>ctx.decodeAudioData(this.decode(b),res,rej))).then(buf=>{
+      if(!buf)return;
+      // 変換で入る前後の無音を切って、つなぎ目なくループさせる
+      const d=buf.getChannelData(0),th=1e-3;let i=0,j=d.length-1;
+      while(i<j&&Math.abs(d[i])<th)i++;
+      while(j>i&&Math.abs(d[j])<th)j--;
+      this.loopS=i/buf.sampleRate;this.loopE=(j+1)/buf.sampleRate;
+      this.buf=buf;this.sync();
+    }).catch(()=>{});
+  },
+  play(){this.want=true;this.setLevel(this.VOL);this.sync();},
+  duck(on){this.setLevel(on?this.DUCK:this.VOL,on?0.5:1.2);},
+  setLevel(v,fade=1.0){
+    this.level=v;if(!this.ctx||!this.bus)return;
+    const t=this.ctx.currentTime,g=this.bus.gain,to=Sound.muted?0:v;
+    g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(to,t+fade);
+  },
+  applyMute(){this.setLevel(this.level,0.25);},
+  sync(){
+    if(!this.want||!this.buf||this.src)return;
+    const s=this.ctx.createBufferSource();
+    s.buffer=this.buf;s.loop=true;s.loopStart=this.loopS;s.loopEnd=this.loopE;
+    s.connect(this.bus);s.start(0,this.loopS);
+    this.src=s;this.setLevel(this.level,1.5);
+  },
 };
 try{Sound.muted=localStorage.getItem('amenbo-muted')==='1';}catch(e){}
 function syncMute(){$('#waveIcon').style.display=Sound.muted?'none':'';$('#muteIcon').style.display=Sound.muted?'':'none';}
@@ -1160,7 +1197,9 @@ $('#startBtn').addEventListener('click',startGame);
 $('#nextBtn').addEventListener('click',nextRace);
 $('#againBtn').addEventListener('click',()=>{newGame();startCountdown();});
 $('#muteBtn').addEventListener('pointerdown',e=>e.stopPropagation());
-$('#muteBtn').addEventListener('click',()=>{Sound.muted=!Sound.muted;try{localStorage.setItem('amenbo-muted',Sound.muted?'1':'0');}catch(e){}syncMute();});
+$('#muteBtn').addEventListener('click',()=>{Sound.muted=!Sound.muted;try{localStorage.setItem('amenbo-muted',Sound.muted?'1':'0');}catch(e){}syncMute();Bgm.applyMute();});
+// 別のタブやアプリに切り替えたら音を止め、戻ったら再開する
+document.addEventListener('visibilitychange',()=>{const ac=Sound.ac;if(!ac)return;try{document.hidden?ac.suspend():ac.resume();}catch(e){}});
 
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(resize,120);});
 resize();newGame();newRace();
