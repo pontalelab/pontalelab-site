@@ -9,6 +9,9 @@ claude.ai のアーティファクトなどで試作したゲームを、**保�
 | むしむしパニック！ | [`mushimushi-panic/`](mushimushi-panic/) | 1つの HTML ファイル | 確認済み（コードで描画） |
 | カブトムシのポイポイ | [`kabutomushi-poipoi/`](kabutomushi-poipoi/) | HTML ファイル＋画像33枚 | 確認済み（Gemini） |
 | いきものサイコロ | [`ikimono-saikoro/`](ikimono-saikoro/) | 1つの HTML ファイル | 確認済み（Gemini） |
+| どうぶつカードとり | [`doubutsu-card/`](doubutsu-card/) | HTML ファイル＋画像13枚（`animals/`） | 確認済み（Gemini） |
+| ダンゴムシのめいろ | [`dangomushi-meiro/`](dangomushi-meiro/) | 1つの HTML ファイル | 確認済み（Gemini） |
+| まてまてハンミョウ | [`matemate-hanmyo/`](matemate-hanmyo/) | 1つの HTML ファイル | 確認済み（Gemini） |
 
 どのゲームも、公開する前にやることを各フォルダの `README.md` に書いてあります。
 

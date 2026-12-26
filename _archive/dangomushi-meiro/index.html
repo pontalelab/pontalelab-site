@@ -1,0 +1,1934 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ダンゴムシのめいろ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+/* Layout: 1画面ゲーム。上=タイトル帯 / 中央=木の迷路ボード(canvas) / 下=操作ドック。単一テーマ(森の中の木製おもちゃ) */
+:root{
+  --forest-0:#173f22; --forest-1:#2a6b37; --forest-2:#4c9a52;
+  --cream:#fff7e3; --cream-2:#f3e2b8; --bark:#6b3d17; --bark-2:#a8692c;
+  --honey:#ffc23d; --honey-deep:#e2760f; --ink:#3a2a18;
+  --f-display:"Mochiy Pop One","Hiragino Maru Gothic ProN","Rounded Mplus 1c",system-ui,sans-serif;
+  --f-body:"Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif;
+  color-scheme:light;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{
+  margin:0;overflow:hidden;overscroll-behavior:none;
+  background:
+    radial-gradient(70% 40% at 15% 0%, rgba(160,220,120,.35), transparent 70%),
+    radial-gradient(60% 50% at 100% 100%, rgba(10,30,15,.6), transparent 70%),
+    radial-gradient(130% 90% at 50% 10%, var(--forest-2) 0%, var(--forest-1) 50%, var(--forest-0) 100%);
+  background-color:var(--forest-1);
+  color:var(--ink);font-family:var(--f-body);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+}
+#app{
+  height:100%;box-sizing:border-box;max-width:560px;margin:0 auto;
+  display:flex;flex-direction:column;gap:6px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:8px;
+}
+/* ---------- header ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;min-height:56px}
+.title{display:flex;align-items:center;gap:8px;min-width:0}
+.title .spr{width:46px;height:30px;flex:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3))}
+.title h1{
+  margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(19px,5.6vw,25px);
+  color:var(--cream);letter-spacing:.02em;white-space:nowrap;
+  text-shadow:2px 0 0 var(--bark),-2px 0 0 var(--bark),0 2px 0 var(--bark),0 -2px 0 var(--bark),
+    2px 2px 0 var(--bark),-2px 2px 0 var(--bark),2px -2px 0 var(--bark),-2px -2px 0 var(--bark),
+    0 5px 0 var(--bark),0 8px 12px rgba(0,0,0,.35);
+}
+.iconbtn{
+  width:54px;height:54px;flex:none;border-radius:50%;border:3px solid #fff3cf;cursor:pointer;
+  background:radial-gradient(circle at 35% 30%,#ffe58a,var(--honey) 55%,#f59a1c);
+  box-shadow:0 5px 0 var(--honey-deep),0 9px 14px rgba(0,0,0,.3);
+  display:grid;place-items:center;padding:0;touch-action:manipulation;transition:transform .08s,box-shadow .08s;
+}
+.iconbtn svg{width:28px;height:28px}
+.iconbtn.sm{width:48px;height:48px}
+.iconbtn.sm svg{width:24px;height:24px}
+.iconbtn.view{background:radial-gradient(circle at 35% 30%,#d9c2ff,#9a6cf2 55%,#7445d6);box-shadow:0 5px 0 #4f2aa3,0 9px 14px rgba(0,0,0,.3)}
+.iconbtn.view:active{box-shadow:0 1px 0 #4f2aa3,0 3px 6px rgba(0,0,0,.3)}
+.top .title{flex:1 1 auto}
+.fps{border-radius:22px;box-shadow:0 0 0 5px #e3a75c,0 0 0 8px #7c4720,0 14px 26px rgba(0,0,0,.4)}
+.hudc{box-shadow:none}
+#cv3{background:#cfeef8}
+.curlbtn{
+  display:flex;align-items:center;gap:14px;cursor:pointer;touch-action:manipulation;
+  font-family:var(--f-display);font-size:26px;color:#fff;
+  text-shadow:0 2px 0 #3f4a5c,2px 0 0 #3f4a5c,-2px 0 0 #3f4a5c,0 -2px 0 #3f4a5c;
+  background:linear-gradient(#b9c6db,#7d8aa3 55%,#5d6a83);border:4px solid #fff;border-radius:999px;
+  padding:12px 34px 14px 14px;box-shadow:0 8px 0 #3f4a5c,0 14px 22px rgba(0,0,0,.32);
+  transition:transform .08s,box-shadow .08s,opacity .2s;animation:breathe 1.8s ease-in-out infinite;
+}
+.curlbtn:active{transform:translateY(6px);box-shadow:0 2px 0 #3f4a5c,0 5px 8px rgba(0,0,0,.32)}
+.curlbtn:disabled{opacity:.45;animation:none}
+.curlbtn:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.ballic{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#e8eef8);display:grid;place-items:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+.ballic canvas{width:52px;height:52px}
+@media (max-width:420px){.title .spr{display:none}.title h1{font-size:clamp(16px,4.9vw,21px)}.top{gap:8px}}
+.iconbtn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--honey-deep),0 3px 6px rgba(0,0,0,.3)}
+.iconbtn:focus-visible,.btn:focus-visible,.pad:focus-visible{outline:4px solid #fff;outline-offset:3px}
+/* ---------- stage ---------- */
+#stage{position:relative;flex:1 1 auto;min-height:0;touch-action:none}
+#cv,#cv3,#hud{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+/* ---------- dock ---------- */
+#dock{flex:none;height:176px;display:grid;place-items:center;position:relative}
+.hint{
+  display:flex;align-items:center;gap:12px;padding:10px 22px 10px 12px;border-radius:999px;
+  background:linear-gradient(#fffaf0,var(--cream-2));border:3px solid #fff;
+  box-shadow:0 6px 0 rgba(90,55,20,.35),0 12px 18px rgba(0,0,0,.25);
+  font-family:var(--f-display);font-size:17px;color:var(--bark);white-space:nowrap;
+  animation:bob 2.2s ease-in-out infinite;
+}
+.hint .ic{width:58px;height:58px;flex:none;position:relative}
+.hint .ic svg,.hint .ic canvas{position:absolute;inset:0;width:100%;height:100%}
+.tapdot{position:absolute;right:2px;bottom:0;width:26px;height:26px;border-radius:50%;
+  background:rgba(255,140,40,.9);border:3px solid #fff;animation:tap 1.4s ease-out infinite}
+.phone{animation:tilt 2.4s ease-in-out infinite;transform-origin:50% 60%}
+#dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:4px}
+.pad{
+  border-radius:50%;border:3px solid #fff;padding:0;cursor:pointer;touch-action:none;
+  background:radial-gradient(circle at 40% 30%,#fffdf6,var(--cream-2));
+  box-shadow:0 5px 0 #b98b4a,0 9px 12px rgba(0,0,0,.28);display:grid;place-items:center;
+  transition:transform .06s,box-shadow .06s;
+}
+.pad svg{width:26px;height:26px}
+.pad.on{transform:translateY(4px);box-shadow:0 1px 0 #b98b4a,0 3px 5px rgba(0,0,0,.28);background:radial-gradient(circle at 40% 30%,#ffe9a8,var(--honey))}
+.pad.up{grid-area:1/2}.pad.left{grid-area:2/1}.pad.right{grid-area:2/3}.pad.down{grid-area:3/2}
+.padcore{grid-area:2/2;border-radius:50%;background:rgba(255,247,227,.25);border:2px dashed rgba(255,247,227,.5)}
+/* ---------- overlays ---------- */
+.overlay{
+  position:fixed;inset:0;z-index:20;display:grid;place-items:center;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px);
+  background:radial-gradient(circle at 50% 40%,rgba(20,60,30,.35),rgba(8,25,12,.72));
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  transition:opacity .35s;
+}
+.overlay.out{opacity:0;pointer-events:none}
+.card{
+  width:100%;max-width:340px;box-sizing:border-box;text-align:center;
+  background:linear-gradient(#fffcf3,var(--cream) 60%,var(--cream-2));
+  border:5px solid #fff;border-radius:34px;padding:26px 22px 28px;
+  box-shadow:0 10px 0 #c98a3e,0 26px 44px rgba(0,0,0,.45);
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  animation:pop .55s cubic-bezier(.2,1.6,.4,1) both;
+}
+.card h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1.25;color:var(--bark);text-wrap:balance}
+.card h2 .small{display:block;font-size:17px;color:var(--bark-2)}
+.hero{width:200px;height:130px;position:relative}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero .grass{position:absolute;left:10%;right:10%;bottom:6px;height:22px;border-radius:50%;background:radial-gradient(closest-side,rgba(110,190,80,.75),rgba(110,190,80,0))}
+.hero .walker{animation:wobble 1.4s ease-in-out infinite;transform-origin:50% 80%}
+.steps{display:flex;align-items:center;gap:6px;justify-content:center}
+.steps svg,.steps canvas{width:44px;height:44px}
+.steps .arw{width:16px;height:16px;opacity:.6}
+.btn{
+  font-family:var(--f-display);font-size:26px;color:#fff;cursor:pointer;touch-action:manipulation;
+  text-shadow:0 2px 0 #b45309,2px 0 0 #b45309,-2px 0 0 #b45309,0 -2px 0 #b45309;
+  background:linear-gradient(#ffd85a,#ffad2a 55%,#ff8f1f);border:4px solid #fff4cf;border-radius:999px;
+  padding:12px 46px 14px;box-shadow:0 7px 0 #cf6a0b,0 13px 20px rgba(0,0,0,.28);
+  animation:breathe 1.8s ease-in-out infinite;transition:transform .08s,box-shadow .08s;
+}
+.btn:active{transform:translateY(5px);box-shadow:0 2px 0 #cf6a0b,0 5px 8px rgba(0,0,0,.28)}
+.stars{display:flex;gap:6px;align-items:flex-end}
+.stars svg{width:54px;height:54px;animation:starpop .5s cubic-bezier(.2,1.8,.4,1) both}
+.stars svg:nth-child(2){width:68px;height:68px;animation-delay:.15s}
+.stars svg:nth-child(3){animation-delay:.3s}
+/* 難易度ボタン */
+.levels{display:flex;flex-direction:column;gap:12px;width:100%}
+.lvbtn{
+  --c1:#ffd85a;--c2:#ff9a1f;--sh:#cf6a0b;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+  font-family:var(--f-display);font-size:22px;color:#fff;cursor:pointer;touch-action:manipulation;
+  text-shadow:0 2px 0 var(--sh),2px 0 0 var(--sh),-2px 0 0 var(--sh),0 -2px 0 var(--sh);
+  background:linear-gradient(var(--c1),var(--c2));border:4px solid #fff4cf;border-radius:22px;
+  padding:10px 16px 12px 22px;box-shadow:0 6px 0 var(--sh),0 11px 16px rgba(0,0,0,.22);
+  transition:transform .08s,box-shadow .08s;position:relative;
+}
+.lvbtn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--sh),0 4px 6px rgba(0,0,0,.22)}
+.lvbtn:focus-visible,.subbtn:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.lvbtn.easy{--c1:#a8ef6a;--c2:#4fbf3a;--sh:#2f8a24}
+.lvbtn.hard{--c1:#c9a2ff;--c2:#8a55f0;--sh:#5b2fb8}
+.lvbtn.cur::after{content:"";position:absolute;left:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--sh)}
+.lvstars{display:flex;gap:2px}
+.lvstars svg{width:26px;height:26px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.2))}
+.subbtn{
+  font-family:var(--f-display);font-size:16px;color:var(--bark);cursor:pointer;touch-action:manipulation;
+  background:transparent;border:3px solid var(--cream-2);border-radius:999px;padding:8px 22px;
+}
+.subbtn:active{background:var(--cream-2)}
+@media (max-height:720px){#startOv .hero{display:none}}
+/* カウントダウン */
+.countdown{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
+.countdown::before{content:"";position:absolute;inset:0;border-radius:22px;background:radial-gradient(circle,rgba(20,50,25,.25),rgba(20,50,25,0) 70%)}
+#cdNum{
+  position:relative;font-family:var(--f-display);font-size:min(34vw,150px);line-height:1;color:var(--cream);
+  text-shadow:0 0 0 transparent,4px 0 0 var(--bark),-4px 0 0 var(--bark),0 4px 0 var(--bark),0 -4px 0 var(--bark),
+    4px 4px 0 var(--bark),-4px 4px 0 var(--bark),4px -4px 0 var(--bark),-4px -4px 0 var(--bark),0 10px 0 var(--bark),0 16px 24px rgba(0,0,0,.35);
+}
+#cdNum.go{font-size:min(15vw,64px);color:#ffd84a;white-space:nowrap}
+#cdNum.pop{animation:cdpop .8s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes cdpop{0%{transform:scale(2.2);opacity:0}25%{transform:scale(1);opacity:1}80%{transform:scale(1);opacity:1}100%{transform:scale(.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){#cdNum.pop{animation:none}}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes tap{0%{transform:scale(.6);opacity:1}70%{transform:scale(1.25);opacity:.2}100%{transform:scale(1.3);opacity:0}}
+@keyframes tilt{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes starpop{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes breathe{50%{transform:scale(1.05)}}
+@keyframes wobble{50%{transform:translateY(-5px) rotate(-2deg)}}
+@media (prefers-reduced-motion:reduce){
+  .hint,.btn,.tapdot,.phone,.hero .walker{animation:none}
+}
+@media (max-height:640px){#dock{height:150px}#dpad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px)}.top{min-height:48px}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a7b1c3"/><stop offset=".5" stop-color="#6f7a8d"/><stop offset="1" stop-color="#434c5d"/>
+    </linearGradient>
+    <radialGradient id="gBall" cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#c5cddb"/><stop offset=".5" stop-color="#717c90"/><stop offset="1" stop-color="#3a4251"/>
+    </radialGradient>
+    <linearGradient id="gStar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff07a"/><stop offset="1" stop-color="#ffb21a"/>
+    </linearGradient>
+    <symbol id="i-bug" viewBox="0 0 124 80">
+      <g stroke="#363b46" stroke-width="4.5" stroke-linecap="round">
+        <path d="M30 20 L26 8 M42 17 L40 5 M54 16 L54 4 M66 16 L68 4 M78 18 L82 7 M30 60 L26 72 M42 63 L40 75 M54 64 L54 76 M66 64 L68 76 M78 62 L82 73"/>
+      </g>
+      <path d="M106 34 Q118 22 116 8 M106 46 Q118 58 116 72" stroke="#363b46" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="58" cy="40" rx="46" ry="27" fill="url(#gBody)"/>
+      <path d="M26 17 Q20 40 26 63 M38 14 Q32 40 38 66 M50 13 Q44 40 50 67 M62 13 Q56 40 62 67 M74 14 Q68 40 74 66 M86 17 Q80 40 86 63" stroke="#2d3340" stroke-opacity=".45" stroke-width="3" fill="none"/>
+      <ellipse cx="54" cy="28" rx="34" ry="8" fill="#fff" opacity=".22"/>
+      <circle cx="99" cy="40" r="15" fill="#3e4656"/>
+      <circle cx="103" cy="33" r="5" fill="#fff"/><circle cx="104.5" cy="33" r="2.6" fill="#111"/>
+      <circle cx="103" cy="47" r="5" fill="#fff"/><circle cx="104.5" cy="47" r="2.6" fill="#111"/>
+    </symbol>
+    <symbol id="i-ball" viewBox="0 0 80 80">
+      <ellipse cx="42" cy="70" rx="26" ry="7" fill="#000" opacity=".2"/>
+      <circle cx="40" cy="38" r="30" fill="url(#gBall)"/>
+      <path d="M22 14 Q32 38 22 62 M34 9 Q44 38 34 67 M46 9 Q56 38 46 67 M58 14 Q66 38 58 62" stroke="#262c38" stroke-opacity=".45" stroke-width="3" fill="none"/>
+      <ellipse cx="30" cy="25" rx="9" ry="5" fill="#fff" opacity=".5" transform="rotate(-30 30 25)"/>
+    </symbol>
+    <symbol id="i-phone" viewBox="0 0 64 64">
+      <rect x="18" y="4" width="28" height="52" rx="7" fill="#3b2a18"/>
+      <rect x="21" y="10" width="22" height="40" rx="3" fill="#bfe8a0"/>
+      <circle cx="32" cy="34" r="6" fill="url(#gBall)"/>
+    </symbol>
+    <symbol id="i-tap" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="12" fill="#ff8a28"/><circle cx="32" cy="32" r="20" fill="none" stroke="#ff8a28" stroke-width="3" opacity=".5"/><circle cx="32" cy="32" r="28" fill="none" stroke="#ff8a28" stroke-width="3" opacity=".25"/>
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 48 48">
+      <path d="M24 3l6.3 13 14.2 2-10.3 9.9 2.5 14.1L24 35.3 11.3 42l2.5-14.1L3.5 18l14.2-2z" fill="url(#gStar)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h12M12 6l6 6-6 6" stroke="#6b3d17" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-tri" viewBox="0 0 24 24"><path d="M12 4 L21 18 H3 Z" fill="#a8692c" stroke="#a8692c" stroke-width="2" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<div id="app">
+  <header class="top">
+    <button id="backBtn" class="iconbtn sm" aria-label="もどる">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 L7.5 12 L14.5 19" stroke="#fff" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="title">
+      <canvas class="spr" data-f="walk0" data-rot="90" aria-hidden="true"></canvas>
+      <h1>ダンゴムシのめいろ</h1>
+    </div>
+    <button id="viewBtn" class="iconbtn sm view" aria-label="ダンゴムシしてん に きりかえ">
+      <svg class="ic-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12 Q12 3 21.5 12 Q12 21 2.5 12 Z" fill="#fff"/><circle cx="12" cy="12" r="4.2" fill="#5b3a8f"/><circle cx="13.4" cy="10.6" r="1.4" fill="#fff"/></svg>
+      <svg class="ic-map" viewBox="0 0 24 24" aria-hidden="true" hidden><rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="none" stroke="#fff" stroke-width="2.8"/><path d="M3.5 10 H13 M10 14 V20.5 M16 3.5 V14" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg>
+    </button>
+    <button id="retryBtn" class="iconbtn sm" aria-label="あたらしい めいろ">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M19.5 3.5v5h-5" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </header>
+
+  <main id="stage">
+    <canvas id="cv" aria-label="めいろ"></canvas>
+    <canvas id="cv3" class="fps" hidden aria-label="ダンゴムシしてん"></canvas>
+    <canvas id="hud" class="fps hudc" hidden></canvas>
+    <div id="countdown" class="countdown" hidden aria-live="assertive"><span id="cdNum"></span></div>
+  </main>
+
+  <footer id="dock">
+    <div id="hintWalk" class="hint">
+      <span class="ic"><canvas class="spr" data-f="walk0" data-rot="90" aria-hidden="true"></canvas><span class="tapdot"></span></span>
+      タッチで まるまる！
+    </div>
+    <button id="curlBtn" class="curlbtn" hidden>
+      <span class="ballic"><canvas class="spr" data-f="ball" aria-hidden="true"></canvas></span>
+      <span>まるまる！</span>
+    </button>
+    <div id="hintTilt" class="hint" hidden>
+      <span class="ic"><svg class="phone" aria-hidden="true"><use href="#i-phone"/></svg></span>
+      かたむけ・ゆびで ころころ！
+    </div>
+    <div id="dpad" hidden aria-label="ころがす ほうこう">
+      <button class="pad up" data-x="0" data-y="-1" aria-label="うえ"><svg><use href="#i-tri"/></svg></button>
+      <button class="pad left" data-x="-1" data-y="0" aria-label="ひだり"><svg style="transform:rotate(-90deg)"><use href="#i-tri"/></svg></button>
+      <span class="padcore"></span>
+      <button class="pad right" data-x="1" data-y="0" aria-label="みぎ"><svg style="transform:rotate(90deg)"><use href="#i-tri"/></svg></button>
+      <button class="pad down" data-x="0" data-y="1" aria-label="した"><svg style="transform:rotate(180deg)"><use href="#i-tri"/></svg></button>
+    </div>
+  </footer>
+</div>
+
+<div id="startOv" class="overlay">
+  <div class="card">
+    <h2><span class="small">PontaleLab</span>ダンゴムシのめいろ</h2>
+    <div class="hero" aria-hidden="true"><span class="grass"></span><canvas class="spr walker" data-f="curl0"></canvas></div>
+    <div class="steps" aria-hidden="true">
+      <canvas class="spr" data-f="walk0" data-rot="90"></canvas><svg class="arw"><use href="#i-arrow"/></svg>
+      <svg><use href="#i-tap"/></svg><svg class="arw"><use href="#i-arrow"/></svg>
+      <canvas class="spr" data-f="ball"></canvas><svg class="arw"><use href="#i-arrow"/></svg>
+      <svg><use href="#i-phone"/></svg>
+    </div>
+    <div class="levels" role="group" aria-label="めいろの おおきさ">
+      <button class="lvbtn easy" data-level="easy"><span>ちいさい</span><span class="lvstars"><svg><use href="#i-star"/></svg></span></button>
+      <button class="lvbtn normal" data-level="normal"><span>ふつう</span><span class="lvstars"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span></button>
+      <button class="lvbtn hard" data-level="hard"><span>おおきい</span><span class="lvstars"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span></button>
+    </div>
+  </div>
+</div>
+
+<div id="clearOv" class="overlay out">
+  <div class="card" id="clearCard">
+    <div class="stars" aria-hidden="true">
+      <svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg>
+    </div>
+    <h2>ゴール！<span class="small">おうちに ついたよ</span></h2>
+    <div class="hero" aria-hidden="true"><span class="grass"></span><canvas class="spr walker" data-f="unroll4"></canvas></div>
+    <button id="againBtn" class="btn">もういちど</button>
+    <button id="levelBtn" class="subbtn">おおきさを かえる</button>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* =========================================================
+   設定値（あとから調整できる値はここに集約）
+   ========================================================= */
+const CONFIG = {
+  walkSpeed: 1.5,            // 歩行速度（マス/秒）
+  alternateTurnProb: 0.8,    // 直前と反対に曲がる確率（交替性転向）
+  stopUnrollSec: 3,          // この秒数ほぼ止まっていたら丸まり解除
+  stopSpeed: 0.3,            // 「止まっている」とみなす速度（マス/秒）
+  curlDur: 0.55, uncurlDur: 0.8,
+  rollAccel: 13,             // 最大傾き時の加速度（マス/秒^2）
+  rollFriction: 1.4,         // 減衰（1/秒）
+  maxRollSpeed: 6.5,
+  restitution: 0.35,         // 壁の跳ね返り
+  ballRadius: 0.32,          // 玉の半径（マス）
+  tiltDeadDeg: 3, tiltMaxDeg: 22,
+  tapRadius: 0.95,
+  dragSpring: 14,            // ドラッグ：指へ引っぱる強さ
+  dragAccel: 24,             // ドラッグ：最大加速度（マス/秒^2）
+  dragDamp: 2.6,             // ドラッグ中の減速（行きすぎ防止）
+  longPressMs: 380,          // 長押しで「つまむ」までの時間
+  swipePower: 0.75,          // スワイプの速さ→転がる速さの倍率
+  swipeMin: 0.25,            // スワイプとみなす最小距離（マス）
+  joyRadius: 70,             // ダンゴムシ視点のドラッグ操作の半径（px）           // タップ判定半径（マス）
+  fpsTurnRate: 2.4,          // ダンゴムシ視点：左右の傾きで向きを変える速さ（rad/秒）
+  fpsFovDeg: 76              // ダンゴムシ視点の視野角
+};
+
+/* 差し替え用画像（空なら描画コードの仮素材を使用） */
+const ASSETS = { bugWalk: '', bugBall: '', goal: '' };
+const IMG = {};
+for (const [k, src] of Object.entries(ASSETS)) if (src) { const im = new Image(); im.src = src; IMG[k] = im; }
+const imgReady = k => IMG[k] && IMG[k].complete && IMG[k].naturalWidth > 0;
+
+/* スプライトアトラス（ダンゴムシのアニメーション素材）
+   walk0-7: 上から見た歩行 / curl0-4: 丸まり（curl4=玉） / unroll0-4: 起き上がり
+   アンカー: walk=(28,50) curl=(57,34) unroll=(59,38) / 玉は curl4 の中心(57,34) 半径32 */
+const ATLAS_SRC = 'data:image/webp;base64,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';
+const SPR = { img: new Image(), ok: false, R: {"walk0": [0, 0, 56, 97], "walk1": [58, 0, 56, 97], "walk2": [116, 0, 56, 97], "walk3": [174, 0, 56, 97], "walk4": [232, 0, 56, 97], "walk5": [290, 0, 56, 97], "walk6": [348, 0, 56, 97], "walk7": [406, 0, 56, 97], "curl0": [464, 0, 106, 83], "curl1": [572, 0, 106, 83], "curl2": [680, 0, 106, 83], "curl3": [788, 0, 106, 83], "curl4": [896, 0, 106, 83], "unroll0": [0, 99, 113, 82], "unroll1": [115, 99, 113, 82], "unroll2": [230, 99, 113, 82], "unroll3": [345, 99, 113, 82], "unroll4": [460, 99, 113, 82]},
+  A: { walk: [28, 50], curl: [57, 34], unroll: [59, 38] }, BALL: { f: 'curl4', cx: 57, cy: 34, r: 32 } };
+SPR.img.onload = () => { SPR.ok = true; try { UI.paintIcons(); } catch (e) {} };
+SPR.img.src = ATLAS_SRC;
+
+const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];   // 0:上 1:右 2:下 3:左
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = (a, b, t) => { const x = clamp((t - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+const lerp = (a, b, t) => a + (b - a) * t;
+const lerpAngle = (a, b, t) => { let d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; return a + d * t; };
+
+/* =========================================================
+   交替性転向：次に進む方向を決める（ゲームと迷路検証で共通）
+   ========================================================= */
+function decideTurn(isOpen, d, lastTurn) {
+  const S = d, R = (d + 1) % 4, L = (d + 3) % 4, B = (d + 2) % 4;
+  const opts = [S, R, L].filter(isOpen);
+  let nd;
+  if (opts.length === 0) nd = B;                 // 行き止まり → 引き返す
+  else if (opts.length === 1) nd = opts[0];      // 一本道・角
+  else {                                          // 分岐点
+    let pref;
+    if (!lastTurn) pref = Math.random() < 0.5 ? 'L' : 'R';
+    else pref = Math.random() < CONFIG.alternateTurnProb ? (lastTurn === 'L' ? 'R' : 'L') : lastTurn;
+    const pd = pref === 'L' ? L : R, od = pref === 'L' ? R : L;
+    nd = isOpen(pd) ? pd : isOpen(S) ? S : od;
+  }
+  return { dir: nd, lastTurn: nd === L ? 'L' : nd === R ? 'R' : lastTurn };
+}
+
+/* =========================================================
+   迷路（グリッド・ランダム生成）— 歩行と転がりで共通利用
+   穴掘り法で木構造の迷路を作り、ダンゴムシが歩いて
+   ほどよい時間でゴールできる迷路だけを採用する
+   ========================================================= */
+/* 難易度ごとの迷路の規模
+   cols/rows: 部屋の数（マスは 2n+1） / minPath: 最短距離の下限
+   targetSteps: 自動歩行でゴールまでの歩数（中央値）の許容範囲 */
+const LEVELS = {
+  easy:   { cols: 3, rows: 5, minPath: 10, targetSteps: [10, 26] },
+  normal: { cols: 5, rows: 7, minPath: 18, targetSteps: [24, 64] },
+  hard:   { cols: 6, rows: 9, minPath: 34, targetSteps: [50, 110] }
+};
+const MAZE_CONFIG = { trials: 21, maxAttempts: 60 };
+/* =========================================================
+   壁の素材 と エリアのテーマ
+   ========================================================= */
+const MATERIALS = [   // index = Maze.mat の値
+  { key: 'plank', side: '#93582a', top: ['#f6cd86', '#e3a75c'], mini: '#b9773c' },   // 木の板
+  { key: 'log',   side: '#55321a', top: ['#bb8655', '#8d5b33'], mini: '#7a4a28' },   // 丸太
+  { key: 'stone', side: '#837d72', top: ['#e6e2da', '#bdb7ab'], mini: '#9a958a' },   // 石垣
+  { key: 'moss',  side: '#56653f', top: ['#d3d6c6', '#a7ab98'], mini: '#6f8a4e' },   // 苔むした石
+  { key: 'brick', side: '#8e3d1d', top: ['#ee9a6c', '#cf6a42'], mini: '#c25a33' }    // レンガ
+];
+const THEMES = [      // index = Maze.zoneT の値（0 はスタートのエリア）
+  { key: 'garden', mats: [0, 4], floor: null,      mini: '#b5e08a' },   // にわ（草と板）
+  { key: 'rock',   mats: [2, 3], floor: '#d2bd92', mini: '#dccca5' },   // いしころ
+  { key: 'forest', mats: [1, 3], floor: '#5d9a3e', mini: '#86b866' },   // おちば
+  { key: 'flower', mats: [4, 0], floor: '#bdea7c', mini: '#cdef98' }    // おはなばたけ
+];
+const ZONE_COUNT = { easy: 2, normal: 3, hard: 4 };
+
+const Maze = (() => {
+  let grid = [], L = LEVELS.normal, W = 11, H = 15;
+  const M = { W, H, start: { x: 1, y: 1 }, goal: { x: W - 2, y: H - 2 }, stage: 0, level: 'normal',
+    isWall: (x, y) => x < 0 || y < 0 || x >= W || y >= H || grid[y][x] };
+
+  function carve() {
+    const g = Array.from({ length: H }, () => Array(W).fill(true));
+    const seen = new Set(), st = [[0, 0]];
+    seen.add('0,0'); g[1][1] = false;
+    while (st.length) {
+      const [cx, cy] = st[st.length - 1];
+      const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+        .map(([dx, dy]) => [cx + dx, cy + dy, dx, dy])
+        .filter(([x, y]) => x >= 0 && y >= 0 && x < L.cols && y < L.rows && !seen.has(x + ',' + y));
+      if (!nb.length) { st.pop(); continue; }
+      const [nx, ny, dx, dy] = nb[Math.floor(Math.random() * nb.length)];
+      seen.add(nx + ',' + ny);
+      g[cy * 2 + 1 + dy][cx * 2 + 1 + dx] = false; g[ny * 2 + 1][nx * 2 + 1] = false;
+      st.push([nx, ny]);
+    }
+    return g;
+  }
+  function shortest() {
+    const D = grid.map(r => r.map(() => -1)), q = [[M.start.x, M.start.y]];
+    D[M.start.y][M.start.x] = 0;
+    while (q.length) {
+      const [x, y] = q.shift();
+      for (let k = 0; k < 4; k++) { const nx = x + DX[k], ny = y + DY[k]; if (!M.isWall(nx, ny) && D[ny][nx] < 0) { D[ny][nx] = D[y][x] + 1; q.push([nx, ny]); } }
+    }
+    return D[M.goal.y][M.goal.x];
+  }
+  function simWalk(limit) {
+    let x = M.start.x, y = M.start.y, d = [1, 2, 0, 3].find(k => !M.isWall(x + DX[k], y + DY[k])), last = null, n = 0;
+    while (!(x === M.goal.x && y === M.goal.y) && n < limit) {
+      const r = decideTurn(k => !M.isWall(x + DX[k], y + DY[k]), d, last);
+      d = r.dir; last = r.lastTurn; x += DX[d]; y += DY[d]; n++;
+    }
+    return n;
+  }
+  /* エリア分け（ボロノイ＋ゆらぎ）と、壁ひと続きごとの素材 */
+  function paint() {
+    const n = ZONE_COUNT[M.level] || 3;
+    const seeds = [{ x: 1.5, y: 1.5 }];
+    while (seeds.length < n) {
+      let best = null, bd = -1;
+      for (let i = 0; i < 40; i++) {
+        const c = { x: 1 + Math.random() * (W - 2), y: 1 + Math.random() * (H - 2) };
+        const d = Math.min(...seeds.map(q => Math.hypot(q.x - c.x, q.y - c.y)));
+        if (d > bd) { bd = d; best = c; }
+      }
+      seeds.push(best);
+    }
+    const others = [1, 2, 3].sort(() => Math.random() - 0.5);
+    const themeOf = [0, ...others];
+    const ph = [Math.random() * 6, Math.random() * 6, Math.random() * 6, Math.random() * 6];
+    M.zoneT = new Uint8Array(W * H); M.mat = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      let bi = 0, bd = Infinity;
+      seeds.forEach((q, i) => {
+        const wob = Math.sin(x * 0.9 + ph[i]) * 0.7 + Math.cos(y * 0.8 + ph[(i + 1) % 4]) * 0.7;
+        const d = Math.hypot(q.x - x - 0.5, q.y - y - 0.5) + wob;
+        if (d < bd) { bd = d; bi = i; }
+      });
+      M.zoneT[y * W + x] = themeOf[bi];
+    }
+    // 壁のひと続き（横に2マス以上→横、残りは縦）ごとに素材を選ぶ
+    const run = new Int32Array(W * H).fill(-1), pick = [];
+    let id = 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W;) {
+      if (!grid[y][x]) { x++; continue; }
+      let x1 = x; while (x1 < W && grid[y][x1]) x1++;
+      if (x1 - x >= 2) { for (let k = x; k < x1; k++) run[y * W + k] = id; pick.push(Math.random()); id++; }
+      x = x1;
+    }
+    for (let x = 0; x < W; x++) for (let y = 0; y < H;) {
+      if (!grid[y][x] || run[y * W + x] >= 0) { y++; continue; }
+      let y1 = y; while (y1 < H && grid[y1][x] && run[y1 * W + x] < 0) y1++;
+      for (let k = y; k < y1; k++) run[k * W + x] = id; pick.push(Math.random()); id++;
+      y = y1;
+    }
+    for (let i = 0; i < W * H; i++) {
+      if (run[i] < 0) continue;
+      const th = THEMES[M.zoneT[i]];
+      M.mat[i] = th.mats[pick[run[i]] < 0.62 ? 0 : 1];
+    }
+  }
+  M.matAt = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 0 : M.mat[y * W + x];
+  M.zoneAt = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 0 : M.zoneT[y * W + x];
+
+  M.generate = function (level) {
+    if (level && LEVELS[level]) M.level = level;
+    L = LEVELS[M.level]; W = L.cols * 2 + 1; H = L.rows * 2 + 1;
+    M.W = W; M.H = H; M.goal = { x: W - 2, y: H - 2 };
+    let best = null, bestScore = Infinity;
+    for (let a = 0; a < MAZE_CONFIG.maxAttempts; a++) {
+      grid = carve();
+      if (shortest() < L.minPath) continue;
+      const r = []; for (let i = 0; i < MAZE_CONFIG.trials; i++) r.push(simWalk(2000));
+      r.sort((p, q) => p - q);
+      const med = r[r.length >> 1], [lo, hi] = L.targetSteps;
+      if (med >= lo && med <= hi) { best = grid; break; }
+      const sc = med < lo ? lo - med : med - hi;
+      if (sc < bestScore) { bestScore = sc; best = grid; }
+    }
+    grid = best || carve();
+    paint();
+    M.stage++;
+  };
+  let saved = null; try { saved = localStorage.getItem('dango-level'); } catch (e) {}
+  M.generate(LEVELS[saved] ? saved : 'normal');
+  return M;
+})();
+
+/* =========================================================
+   効果音（WebAudio・素材不要）
+   ========================================================= */
+const Sound = (() => {
+  let ac = null, lastBump = 0;
+  function init() {
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; }
+  }
+  function tone(f0, f1, dur, type, vol, delay = 0) {
+    if (!ac) return;
+    const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.03);
+  }
+  return {
+    init,
+    curl() { tone(300, 820, 0.15, 'sine', 0.28); tone(600, 1200, 0.08, 'triangle', 0.08, 0.05); },
+    uncurl() { tone(760, 320, 0.22, 'triangle', 0.18); },
+    pick() { tone(420, 980, 0.12, 'sine', 0.22); },
+    beep(hi) { tone(hi ? 988 : 660, hi ? 990 : 662, hi ? 0.35 : 0.14, 'triangle', 0.22); if (hi) tone(1319, 1320, 0.3, 'sine', 0.1, 0.06); },
+    flick(v) { tone(260 + v * 60, 140, 0.12, 'triangle', 0.08 + v * 0.025); },
+    bump(v) { const n = performance.now(); if (n - lastBump < 90) return; lastBump = n; tone(220, 110, 0.07, 'triangle', Math.min(0.22, 0.05 * v)); },
+    goal() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f * 1.01, 0.26, 'triangle', 0.2, i * 0.11)); }
+  };
+})();
+
+/* =========================================================
+   センサー（ジャイロ + 方向パッド + キーボード）
+   ========================================================= */
+const Sensor = (() => {
+  let mode = 'pending';                 // 'gyro' | 'pad' | 'pending'
+  const raw = { beta: 0, gamma: 0 }, base = { beta: 0, gamma: 0 };
+  const pad = { x: 0, y: 0 }, key = { x: 0, y: 0 }, drag = { x: 0, y: 0 }, sm = { x: 0, y: 0 };
+  let got = false;
+  function onOri(e) {
+    if (e.beta == null || e.gamma == null) return;
+    raw.beta = e.beta; raw.gamma = e.gamma; got = true;
+  }
+  // ユーザー操作の中で同期的に呼ぶこと（iOSの権限ダイアログ用）
+  async function enable() {
+    try {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        const r = await DeviceOrientationEvent.requestPermission();
+        if (r !== 'granted') { mode = 'pad'; return mode; }
+      }
+      window.addEventListener('deviceorientation', onOri);
+    } catch (e) { mode = 'pad'; return mode; }
+    await new Promise(r => setTimeout(r, 800));
+    mode = got ? 'gyro' : 'pad';
+    return mode;
+  }
+  function calibrate() { base.beta = raw.beta; base.gamma = raw.gamma; sm.x = sm.y = 0; }
+  function shape(d) {
+    const a = Math.abs(d); if (a < CONFIG.tiltDeadDeg) return 0;
+    return Math.sign(d) * clamp((a - CONFIG.tiltDeadDeg) / (CONFIG.tiltMaxDeg - CONFIG.tiltDeadDeg), 0, 1);
+  }
+  function angle() {
+    const a = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (window.orientation || 0);
+    return ((a % 360) + 360) % 360;
+  }
+  function read(dt) {
+    let tx = 0, ty = 0;
+    if (mode === 'gyro') {
+      const g = raw.gamma - base.gamma, b = raw.beta - base.beta, a = angle();
+      let x = g, y = b;
+      if (a === 90) { x = b; y = -g; } else if (a === 270) { x = -b; y = g; } else if (a === 180) { x = -g; y = -b; }
+      tx = shape(x); ty = shape(y);
+    }
+    tx = clamp(tx + pad.x + key.x + drag.x, -1, 1); ty = clamp(ty + pad.y + key.y + drag.y, -1, 1);
+    const k = 1 - Math.exp(-dt * 10);
+    sm.x += (tx - sm.x) * k; sm.y += (ty - sm.y) * k;
+    return sm;
+  }
+  return { enable, calibrate, read, pad, key, drag, get mode() { return mode; } };
+})();
+
+/* =========================================================
+   ゲームロジック（状態: WALKING / ROLLING / GOAL）
+   ROLLING 内部フェーズ: curling → rolling → uncurling
+   ========================================================= */
+const TRANSITIONS = { WALKING: ['ROLLING', 'GOAL'], ROLLING: ['WALKING', 'GOAL'], GOAL: [] };
+
+const Game = {
+  started: false, state: 'WALKING', phase: null, time: 0, hasCurled: false, goalT: 0,
+  bug: {}, particles: [],
+
+  reset() {
+    const s = Maze.start;
+    let dir = [1, 2, 0, 3].find(d => !Maze.isWall(s.x + DX[d], s.y + DY[d]));
+    Object.assign(this.bug, {
+      x: s.x + 0.5, y: s.y + 0.5, tx: s.x, ty: s.y, dir, angle: Math.atan2(DY[dir], DX[dir]),
+      lastTurn: null, vx: 0, vy: 0, rollDist: 0, spin: 0, heading: 0, rollAng: 0, stillT: 0, animT: 0, curl: 0, walkT: 0
+    });
+    this.state = 'WALKING'; this.phase = null; this.goalT = 0;
+    this.particles.length = 0; this.drag = null; this.carry = null; this.land = null; this.holding = false;
+    this.bug.lift = 0; this.bug.liftV = 0;
+    UI.onState();
+  },
+
+  setState(next, phase = null) {
+    if (!TRANSITIONS[this.state].includes(next)) return false;
+    if (next !== 'ROLLING') { this.drag = null; this.carry = null; this.land = null; this.holding = false; this.bug.lift = 0; this.bug.liftV = 0; Sensor.drag.x = Sensor.drag.y = 0; }
+    this.state = next; this.phase = phase; UI.onState(); return true;
+  },
+  setPhase(p) { this.phase = p; UI.onState(); },
+
+  tryCurl() {
+    if (!this.started || this.state !== 'WALKING') return;  // 丸まり中・ゴール後は無視
+    const b = this.bug;
+    if (this.setState('ROLLING', 'curling')) {
+      b.animT = 0; b.vx = b.vy = 0; b.stillT = 0; b.rollAng = b.angle; b.heading = b.angle;
+      this.hasCurled = true; Sound.curl();
+      if (navigator.vibrate) try { navigator.vibrate(20); } catch (e) {}
+    }
+  },
+
+  /* 交替性転向反応で次の方向を決める */
+  chooseNext() {
+    const b = this.bug;
+    const r = decideTurn(k => !Maze.isWall(b.tx + DX[k], b.ty + DY[k]), b.dir, b.lastTurn);
+    b.dir = r.dir; b.lastTurn = r.lastTurn;
+  },
+
+  update(dt) {
+    this.time += dt;
+    const b = this.bug;
+    if (!this.started) { b.walkT += dt * 0.4; this.updateParticles(dt); return; }
+    if (this.state === 'WALKING') this.walk(dt);
+    else if (this.state === 'ROLLING') this.roll(dt);
+    else if (this.state === 'GOAL') {
+      this.goalT += dt;
+      const g = Maze.goal, k = 1 - Math.exp(-dt * 4);
+      b.x += (g.x + 0.5 - b.x) * k; b.y += (g.y + 0.5 - b.y) * k;
+      b.curl = Math.max(0, b.curl - dt * 2.5);
+      b.walkT += dt; if (b.curl <= 0.02) b.angle += dt * 2.2;     // くるくる喜ぶ
+    }
+    this.updateParticles(dt);
+  },
+
+  walk(dt) {
+    const b = this.bug;
+    b.walkT += dt;
+    let step = CONFIG.walkSpeed * dt, guard = 0;
+    while (step > 0 && guard++ < 4) {
+      const cx = b.tx + 0.5, cy = b.ty + 0.5, dx = cx - b.x, dy = cy - b.y, d = Math.hypot(dx, dy);
+      if (d <= step) {
+        b.x = cx; b.y = cy; step -= d;
+        if (b.tx === Maze.goal.x && b.ty === Maze.goal.y) { this.win(); return; }
+        this.chooseNext();
+        b.tx += DX[b.dir]; b.ty += DY[b.dir];
+      } else { b.x += dx / d * step; b.y += dy / d * step; step = 0; }
+    }
+    const fx = b.tx + 0.5 - b.x, fy = b.ty + 0.5 - b.y;
+    const target = Math.hypot(fx, fy) > 0.02 ? Math.atan2(fy, fx) : Math.atan2(DY[b.dir], DX[b.dir]);
+    b.angle = lerpAngle(b.angle, target, 1 - Math.exp(-dt * 11));
+  },
+
+  /* つまむ：指についていく（壁も越えられる） */
+  updateLift(dt) {
+    const b = this.bug;
+    if (this.carry) {
+      b.lift = Math.min(1, b.lift + dt * 7); b.liftV = 0;
+      const k = 1 - Math.exp(-dt * 16), px = b.x, py = b.y;
+      b.x += (this.carry.x - b.x) * k; b.y += (this.carry.y - b.y) * k;
+      b.vx = (b.x - px) / dt; b.vy = (b.y - py) / dt;
+      b.spin += Math.hypot(b.vx, b.vy) * dt * 0.5; b.stillT = 0;
+    } else if (b.lift > 0 || b.liftV) {
+      if (this.land) { const k = 1 - Math.exp(-dt * 14); b.x += (this.land.x - b.x) * k; b.y += (this.land.y - b.y) * k; }
+      b.liftV -= 22 * dt; b.lift += b.liftV * dt;
+      if (b.lift <= 0) {
+        b.lift = 0;
+        if (this.land) { b.x = this.land.x; b.y = this.land.y; this.land = null; }
+        if (b.liftV < -2) { b.liftV = -b.liftV * 0.35; Sound.bump(4); this.dust(b.x, b.y + 0.2, 6); this.shake = 0.4; }
+        else b.liftV = 0;
+      }
+    }
+  },
+  drop() {
+    if (!this.carry) return;
+    this.carry = null;
+    const b = this.bug, tx = Math.floor(b.x), ty = Math.floor(b.y);
+    if (Maze.isWall(tx, ty)) {   // 壁の上で離したら、いちばん近い通路へ
+      let best = null, bd = Infinity;
+      for (let y = ty - 2; y <= ty + 2; y++) for (let x = tx - 2; x <= tx + 2; x++) {
+        if (Maze.isWall(x, y)) continue;
+        const d = Math.hypot(x + 0.5 - b.x, y + 0.5 - b.y); if (d < bd) { bd = d; best = { x: x + 0.5, y: y + 0.5 }; }
+      }
+      this.land = best;
+      b.vx = b.vy = 0;
+    } else { b.vx *= 0.35; b.vy *= 0.35; }   // すこしだけ投げた勢いが残る
+    b.liftV = 0;
+  },
+
+  roll(dt) {
+    const b = this.bug;
+    this.updateLift(dt);
+    if (this.phase === 'curling') {
+      b.animT += dt; b.curl = smooth(0, 1, b.animT / CONFIG.curlDur);
+      if (b.animT >= CONFIG.curlDur) { b.curl = 1; Sensor.calibrate(); this.setPhase('rolling'); }
+      return;
+    }
+    if (this.phase === 'uncurling') {
+      b.animT += dt; b.curl = 1 - smooth(0, 1, b.animT / CONFIG.uncurlDur);
+      if (b.animT >= CONFIG.uncurlDur) {
+        b.curl = 0; b.tx = Math.floor(b.x); b.ty = Math.floor(b.y);
+        this.setState('WALKING');           // その場から歩行再開
+      }
+      return;
+    }
+    // --- rolling ---
+    if (this.carry || this.land) return;     // つまんでいる間・着地中は物理を止める
+    const t = Sensor.read(dt);
+    if (View.mode === 'fps') {
+      // ダンゴムシ視点：前後の傾き＝前進・後退、左右の傾き＝向きを変える
+      b.heading += t.x * CONFIG.fpsTurnRate * dt;
+      const hx = Math.cos(b.heading), hy = Math.sin(b.heading), f = -t.y * CONFIG.rollAccel;
+      b.vx += hx * f * dt; b.vy += hy * f * dt;
+      const fwd = b.vx * hx + b.vy * hy, lat = (-b.vx * hy + b.vy * hx) * Math.exp(-dt * 5);
+      b.vx = hx * fwd - hy * lat; b.vy = hy * fwd + hx * lat;
+    } else {
+      b.vx += t.x * CONFIG.rollAccel * dt; b.vy += t.y * CONFIG.rollAccel * dt;
+      if (this.drag) {   // ドラッグ：指の位置へ引っぱる
+        const dx = this.drag.x - b.x, dy = this.drag.y - b.y, d = Math.hypot(dx, dy);
+        if (d > 0.04) { const a = Math.min(CONFIG.dragAccel, d * CONFIG.dragSpring); b.vx += dx / d * a * dt; b.vy += dy / d * a * dt; }
+        const dd = Math.exp(-dt * CONFIG.dragDamp); b.vx *= dd; b.vy *= dd;
+      }
+      if (Math.hypot(b.vx, b.vy) > 0.3) b.heading = Math.atan2(b.vy, b.vx);
+    }
+    const damp = Math.exp(-CONFIG.rollFriction * dt); b.vx *= damp; b.vy *= damp;
+    let sp = Math.hypot(b.vx, b.vy);
+    if (sp > CONFIG.maxRollSpeed) { b.vx *= CONFIG.maxRollSpeed / sp; b.vy *= CONFIG.maxRollSpeed / sp; sp = CONFIG.maxRollSpeed; }
+    const n = Math.max(1, Math.ceil(sp * dt / 0.08));
+    for (let i = 0; i < n; i++) { b.x += b.vx * dt / n; b.y += b.vy * dt / n; this.collide(); }
+    sp = Math.hypot(b.vx, b.vy);
+    b.rollDist += sp * dt;
+    { const dm = Math.abs(b.vx) > Math.abs(b.vy) ? b.vx : b.vy; b.spin += Math.sign(dm) * sp * dt / CONFIG.ballRadius; }
+    if (sp > 0.15) b.rollAng = Math.atan2(b.vy, b.vx);
+
+    const g = Maze.goal;
+    if (Math.hypot(b.x - (g.x + 0.5), b.y - (g.y + 0.5)) < 0.45) { this.win(); return; }
+
+    if (sp < CONFIG.stopSpeed && !this.holding) {   // 指でおさえている間は丸まったまま
+      b.stillT += dt;
+      if (b.stillT >= CONFIG.stopUnrollSec) {
+        // 最後に転がった向きに最も近い方角を向いて起き上がる
+        const a = View.mode === 'fps' ? b.heading : b.rollAng, c = Math.cos(a), s = Math.sin(a);
+        b.dir = Math.abs(c) > Math.abs(s) ? (c > 0 ? 1 : 3) : (s > 0 ? 2 : 0);
+        b.angle = Math.atan2(DY[b.dir], DX[b.dir]);
+        b.vx = b.vy = 0; b.animT = 0;
+        this.setPhase('uncurling'); Sound.uncurl();
+      }
+    } else b.stillT = 0;
+  },
+
+  collide() {
+    const b = this.bug, r = CONFIG.ballRadius;
+    const ix = Math.floor(b.x), iy = Math.floor(b.y);
+    for (let j = iy - 1; j <= iy + 1; j++) for (let i = ix - 1; i <= ix + 1; i++) {
+      if (!Maze.isWall(i, j)) continue;
+      const px = clamp(b.x, i, i + 1), py = clamp(b.y, j, j + 1);
+      let dx = b.x - px, dy = b.y - py; const d2 = dx * dx + dy * dy;
+      if (d2 >= r * r) continue;
+      let d = Math.sqrt(d2);
+      if (d < 1e-6) { dx = b.x - (i + 0.5); dy = b.y - (j + 0.5); d = Math.hypot(dx, dy) || 1; b.x += dx / d * r; b.y += dy / d * r; continue; }
+      const nx = dx / d, ny = dy / d;
+      b.x += nx * (r - d); b.y += ny * (r - d);
+      const vn = b.vx * nx + b.vy * ny;
+      if (vn < 0) {
+        b.vx -= (1 + CONFIG.restitution) * vn * nx; b.vy -= (1 + CONFIG.restitution) * vn * ny;
+        if (-vn > 1.2) { this.shake = Math.min(1, -vn / 4); Sound.bump(-vn); this.dust(b.x - nx * r, b.y - ny * r, Math.min(8, Math.round(-vn * 1.5))); }
+      }
+    }
+  },
+
+  win() {
+    if (!this.setState('GOAL')) return;
+    const b = this.bug; b.vx = b.vy = 0;
+    Sound.goal(); this.confetti();
+    setTimeout(() => { if (this.state === 'GOAL') UI.showClear(); }, 900);
+  },
+
+  /* --- パーティクル（座標はマス単位） --- */
+  dust(x, y, n) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, s = 0.5 + Math.random() * 1.2;
+      this.particles.push({ t: 'dust', x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0, max: 0.45 + Math.random() * 0.2, r: 0.05 + Math.random() * 0.05 });
+    }
+  },
+  confetti() {
+    const cols = ['#ff6b5a', '#ffc23d', '#5bc0ff', '#7ee06a', '#ff8fd1', '#ffffff'];
+    const g = Maze.goal;
+    for (let i = 0; i < 90; i++) {
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, s = 4 + Math.random() * 7;
+      this.particles.push({ t: 'conf', x: g.x + 0.5, y: g.y + 0.5, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0, max: 2.4 + Math.random(),
+        r: 0.08 + Math.random() * 0.08, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, c: cols[i % cols.length] });
+    }
+  },
+  updateParticles(dt) {
+    const P = this.particles;
+    for (let i = P.length - 1; i >= 0; i--) {
+      const p = P[i]; p.life += dt;
+      if (p.life >= p.max) { P.splice(i, 1); continue; }
+      if (p.t === 'conf') { p.vy += 9 * dt; p.vx *= Math.exp(-dt * 1.2); p.rot += p.vr * dt; }
+      else { p.vx *= Math.exp(-dt * 5); p.vy *= Math.exp(-dt * 5); }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+    }
+  }
+};
+
+/* =========================================================
+   描画（ロジックとは分離。Game の状態を読むだけ）
+   ========================================================= */
+const Renderer = (() => {
+  const stage = document.getElementById('stage'), cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  let dpr = 1, W = 0, H = 0, T = 32, ox = 0, oy = 0, layer = null;
+  const D = 0.14; // 壁の立体感（上面の持ち上げ量・マス）
+
+  function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function rrect(g, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  // 1マスぶんの壁の形（外に出っぱった角だけ丸める）
+  function tilePath(g, x, y, offY) {
+    const r = T * 0.2, e = 0.5, W_ = Maze.isWall;
+    const L = W_(x - 1, y), Rr = W_(x + 1, y), U = W_(x, y - 1), Dn = W_(x, y + 1);
+    const X = ox + x * T, Y = oy + y * T + offY;
+    const x0 = X - (L ? e : 0), x1 = X + T + (Rr ? e : 0), y0 = Y - (U ? e : 0), y1 = Y + T + (Dn ? e : 0);
+    const tl = !L && !U ? r : 0, tr = !Rr && !U ? r : 0, br = !Rr && !Dn ? r : 0, bl = !L && !Dn ? r : 0;
+    g.moveTo(x0 + tl, y0);
+    g.arcTo(x1, y0, x1, y1, tr); g.arcTo(x1, y1, x0, y1, br); g.arcTo(x0, y1, x0, y0, bl); g.arcTo(x0, y0, x1, y0, tl);
+    g.closePath();
+  }
+  function wallPath(g, offY, mat) {
+    g.beginPath();
+    for (let y = 0; y < Maze.H; y++) for (let x = 0; x < Maze.W; x++) {
+      if (!Maze.isWall(x, y)) continue;
+      if (mat != null && Maze.matAt(x, y) !== mat) continue;
+      tilePath(g, x, y, offY);
+    }
+  }
+  // 素材ごとの上面の模様
+  function wallDetail(g, m, X, Y, rnd, x, y) {
+    const lw = Math.max(1, T * 0.03);
+    if (m === 0) {        // 木の板
+      g.strokeStyle = 'rgba(150,85,30,.22)'; g.lineWidth = lw;
+      for (let k = 0; k < 3; k++) {
+        const yy = Y + T * (0.22 + k * 0.28 + (rnd() - 0.5) * 0.08);
+        g.beginPath(); g.moveTo(X - 1, yy); g.quadraticCurveTo(X + T * 0.5, yy + (rnd() - 0.5) * T * 0.16, X + T + 1, yy); g.stroke();
+      }
+      if (rnd() < 0.12) { g.fillStyle = 'rgba(140,80,30,.3)'; g.beginPath(); g.ellipse(X + T * (0.3 + rnd() * 0.4), Y + T * 0.5, T * 0.09, T * 0.06, 0, 0, 7); g.fill(); }
+    } else if (m === 1) { // 丸太：樹皮のすじ＋苔
+      const horiz = Maze.isWall(x - 1, y) || Maze.isWall(x + 1, y);
+      g.strokeStyle = 'rgba(60,32,14,.45)'; g.lineWidth = lw * 1.3;
+      for (let k = 0; k < 4; k++) {
+        const t = 0.15 + k * 0.23 + (rnd() - 0.5) * 0.06;
+        g.beginPath();
+        if (horiz) { g.moveTo(X - 1, Y + T * t); g.bezierCurveTo(X + T * 0.3, Y + T * (t + 0.05), X + T * 0.7, Y + T * (t - 0.05), X + T + 1, Y + T * t); }
+        else { g.moveTo(X + T * t, Y - 1); g.bezierCurveTo(X + T * (t + 0.05), Y + T * 0.3, X + T * (t - 0.05), Y + T * 0.7, X + T * t, Y + T + 1); }
+        g.stroke();
+      }
+      if (rnd() < 0.55) { g.fillStyle = 'rgba(110,170,70,.85)'; for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(X + T * (0.2 + rnd() * 0.6), Y + T * (0.2 + rnd() * 0.6), T * (0.08 + rnd() * 0.08), 0, 7); g.fill(); } }
+    } else if (m === 2 || m === 3) { // 石垣（苔つき）
+      for (let k = 0; k < 4; k++) {
+        const cx = X + T * (0.25 + (k % 2) * 0.5 + (rnd() - 0.5) * 0.1), cy = Y + T * (0.25 + (k >> 1) * 0.5 + (rnd() - 0.5) * 0.1);
+        const rx = T * (0.2 + rnd() * 0.05), ry = T * (0.17 + rnd() * 0.05);
+        g.fillStyle = `rgba(255,255,255,${0.12 + rnd() * 0.18})`; g.beginPath(); g.ellipse(cx, cy, rx, ry, rnd(), 0, 7); g.fill();
+        g.strokeStyle = 'rgba(80,74,64,.45)'; g.lineWidth = lw; g.stroke();
+      }
+      if (m === 3) {
+        g.fillStyle = 'rgba(105,160,60,.9)';
+        for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(X + T * (0.15 + rnd() * 0.7), Y + T * (0.15 + rnd() * 0.7), T * (0.1 + rnd() * 0.12), 0, 7); g.fill(); }
+        g.fillStyle = 'rgba(170,215,110,.6)';
+        for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(X + T * (0.2 + rnd() * 0.6), Y + T * (0.2 + rnd() * 0.6), T * 0.05, 0, 7); g.fill(); }
+      }
+    } else if (m === 4) { // レンガ
+      g.strokeStyle = 'rgba(250,222,200,.75)'; g.lineWidth = lw * 1.2;
+      for (let row = 0; row < 3; row++) {
+        const yy = Y + T * (row + 1) / 3;
+        if (row < 2) { g.beginPath(); g.moveTo(X, yy); g.lineTo(X + T, yy); g.stroke(); }
+        const off = ((y + row) % 2) * 0.25;
+        for (const bx of [off, off + 0.5]) if (bx > 0.02 && bx < 0.98) { g.beginPath(); g.moveTo(X + T * bx, Y + T * row / 3); g.lineTo(X + T * bx, Y + T * (row + 1) / 3); g.stroke(); }
+      }
+      if (rnd() < 0.3) { g.fillStyle = 'rgba(120,40,15,.25)'; g.fillRect(X + T * 0.5, Y + T * 0.34, T * 0.25, T * 0.3); }
+    }
+  }
+  // エリアごとの床の飾り
+  function floorDecor(g, th, x, y, rnd) {
+    const P = () => [ox + (x + 0.15 + rnd() * 0.7) * T, oy + (y + 0.15 + rnd() * 0.7) * T];
+    const clover = () => { const [cx, cy] = P(), s = T * 0.07; g.fillStyle = 'rgba(70,150,55,.8)'; for (let k = 0; k < 3; k++) { const a = k * 2.1 + rnd(); g.beginPath(); g.arc(cx + Math.cos(a) * s, cy + Math.sin(a) * s, s, 0, 7); g.fill(); } };
+    const flower = (cols) => { const [cx, cy] = P(), s = T * (0.04 + rnd() * 0.02); g.fillStyle = cols[(rnd() * cols.length) | 0]; for (let k = 0; k < 5; k++) { const a = k * 1.256; g.beginPath(); g.arc(cx + Math.cos(a) * s, cy + Math.sin(a) * s, s * 0.8, 0, 7); g.fill(); } g.fillStyle = '#f2a01e'; g.beginPath(); g.arc(cx, cy, s * 0.6, 0, 7); g.fill(); };
+    if (th === 0) { if (rnd() < 0.28) clover(); if (rnd() < 0.16) flower(['#fffdf0', '#ffe27a']); }
+    else if (th === 1) {   // 小石
+      const n = 1 + (rnd() * 3 | 0);
+      for (let i = 0; i < n; i++) {
+        const [cx, cy] = P(), rx = T * (0.04 + rnd() * 0.06), ry = rx * (0.6 + rnd() * 0.3);
+        g.fillStyle = 'rgba(60,50,35,.25)'; g.beginPath(); g.ellipse(cx + rx * 0.3, cy + ry * 0.5, rx, ry, 0, 0, 7); g.fill();
+        g.fillStyle = ['#b9b3a6', '#cfc8b8', '#a39d90'][(rnd() * 3) | 0]; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 7); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.ellipse(cx - rx * 0.3, cy - ry * 0.35, rx * 0.35, ry * 0.25, 0, 0, 7); g.fill();
+      }
+    } else if (th === 2) { // 落ち葉・きのこ
+      const n = 1 + (rnd() * 3 | 0);
+      for (let i = 0; i < n; i++) {
+        const [cx, cy] = P(), L = T * (0.09 + rnd() * 0.05);
+        g.save(); g.translate(cx, cy); g.rotate(rnd() * 6.28);
+        g.fillStyle = ['#e2873a', '#c9582a', '#e8b84a', '#a8642c'][(rnd() * 4) | 0];
+        g.beginPath(); g.moveTo(-L, 0); g.quadraticCurveTo(0, -L * 0.7, L, 0); g.quadraticCurveTo(0, L * 0.7, -L, 0); g.fill();
+        g.strokeStyle = 'rgba(255,230,190,.5)'; g.lineWidth = Math.max(0.6, T * 0.015); g.beginPath(); g.moveTo(-L * 0.9, 0); g.lineTo(L * 0.9, 0); g.stroke();
+        g.restore();
+      }
+      if (rnd() < 0.07) {
+        const [cx, cy] = P(), r = T * 0.09;
+        g.fillStyle = '#f5ead2'; g.fillRect(cx - r * 0.3, cy, r * 0.6, r * 0.9);
+        g.fillStyle = '#e04a3a'; g.beginPath(); g.arc(cx, cy, r, Math.PI, 0); g.fill();
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(cx - r * 0.4, cy - r * 0.45, r * 0.18, 0, 7); g.arc(cx + r * 0.35, cy - r * 0.3, r * 0.14, 0, 7); g.fill();
+      }
+    } else {               // お花ばたけ
+      if (rnd() < 0.2) clover();
+      const n = 1 + (rnd() * 2.6 | 0);
+      for (let i = 0; i < n; i++) flower(['#ff8fb8', '#fffdf0', '#ffe27a', '#c59bff', '#ff9d6b']);
+    }
+  }
+
+  function buildLayer() {
+    layer = document.createElement('canvas'); layer.width = cv.width; layer.height = cv.height;
+    const g = layer.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const bw = Maze.W * T, bh = Maze.H * T, rnd = rng(7 + Maze.stage * 101);
+    // ボードの落ち影
+    g.save(); g.shadowColor = 'rgba(0,20,5,.5)'; g.shadowBlur = 22; g.shadowOffsetY = 10;
+    g.beginPath(); rrect(g, ox, oy - D * T, bw, bh + D * T, T * 0.36); g.fillStyle = '#6b3d17'; g.fill(); g.restore();
+    g.save(); g.beginPath(); rrect(g, ox, oy - D * T, bw, bh + D * T, T * 0.36); g.clip();
+    // 草地
+    const gr = g.createLinearGradient(0, oy, 0, oy + bh);
+    gr.addColorStop(0, '#a6dc72'); gr.addColorStop(1, '#7fc458');
+    g.fillStyle = gr; g.fillRect(ox, oy - D * T, bw, bh + D * T);
+    // 木漏れ日
+    for (let i = 0; i < 9; i++) {
+      const x = ox + rnd() * bw, y = oy + rnd() * bh, r = T * (1.2 + rnd() * 1.8);
+      const lg = g.createRadialGradient(x, y, 0, x, y, r);
+      lg.addColorStop(0, 'rgba(255,255,200,.22)'); lg.addColorStop(1, 'rgba(255,255,200,0)');
+      g.fillStyle = lg; g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    // エリアの地面の色（ふちをぼかして重ねる）
+    for (let y = 0; y < Maze.H; y++) for (let x = 0; x < Maze.W; x++) {
+      const th = THEMES[Maze.zoneAt(x, y)]; if (!th.floor) continue;
+      const cx = ox + (x + 0.5) * T, cy = oy + (y + 0.5) * T, r = T * 1.0;
+      const rg = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+      rg.addColorStop(0, th.floor); rg.addColorStop(0.55, th.floor + 'd0'); rg.addColorStop(1, th.floor + '00');
+      g.fillStyle = rg; g.fillRect(cx - r, cy - r, r * 2, r * 2);
+    }
+    // 草の葉
+    g.lineCap = 'round';
+    for (let i = 0; i < Maze.W * Maze.H * 9; i++) {
+      const x = ox + rnd() * bw, y = oy + rnd() * bh, l = T * (0.08 + rnd() * 0.12), a = -Math.PI / 2 + (rnd() - 0.5) * 0.9;
+      if (Maze.zoneAt(Math.floor((x - ox) / T), Math.floor((y - oy) / T)) === 1 && rnd() < 0.7) continue;   // 石ころエリアは草少なめ
+      g.strokeStyle = rnd() < 0.5 ? 'rgba(60,130,40,.45)' : 'rgba(210,245,160,.55)';
+      g.lineWidth = Math.max(1, T * 0.035);
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+    }
+    // エリアごとの飾り（通路マスだけ）
+    for (let y = 0; y < Maze.H; y++) for (let x = 0; x < Maze.W; x++) {
+      if (Maze.isWall(x, y)) continue;
+      floorDecor(g, Maze.zoneAt(x, y), x, y, rnd);
+    }
+    // スタート台（平たい石と旗）
+    const s = Maze.start, sx = ox + (s.x + 0.5) * T, sy = oy + (s.y + 0.5) * T;
+    g.fillStyle = 'rgba(40,60,20,.25)'; g.beginPath(); g.ellipse(sx + T * 0.04, sy + T * 0.08, T * 0.4, T * 0.32, 0, 0, 7); g.fill();
+    g.fillStyle = '#ece4d2'; g.beginPath(); g.ellipse(sx, sy, T * 0.4, T * 0.32, 0, 0, 7); g.fill();
+    g.strokeStyle = '#c9bda2'; g.lineWidth = T * 0.04; g.stroke();
+    // 壁：影 → 側面 → 上面
+    g.save(); g.shadowColor = 'rgba(20,50,10,.45)'; g.shadowBlur = T * 0.25; g.shadowOffsetX = T * 0.05; g.shadowOffsetY = T * 0.12;
+    wallPath(g, 0); g.fillStyle = '#5a3a20'; g.fill(); g.restore();
+    // 素材ごとに 側面 → 上面 → 模様
+    MATERIALS.forEach((M_, mi) => {
+      wallPath(g, 0, mi); g.fillStyle = M_.side; g.fill();
+      const tg = g.createLinearGradient(0, oy, 0, oy + bh);
+      tg.addColorStop(0, M_.top[0]); tg.addColorStop(1, M_.top[1]);
+      wallPath(g, -D * T, mi); g.fillStyle = tg; g.fill();
+      g.save(); wallPath(g, -D * T, mi); g.clip();
+      for (let y = 0; y < Maze.H; y++) for (let x = 0; x < Maze.W; x++) {
+        if (!Maze.isWall(x, y) || Maze.matAt(x, y) !== mi) continue;
+        const X = ox + x * T, Y = oy + (y - D) * T;
+        wallDetail(g, mi, X, Y, rnd, x, y);
+        if (!Maze.isWall(x, y - 1)) { g.fillStyle = 'rgba(255,248,225,.55)'; g.fillRect(X, Y, T, Math.max(1.5, T * 0.05)); }
+      }
+      g.restore();
+    });
+    g.restore();
+  }
+
+  function resize() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    W = w; H = h;
+    T = Math.floor(Math.min(w / Maze.W, (h - 8) / (Maze.H + D)));
+    ox = Math.round((w - Maze.W * T) / 2); oy = Math.round((h - Maze.H * T) / 2 + D * T / 2);
+    buildLayer();
+  }
+  new ResizeObserver(resize).observe(stage);
+
+  function toTile(clientX, clientY) {
+    const r = cv.getBoundingClientRect();
+    return { x: (clientX - r.left - ox) / T, y: (clientY - r.top - oy) / T, T };
+  }
+
+  function drawGoal(t) {
+    const g = Maze.goal, gx = ox + (g.x + 0.5) * T, gy = oy + (g.y + 0.5) * T, p = 0.5 + 0.5 * Math.sin(t * 3);
+    const r = T * (0.95 + 0.15 * p), rg = ctx.createRadialGradient(gx, gy, 0, gx, gy, r);
+    rg.addColorStop(0, 'rgba(255,236,130,.85)'); rg.addColorStop(0.6, 'rgba(255,214,90,.35)'); rg.addColorStop(1, 'rgba(255,214,90,0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(gx, gy, r, 0, 7); ctx.fill();
+    if (imgReady('goal')) { ctx.drawImage(IMG.goal, gx - T * 0.5, gy - T * 0.5, T, T); }
+    else {
+      // 落ち葉のおうち
+      ctx.fillStyle = 'rgba(60,35,15,.7)'; ctx.beginPath(); ctx.ellipse(gx + T * 0.06, gy + T * 0.16, T * 0.24, T * 0.12, 0, 0, 7); ctx.fill();
+      ctx.save(); ctx.translate(gx, gy - T * 0.02); ctx.rotate(-0.55 + Math.sin(t * 2) * 0.06);
+      ctx.shadowColor = 'rgba(30,60,10,.4)'; ctx.shadowBlur = T * 0.15; ctx.shadowOffsetY = T * 0.06;
+      const L = T * 0.48, lg = ctx.createLinearGradient(0, -L * 0.5, 0, L * 0.5);
+      lg.addColorStop(0, '#ffb14a'); lg.addColorStop(1, '#e6582a');
+      ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(-L, 0); ctx.quadraticCurveTo(0, -L * 0.95, L, 0); ctx.quadraticCurveTo(0, L * 0.95, -L, 0); ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.strokeStyle = 'rgba(255,240,200,.75)'; ctx.lineWidth = Math.max(1, T * 0.035);
+      ctx.beginPath(); ctx.moveTo(-L * 0.95, 0); ctx.lineTo(L * 0.9, 0);
+      for (let i = -1; i <= 1; i++) { const x = i * L * 0.4; ctx.moveTo(x, 0); ctx.lineTo(x + L * 0.25, -L * 0.3); ctx.moveTo(x, 0); ctx.lineTo(x + L * 0.25, L * 0.3); }
+      ctx.stroke(); ctx.restore();
+    }
+    // きらきら
+    for (let i = 0; i < 4; i++) {
+      const a = t * 1.3 + i * Math.PI / 2, rr = T * 0.62, x = gx + Math.cos(a) * rr, y = gy + Math.sin(a) * rr * 0.8, s = T * (0.07 + 0.04 * Math.sin(t * 5 + i));
+      ctx.fillStyle = '#fffbe0'; ctx.beginPath();
+      ctx.moveTo(x, y - s * 2); ctx.quadraticCurveTo(x, y, x + s * 2, y); ctx.quadraticCurveTo(x, y, x, y + s * 2); ctx.quadraticCurveTo(x, y, x - s * 2, y); ctx.quadraticCurveTo(x, y, x, y - s * 2); ctx.fill();
+    }
+    // ゆれる矢印
+    const ay = gy - T * (0.95 + 0.12 * Math.sin(t * 4)), aw = T * 0.26;
+    ctx.fillStyle = '#ffd23a'; ctx.strokeStyle = '#fff'; ctx.lineWidth = T * 0.06; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(gx - aw, ay - aw * 0.6); ctx.lineTo(gx + aw, ay - aw * 0.6); ctx.lineTo(gx, ay + aw * 0.7); ctx.closePath(); ctx.stroke(); ctx.fill();
+  }
+
+  function drawWalker(b, a, moving) {
+    const c = b.curl, L = lerp(0.8, 0.64, c) * T, Wd = lerp(0.52, 0.64, c) * T;
+    ctx.save(); ctx.translate(ox + b.x * T, oy + b.y * T); ctx.rotate(b.angle); ctx.globalAlpha = a;
+    ctx.fillStyle = 'rgba(20,45,10,.28)'; ctx.beginPath(); ctx.ellipse(T * 0.05, T * 0.08, L / 2, Wd / 2, 0, 0, 7); ctx.fill();
+    if (imgReady('bugWalk')) { ctx.drawImage(IMG.bugWalk, -L / 2, -Wd / 2, L, Wd); ctx.restore(); return; }
+    const legA = clamp(1 - c * 1.7, 0, 1);
+    ctx.lineCap = 'round';
+    if (legA > 0) {
+      ctx.strokeStyle = `rgba(48,52,62,${legA})`; ctx.lineWidth = T * 0.04;
+      ctx.beginPath();
+      for (let i = 0; i < 7; i++) {
+        const lx = -L * 0.32 + i * (L * 0.64 / 6), sw = moving ? Math.sin(b.walkT * 18 + i * 0.9) * 0.4 : 0;
+        for (const s of [-1, 1]) { ctx.moveTo(lx, s * Wd * 0.36); ctx.lineTo(lx + Math.sin(sw) * T * 0.09, s * (Wd * 0.5 + T * 0.09)); }
+      }
+      ctx.stroke();
+    }
+    const an = 1 - c;
+    if (an > 0.02) {
+      ctx.strokeStyle = '#363b46'; ctx.lineWidth = T * 0.035;
+      ctx.beginPath();
+      for (const s of [-1, 1]) {
+        const wig = Math.sin(b.walkT * 7 + s) * 0.08;
+        ctx.moveTo(L * 0.42, s * Wd * 0.12);
+        ctx.quadraticCurveTo(L * 0.5 + T * 0.16 * an, s * (Wd * 0.18 + T * 0.04), L * 0.5 + T * 0.24 * an, s * (Wd * 0.18 + T * (0.16 + wig) * an));
+      }
+      ctx.stroke();
+    }
+    const bg = ctx.createLinearGradient(0, -Wd / 2, 0, Wd / 2);
+    bg.addColorStop(0, '#a7b1c3'); bg.addColorStop(0.45, '#6f7a8d'); bg.addColorStop(1, '#434c5d');
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.ellipse(0, 0, L / 2, Wd / 2, 0, 0, 7); ctx.fill();
+    ctx.save(); ctx.clip();
+    ctx.strokeStyle = 'rgba(32,37,50,.45)'; ctx.lineWidth = T * 0.028; ctx.beginPath();
+    for (let k = 1; k < 7; k++) { const sx = -L / 2 + k * L / 7; ctx.moveTo(sx - T * 0.04, -Wd / 2); ctx.quadraticCurveTo(sx + T * 0.05, 0, sx - T * 0.04, Wd / 2); }
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(240,232,200,.35)';
+    for (let k = 1; k < 7; k++) { const sx = -L / 2 + (k - 0.5) * L / 7; for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(sx, s * Wd * 0.24, T * 0.022, 0, 7); ctx.fill(); } }
+    ctx.fillStyle = 'rgba(255,255,255,.24)'; ctx.beginPath(); ctx.ellipse(-L * 0.04, -Wd * 0.22, L * 0.36, Wd * 0.11, 0, 0, 7); ctx.fill();
+    ctx.restore();
+    const hr = Wd * 0.3 * (1 - c * 0.5), hx = L / 2 - Wd * 0.18;
+    ctx.fillStyle = '#3e4656'; ctx.beginPath(); ctx.arc(hx, 0, hr, 0, 7); ctx.fill();
+    if (c < 0.6) {
+      for (const s of [-1, 1]) {
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(hx + hr * 0.3, s * hr * 0.45, hr * 0.34, 0, 7); ctx.fill();
+        ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(hx + hr * 0.42, s * hr * 0.45, hr * 0.18, 0, 7); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawBall(b, a, stillRatio) {
+    const R = CONFIG.ballRadius * T, x = ox + b.x * T, y = oy + b.y * T;
+    ctx.save(); ctx.globalAlpha = a;
+    ctx.fillStyle = 'rgba(20,45,10,.32)'; ctx.beginPath(); ctx.ellipse(x + T * 0.06, y + T * 0.13, R, R * 0.72, 0, 0, 7); ctx.fill();
+    ctx.translate(x, y);
+    if (imgReady('bugBall')) { ctx.rotate(b.rollDist / CONFIG.ballRadius); ctx.drawImage(IMG.bugBall, -R, -R, R * 2, R * 2); ctx.restore(); return; }
+    const rg = ctx.createRadialGradient(-R * 0.35, -R * 0.4, R * 0.08, 0, 0, R * 1.15);
+    rg.addColorStop(0, '#cbd3e0'); rg.addColorStop(0.5, '#717c90'); rg.addColorStop(1, '#353d4c');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill();
+    ctx.save(); ctx.clip(); ctx.rotate(b.rollAng);
+    const sp = R * 0.36, off = ((b.rollDist * T * 0.9) % sp + sp) % sp;
+    for (let u = -R - sp + off; u < R + sp; u += sp) {
+      const k = Math.abs(u) / R; if (k >= 1) continue;
+      const hh = Math.sqrt(1 - k * k) * R;
+      ctx.strokeStyle = `rgba(28,33,46,${0.55 * (1 - k * 0.7)})`; ctx.lineWidth = T * 0.03 * (1 - k * 0.5);
+      ctx.beginPath(); ctx.moveTo(u, -hh); ctx.quadraticCurveTo(u - (u / R) * R * 0.25 + R * 0.12, 0, u, hh); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(-R * 0.36, -R * 0.42, R * 0.28, R * 0.16, -0.6, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(25,30,40,.55)'; ctx.lineWidth = T * 0.025; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.stroke();
+    if (stillRatio > 0) {   // 丸まり解除までのタイマー
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = T * 0.07; ctx.beginPath(); ctx.arc(0, 0, R + T * 0.14, 0, 7); ctx.stroke();
+      ctx.strokeStyle = '#fff6c8'; ctx.beginPath(); ctx.arc(0, 0, R + T * 0.14, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * stillRatio); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* ---- スプライト描画 ---- */
+  function frame(n, x, y, ax, ay, k, rot, flip, alpha) {
+    const r = SPR.R[n]; if (!r || alpha <= 0) return;
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y);
+    if (rot) ctx.rotate(rot); if (flip) ctx.scale(-1, 1);
+    ctx.drawImage(SPR.img, r[0], r[1], r[2], r[3], -ax * k, -ay * k, r[2] * k, r[3] * k);
+    ctx.restore();
+  }
+  function shadowAt(x, y, rx, ry) {
+    if (liftNow > 0.02) return;
+    ctx.fillStyle = 'rgba(20,45,10,.3)'; ctx.beginPath(); ctx.ellipse(x + T * 0.05, y + T * 0.1, rx, ry, 0, 0, 7); ctx.fill();
+  }
+  function walkerSprite(b, x, y, k, alpha, moving) {
+    const fi = moving ? Math.floor(b.walkT * 13) % 8 : 0;
+    ctx.save(); ctx.globalAlpha = alpha * 0.9;
+    ctx.translate(x, y); ctx.rotate(b.angle);
+    ctx.fillStyle = 'rgba(20,45,10,.3)'; ctx.beginPath(); ctx.ellipse(T * 0.04, T * 0.07, T * 0.38, T * 0.24, 0, 0, 7); ctx.fill();
+    ctx.restore();
+    frame('walk' + fi, x, y, SPR.A.walk[0], SPR.A.walk[1], k, b.angle + Math.PI / 2, false, alpha);
+  }
+  function ballSprite(b, x, y, stillRatio) {
+    const R = CONFIG.ballRadius * T, B = SPR.BALL, r = SPR.R[B.f], k2 = R / B.r;
+    shadowAt(x, y, R, R * 0.7);
+    ctx.save(); ctx.translate(x, y);
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.clip();
+    ctx.save(); ctx.rotate(b.spin);
+    ctx.drawImage(SPR.img, r[0], r[1], r[2], r[3], -B.cx * k2, -B.cy * k2, r[2] * k2, r[3] * k2);
+    ctx.restore();
+    // 光源は固定（回転しても光が動かないように）
+    const lg = ctx.createRadialGradient(-R * 0.4, -R * 0.45, 0, -R * 0.1, -R * 0.1, R * 1.25);
+    lg.addColorStop(0, 'rgba(255,255,255,.45)'); lg.addColorStop(0.35, 'rgba(255,255,255,.05)'); lg.addColorStop(0.75, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(10,15,25,.45)');
+    ctx.fillStyle = lg; ctx.fillRect(-R, -R, R * 2, R * 2);
+    ctx.restore();
+    if (stillRatio > 0) {
+      ctx.save(); ctx.translate(x, y); ctx.lineCap = 'round'; ctx.lineWidth = T * 0.07;
+      ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.arc(0, 0, R + T * 0.14, 0, 7); ctx.stroke();
+      ctx.strokeStyle = '#fff6c8'; ctx.beginPath(); ctx.arc(0, 0, R + T * 0.14, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * stillRatio); ctx.stroke();
+      ctx.restore();
+    }
+  }
+  let liftNow = 0;
+  function bugSprite(G) {
+    const b = G.bug, L = Math.max(0, b.lift || 0), x = ox + b.x * T, y = oy + b.y * T;
+    liftNow = L;
+    if (L < 0.02) { bugSpriteInner(G); return; }
+    // 地面の影は大きく薄く、本体は浮いて少し大きく
+    const m = Math.min(1, L);
+    ctx.fillStyle = `rgba(20,45,10,${0.32 - 0.14 * m})`;
+    ctx.beginPath(); ctx.ellipse(x + T * (0.05 + 0.1 * L), y + T * (0.12 + 0.08 * L), T * 0.32 * (1 + 0.35 * m), T * 0.22 * (1 + 0.35 * m), 0, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(x, y - L * T * 0.45); const sc = 1 + 0.22 * m; ctx.scale(sc, sc); ctx.translate(-x, -y);
+    bugSpriteInner(G);
+    ctx.restore();
+  }
+  function bugSpriteInner(G) {
+    const b = G.bug, x = ox + b.x * T, y = oy + b.y * T, k = T / 100;
+    const faceRight = Math.cos(b.angle) > 0.01;
+    const moving = G.state === 'WALKING' || G.state === 'GOAL' || !G.started;
+    if (G.state === 'ROLLING' && G.phase === 'curling') {
+      const p = clamp(b.animT / CONFIG.curlDur, 0, 1), fi = Math.min(4, Math.floor(p * 5));
+      if (fi === 4) { ballSprite(b, x, y, 0); return; }
+      const a = p < 0.18 ? p / 0.18 : 1;
+      if (a < 1) walkerSprite(b, x, y, k, 1 - a, false);
+      shadowAt(x, y, T * 0.36, T * 0.2);
+      frame('curl' + fi, x, y, SPR.A.curl[0], SPR.A.curl[1], k, 0, faceRight, a);
+    } else if (G.state === 'ROLLING' && G.phase === 'rolling') {
+      const sr = b.stillT > 0.4 ? b.stillT / CONFIG.stopUnrollSec : 0;
+      ballSprite(b, x, y, sr);
+    } else if ((G.state === 'ROLLING' && G.phase === 'uncurling') || (G.state === 'GOAL' && b.curl > 0.02)) {
+      const p = G.state === 'GOAL' ? 1 - b.curl : clamp(b.animT / CONFIG.uncurlDur, 0, 1);
+      const fi = Math.min(4, Math.floor(p * 5)), a2 = p > 0.82 ? (p - 0.82) / 0.18 : 0;
+      shadowAt(x, y, T * 0.36, T * 0.2);
+      frame('unroll' + fi, x, y, SPR.A.unroll[0], SPR.A.unroll[1], k, 0, faceRight, 1 - a2);
+      if (a2 > 0) walkerSprite(b, x, y, k, a2, false);
+    } else {
+      walkerSprite(b, x, y, k, 1, moving);
+    }
+  }
+
+  function draw(G) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    if (layer) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(layer, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    drawGoal(G.time);
+    const b = G.bug;
+    if (G.state === 'WALKING' && G.started && !G.hasCurled) {  // タッチをうながす波紋
+      const p = (G.time % 1.4) / 1.4;
+      ctx.strokeStyle = `rgba(255,170,60,${1 - p})`; ctx.lineWidth = T * 0.07;
+      ctx.beginPath(); ctx.arc(ox + b.x * T, oy + b.y * T, T * (0.4 + p * 0.5), 0, 7); ctx.stroke();
+    }
+    if (SPR.ok) bugSprite(G);
+    else {   // 素材読み込み前の仮描画
+      const moving = G.state === 'WALKING' || G.state === 'GOAL' || !G.started;
+      const ballA = smooth(0.7, 1, b.curl);
+      if (ballA < 1) drawWalker(b, 1 - ballA, moving);
+      if (ballA > 0) {
+        const sr = (G.state === 'ROLLING' && G.phase === 'rolling' && b.stillT > 0.4) ? b.stillT / CONFIG.stopUnrollSec : 0;
+        drawBall(b, ballA, sr);
+      }
+    }
+    if (G.pressRatio > 0 && G.state === 'ROLLING') {   // 長押し中：輪がたまる
+      const bx = ox + b.x * T, by = oy + b.y * T, R0 = T * 0.55;
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = T * 0.09;
+      ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(bx, by, R0, 0, 7); ctx.stroke();
+      ctx.strokeStyle = '#ffcf4a'; ctx.beginPath(); ctx.arc(bx, by, R0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * G.pressRatio); ctx.stroke();
+      ctx.restore();
+    }
+    if (G.swipe && G.swipe.swiping && G.state === 'ROLLING') {   // スワイプの軌跡
+      const pts = G.swipe.pts, now = performance.now();
+      ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (let i = 1; i < pts.length; i++) {
+        const age = (now - pts[i].t) / 260; if (age > 1) continue;
+        ctx.strokeStyle = `rgba(255,250,220,${0.85 * (1 - age)})`; ctx.lineWidth = T * 0.16 * (1 - age * 0.6);
+        ctx.beginPath(); ctx.moveTo(ox + pts[i - 1].x * T, oy + pts[i - 1].y * T); ctx.lineTo(ox + pts[i].x * T, oy + pts[i].y * T); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (G.carry && G.state === 'ROLLING') {   // つまんでいる指
+      const fx = ox + G.carry.x * T, fy = oy + G.carry.y * T - (b.lift || 0) * T * 0.45;
+      ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = T * 0.06; ctx.setLineDash([T * 0.12, T * 0.1]);
+      ctx.lineDashOffset = -G.time * T * 0.6;
+      ctx.beginPath(); ctx.arc(fx, fy, T * 0.55, 0, 7); ctx.stroke(); ctx.restore();
+    }
+    if (G.drag && G.state === 'ROLLING') {   // ドラッグのひも
+      const bx = ox + b.x * T, by = oy + b.y * T, fx = ox + G.drag.x * T, fy = oy + G.drag.y * T;
+      ctx.save(); ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(255,250,225,.9)'; ctx.lineWidth = T * 0.09; ctx.setLineDash([T * 0.05, T * 0.2]);
+      ctx.lineDashOffset = -G.time * T; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(fx, fy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(255,170,60,.35)'; ctx.strokeStyle = '#fff'; ctx.lineWidth = T * 0.07;
+      ctx.beginPath(); ctx.arc(fx, fy, T * (0.42 + 0.05 * Math.sin(G.time * 8)), 0, 7); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    for (const p of G.particles) {
+      const x = ox + p.x * T, y = oy + p.y * T, f = 1 - p.life / p.max;
+      if (p.t === 'dust') { ctx.fillStyle = `rgba(255,248,215,${0.8 * f})`; ctx.beginPath(); ctx.arc(x, y, p.r * T * (1.5 - f * 0.5), 0, 7); ctx.fill(); }
+      else { ctx.save(); ctx.translate(x, y); ctx.rotate(p.rot); ctx.globalAlpha = Math.min(1, f * 2); ctx.fillStyle = p.c; ctx.fillRect(-p.r * T, -p.r * T * 0.5, p.r * T * 2, p.r * T); ctx.restore(); }
+    }
+  }
+
+  return { draw, toTile, resize, rebuild: resize };
+})();
+
+/* =========================================================
+   ダンゴムシ視点（自作レイキャスター・外部ライブラリなし）
+   低解像度で床・壁を1ピクセルずつ描いてから拡大する
+   ========================================================= */
+const FPS = (() => {
+  const stage = document.getElementById('stage');
+  const cv3 = document.getElementById('cv3'), hud = document.getElementById('hud');
+  const g3 = cv3.getContext('2d'), gh = hud.getContext('2d');
+  const low = document.createElement('canvas'), gl = low.getContext('2d');
+  let SW = 0, SH = 0, dpr = 1, LW = 0, LH = 0, img = null, buf = null, zbuf = null, wtop = null;
+  let builtStage = -1, wallGrid = null, mini = null, miniM = 1;
+  let camYaw = 0, camX = 1.5, camY = 1.5;
+  const TS = 128, TM = TS - 1;
+  const FOG = [226, 244, 222], SKY_TOP = [126, 196, 240];
+
+  /* ---- テクスチャ生成 ---- */
+  function makeTex(draw, soft) {
+    const c = document.createElement('canvas'); c.width = c.height = TS;
+    const g = c.getContext('2d'); g.scale(TS / 64, TS / 64); draw(g);
+    if (soft) { const c2 = document.createElement('canvas'); c2.width = c2.height = TS; const g2 = c2.getContext('2d'); g2.filter = 'blur(' + soft + 'px)'; for (const ox of [-TS, 0, TS]) for (const oy of [-TS, 0, TS]) g2.drawImage(c, ox, oy); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c2, 0, 0); }
+    const d = g.getImageData(0, 0, TS, TS).data, n = TS * TS;
+    const t = { r: new Uint8Array(n), g: new Uint8Array(n), b: new Uint8Array(n) };
+    for (let i = 0; i < n; i++) { t.r[i] = d[i * 4]; t.g[i] = d[i * 4 + 1]; t.b[i] = d[i * 4 + 2]; }
+    return t;
+  }
+  const WOOD = makeTex(g => {
+    const gr = g.createLinearGradient(0, 0, 0, 64);
+    gr.addColorStop(0, '#ffe1a0'); gr.addColorStop(0.06, '#f2c27a'); gr.addColorStop(0.75, '#dc9f57'); gr.addColorStop(1, '#8e5527');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    g.strokeStyle = 'rgba(130,70,25,.32)'; g.lineWidth = 1;
+    for (let i = 0; i < 16; i++) {
+      const x = Math.random() * 64; g.beginPath(); g.moveTo(x, 0);
+      g.bezierCurveTo(x + (Math.random() - 0.5) * 8, 19, x + (Math.random() - 0.5) * 8, 45, x + (Math.random() - 0.5) * 4, 64); g.stroke();
+    }
+    g.fillStyle = 'rgba(110,60,20,.55)'; g.fillRect(0, 0, 1, 64); g.fillRect(32, 0, 1, 64);
+    g.fillStyle = 'rgba(255,240,200,.35)'; g.fillRect(1, 0, 1, 64); g.fillRect(33, 0, 1, 64);
+    g.fillStyle = 'rgba(120,65,25,.45)'; g.beginPath(); g.ellipse(48, 30, 4, 6, 0, 0, 7); g.fill();
+  });
+  const GRASS = makeTex(g => {
+    g.fillStyle = '#8ccd5e'; g.fillRect(0, 0, 64, 64);
+    for (let i = 0; i < 1400; i++) {
+      g.fillStyle = Math.random() < 0.5 ? 'rgba(70,140,45,.45)' : 'rgba(200,240,150,.4)';
+      g.fillRect(Math.random() * 64, Math.random() * 64, 0.6, 0.8 + Math.random() * 1.6);
+    }
+    g.strokeStyle = 'rgba(60,130,40,.55)'; g.lineWidth = 0.6;
+    for (let i = 0; i < 70; i++) { const x = Math.random() * 64, y = Math.random() * 64; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - 0.5) * 4, y - 4); g.stroke(); }
+    g.fillStyle = 'rgba(70,150,55,.9)';
+    for (const [cx, cy] of [[14, 18], [44, 46]]) for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(cx + Math.cos(k * 2.1) * 2.4, cy + Math.sin(k * 2.1) * 2.4, 2.4, 0, 7); g.fill(); }
+    g.fillStyle = '#fffbe6'; g.beginPath(); g.arc(50, 12, 1.6, 0, 7); g.fill();
+    g.fillStyle = '#ffd34a'; g.beginPath(); g.arc(20, 52, 1.4, 0, 7); g.fill();
+  }, 1.2);
+
+  // 壁の素材（MATERIALS と同じ順）
+  const LOG = makeTex(g => {
+    const gr = g.createLinearGradient(0, 0, 0, 64);
+    gr.addColorStop(0, '#9fc56a'); gr.addColorStop(0.1, '#7aa84a'); gr.addColorStop(0.16, '#a8743f'); gr.addColorStop(0.8, '#7d4f2a'); gr.addColorStop(1, '#3e2512');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    g.strokeStyle = 'rgba(50,28,12,.5)'; g.lineWidth = 1.2;
+    for (let i = 0; i < 9; i++) { const y = 14 + i * 5.6 + Math.random() * 2; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(20, y + 2, 44, y - 2, 64, y); g.stroke(); }
+    g.fillStyle = 'rgba(120,180,70,.9)'; for (let i = 0; i < 10; i++) { g.beginPath(); g.arc(Math.random() * 64, 8 + Math.random() * 6, 2 + Math.random() * 3, 0, 7); g.fill(); }
+    g.fillStyle = 'rgba(60,35,15,.6)'; g.beginPath(); g.ellipse(22, 38, 4, 3, 0, 0, 7); g.fill();
+  });
+  function stoneTex(moss) {
+    return makeTex(g => {
+      g.fillStyle = '#6f6a60'; g.fillRect(0, 0, 64, 64);
+      const rows = [[0, 14], [14, 30], [30, 47], [47, 64]];
+      rows.forEach(([y0, y1], ri) => {
+        let x = -(ri % 2) * 8;
+        while (x < 64) {
+          const w = 13 + Math.random() * 9, c = 175 + Math.random() * 40 | 0;
+          g.fillStyle = `rgb(${c},${c - 4},${c - 12})`;
+          g.beginPath(); g.ellipse(x + w / 2, (y0 + y1) / 2, w / 2 - 1, (y1 - y0) / 2 - 1, 0, 0, 7); g.fill();
+          g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.ellipse(x + w / 2 - 2, (y0 + y1) / 2 - 3, w / 4, 2.4, 0, 0, 7); g.fill();
+          x += w;
+        }
+      });
+      const sh = g.createLinearGradient(0, 40, 0, 64); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(30,25,15,.45)');
+      g.fillStyle = sh; g.fillRect(0, 0, 64, 64);
+      if (moss) {
+        g.fillStyle = 'rgba(100,155,55,.92)';
+        for (let i = 0; i < 16; i++) { g.beginPath(); g.arc(Math.random() * 64, Math.random() < 0.6 ? Math.random() * 14 : Math.random() * 64, 3 + Math.random() * 5, 0, 7); g.fill(); }
+        g.fillStyle = 'rgba(170,215,110,.7)';
+        for (let i = 0; i < 12; i++) { g.beginPath(); g.arc(Math.random() * 64, Math.random() * 20, 1.5, 0, 7); g.fill(); }
+      }
+    });
+  }
+  const STONE = stoneTex(false), MOSS = stoneTex(true);
+  const BRICK = makeTex(g => {
+    g.fillStyle = '#efd6c0'; g.fillRect(0, 0, 64, 64);
+    for (let r = 0; r < 8; r++) {
+      const off = (r % 2) * 8;
+      for (let x = -off; x < 64; x += 16) {
+        const c = Math.random(); g.fillStyle = c < 0.3 ? '#c45a32' : c < 0.7 ? '#d46a3e' : '#e07b4c';
+        g.fillRect(x + 1, r * 8 + 1, 14, 6);
+      }
+    }
+    const sh = g.createLinearGradient(0, 0, 0, 64); sh.addColorStop(0, 'rgba(255,240,220,.25)'); sh.addColorStop(0.7, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(60,20,5,.4)');
+    g.fillStyle = sh; g.fillRect(0, 0, 64, 64);
+  });
+  const WALLTEX = [WOOD, LOG, STONE, MOSS, BRICK];
+  // 床（THEMES と同じ順）
+  const SOIL = makeTex(g => {
+    g.fillStyle = '#cdb68a'; g.fillRect(0, 0, 64, 64);
+    for (let i = 0; i < 900; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(150,120,80,.4)' : 'rgba(240,225,190,.4)'; g.fillRect(Math.random() * 64, Math.random() * 64, 0.8, 0.8); }
+    for (let i = 0; i < 14; i++) {
+      const x = Math.random() * 64, y = Math.random() * 64, r = 1.5 + Math.random() * 3, c = 160 + Math.random() * 50 | 0;
+      g.fillStyle = 'rgba(80,65,40,.3)'; g.beginPath(); g.ellipse(x + 0.8, y + 0.8, r, r * 0.7, 0, 0, 7); g.fill();
+      g.fillStyle = `rgb(${c},${c - 5},${c - 15})`; g.beginPath(); g.ellipse(x, y, r, r * 0.7, 0, 0, 7); g.fill();
+    }
+    g.strokeStyle = 'rgba(110,150,60,.6)'; g.lineWidth = 0.6;
+    for (let i = 0; i < 18; i++) { const x = Math.random() * 64, y = Math.random() * 64; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 1, y - 3); g.stroke(); }
+  }, 0.6);
+  const LEAFY = makeTex(g => {
+    g.fillStyle = '#679f45'; g.fillRect(0, 0, 64, 64);
+    for (let i = 0; i < 900; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(50,100,35,.45)' : 'rgba(170,210,120,.35)'; g.fillRect(Math.random() * 64, Math.random() * 64, 0.6, 1.4); }
+    for (let i = 0; i < 9; i++) {
+      g.save(); g.translate(Math.random() * 64, Math.random() * 64); g.rotate(Math.random() * 6.28);
+      g.fillStyle = ['#e2873a', '#c9582a', '#e8b84a', '#a8642c'][i % 4];
+      g.beginPath(); g.moveTo(-6, 0); g.quadraticCurveTo(0, -4, 6, 0); g.quadraticCurveTo(0, 4, -6, 0); g.fill(); g.restore();
+    }
+  }, 0.7);
+  const MEADOW = makeTex(g => {
+    g.fillStyle = '#9cd864'; g.fillRect(0, 0, 64, 64);
+    for (let i = 0; i < 900; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(80,150,50,.4)' : 'rgba(220,250,170,.4)'; g.fillRect(Math.random() * 64, Math.random() * 64, 0.6, 1.4); }
+    const cols = ['#ff8fb8', '#fffdf0', '#ffe27a', '#c59bff', '#ff9d6b'];
+    for (let i = 0; i < 12; i++) {
+      const x = Math.random() * 64, y = Math.random() * 64; g.fillStyle = cols[i % cols.length];
+      for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(x + Math.cos(k * 1.256) * 1.8, y + Math.sin(k * 1.256) * 1.8, 1.4, 0, 7); g.fill(); }
+      g.fillStyle = '#f2a01e'; g.beginPath(); g.arc(x, y, 1, 0, 7); g.fill();
+    }
+  }, 0.8);
+  const FLOORTEX = [GRASS, SOIL, LEAFY, MEADOW];
+
+  /* ---- スプライト画像 ---- */
+  function sprCanvas(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; }
+  const GLOW = sprCanvas(64, 64, (g, w, h) => {
+    const rg = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    rg.addColorStop(0, 'rgba(255,245,170,.95)'); rg.addColorStop(0.45, 'rgba(255,215,90,.45)'); rg.addColorStop(1, 'rgba(255,210,80,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, w, h);
+  });
+  const LEAF = sprCanvas(128, 96, (g, w, h) => {
+    g.fillStyle = 'rgba(55,32,12,.75)'; g.beginPath(); g.ellipse(w / 2, h - 10, w * 0.32, 9, 0, 0, 7); g.fill();
+    g.translate(w / 2, h * 0.5); g.rotate(-0.35);
+    const L = w * 0.46, lg = g.createLinearGradient(0, -L * 0.5, 0, L * 0.5);
+    lg.addColorStop(0, '#ffbe55'); lg.addColorStop(1, '#e2552a');
+    g.fillStyle = lg; g.beginPath(); g.moveTo(-L, 0); g.quadraticCurveTo(0, -L * 0.85, L, 0); g.quadraticCurveTo(0, L * 0.85, -L, 0); g.fill();
+    g.strokeStyle = 'rgba(255,240,200,.8)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(-L * 0.95, 0); g.lineTo(L * 0.9, 0);
+    for (let i = -1; i <= 1; i++) { const x = i * L * 0.4; g.moveTo(x, 0); g.lineTo(x + L * 0.25, -L * 0.28); g.moveTo(x, 0); g.lineTo(x + L * 0.25, L * 0.28); }
+    g.stroke();
+  });
+  const BEACON = sprCanvas(64, 64, (g, w, h) => {
+    g.fillStyle = '#ffd23a'; g.strokeStyle = '#fff'; g.lineWidth = 6; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(8, 12); g.lineTo(56, 12); g.lineTo(32, 54); g.closePath(); g.stroke(); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.moveTo(16, 16); g.lineTo(30, 16); g.lineTo(22, 30); g.closePath(); g.fill();
+  });
+
+  function resize() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return false;
+    if (w === SW && h === SH && img) return true;
+    SW = w; SH = h; dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    for (const c of [cv3, hud]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    LW = Math.round(clamp(w * 0.72, 180, 300)); LH = Math.round(LW * h / w);
+    low.width = LW; low.height = LH;
+    img = gl.createImageData(LW, LH); buf = new Uint32Array(img.data.buffer);
+    zbuf = new Float32Array(LW); wtop = new Float32Array(LW);
+    return true;
+  }
+
+  function buildMaze() {
+    builtStage = Maze.stage;
+    wallGrid = new Uint8Array(Maze.W * Maze.H);
+    for (let y = 0; y < Maze.H; y++) for (let x = 0; x < Maze.W; x++) wallGrid[y * Maze.W + x] = Maze.isWall(x, y) ? 1 : 0;
+    miniM = Math.max(3, Math.floor(Math.min(78 / Maze.W, 100 / Maze.H)));
+    mini = document.createElement('canvas'); mini.width = Maze.W * miniM; mini.height = Maze.H * miniM;
+    const g = mini.getContext('2d');
+    for (let y = 0; y < Maze.H; y++) for (let x = 0; x < Maze.W; x++) {
+      g.fillStyle = wallGrid[y * Maze.W + x] ? MATERIALS[Maze.matAt(x, y)].mini : THEMES[Maze.zoneAt(x, y)].mini;
+      g.fillRect(x * miniM, y * miniM, miniM, miniM);
+    }
+    camX = Maze.start.x + 0.5; camY = Maze.start.y + 0.5;
+  }
+  const W8 = (x, y) => (x < 0 || y < 0 || x >= Maze.W || y >= Maze.H) ? 1 : wallGrid[y * Maze.W + x];
+
+  /* ---- 3D シーン描画 ---- */
+  function renderScene(px, py, yaw, z, hor) {
+    const dirX = Math.cos(yaw), dirY = Math.sin(yaw);
+    const pl = Math.tan(CONFIG.fpsFovDeg * Math.PI / 360);
+    const plX = -dirY * pl, plY = dirX * pl, f = LW / (2 * pl);
+    // 空
+    const hz = Math.max(0, Math.min(LH, Math.ceil(hor)));
+    for (let y = 0; y < hz; y++) {
+      const t = clamp((hor - y) / (LH * 0.6), 0, 1);
+      const r = lerp(FOG[0], SKY_TOP[0], t) | 0, g = lerp(FOG[1], SKY_TOP[1], t) | 0, b = lerp(FOG[2], SKY_TOP[2], t) | 0;
+      buf.fill(0xff000000 | (b << 16) | (g << 8) | r, y * LW, y * LW + LW);
+    }
+    // 床（草地）
+    const r0x = dirX - plX, r0y = dirY - plY, r1x = dirX + plX, r1y = dirY + plY;
+    const MW = Maze.W, ZT = Maze.zoneT, MH = Maze.H;
+    for (let y = hz; y < LH; y++) {
+      const p = y - hor + 0.5, rd = z * f / p;
+      const sx = rd * (r1x - r0x) / LW, sy = rd * (r1y - r0y) / LW;
+      let fx = px + rd * r0x, fy = py + rd * r0y;
+      const fog = clamp((rd - 1.0) / 7.5, 0, 0.92), keep = 1 - fog;
+      const fr = FOG[0] * fog, fg = FOG[1] * fog, fb = FOG[2] * fog;
+      let o = y * LW;
+      for (let x = 0; x < LW; x++, o++, fx += sx, fy += sy) {
+        const cx = Math.floor(fx), cy = Math.floor(fy), ux = fx - cx, uy = fy - cy;
+        const ti = (((uy * TS) | 0) & TM) * TS + (((ux * TS) | 0) & TM);
+        const FT = FLOORTEX[(cx >= 0 && cy >= 0 && cx < MW && cy < MH) ? ZT[cy * MW + cx] : 0];
+        let sh = keep;
+        if (cx > 0 && cy > 0 && cx < MW - 1 && cy < Maze.H - 1) {   // 壁ぎわの陰
+          const base = cy * MW + cx;
+          if (ux < 0.18 && wallGrid[base - 1]) sh *= 0.62 + ux * 2.1;
+          else if (ux > 0.82 && wallGrid[base + 1]) sh *= 0.62 + (1 - ux) * 2.1;
+          if (uy < 0.18 && wallGrid[base - MW]) sh *= 0.62 + uy * 2.1;
+          else if (uy > 0.82 && wallGrid[base + MW]) sh *= 0.62 + (1 - uy) * 2.1;
+        }
+        buf[o] = 0xff000000 | ((FT.b[ti] * sh + fb) << 16) | ((FT.g[ti] * sh + fg) << 8) | (FT.r[ti] * sh + fr);
+      }
+    }
+    // 壁（DDA）
+    for (let x = 0; x < LW; x++) {
+      const cam = 2 * x / LW - 1, rdx = dirX + plX * cam, rdy = dirY + plY * cam;
+      let mx = Math.floor(px), my = Math.floor(py);
+      const ddx = Math.abs(1 / (rdx || 1e-9)), ddy = Math.abs(1 / (rdy || 1e-9));
+      let stx, sty, sdx, sdy, side = 0;
+      if (rdx < 0) { stx = -1; sdx = (px - mx) * ddx; } else { stx = 1; sdx = (mx + 1 - px) * ddx; }
+      if (rdy < 0) { sty = -1; sdy = (py - my) * ddy; } else { sty = 1; sdy = (my + 1 - py) * ddy; }
+      for (let i = 0; i < 80; i++) {
+        if (sdx < sdy) { sdx += ddx; mx += stx; side = 0; } else { sdy += ddy; my += sty; side = 1; }
+        if (W8(mx, my)) break;
+      }
+      const perp = Math.max(0.02, side === 0 ? sdx - ddx : sdy - ddy);
+      let wx = side === 0 ? py + perp * rdy : px + perp * rdx; wx -= Math.floor(wx);
+      const tx = (wx * TS) | 0, WT = WALLTEX[Maze.matAt(mx, my)], WR = WT.r, WG = WT.g, WB = WT.b;
+      const top = hor - (1 - z) * f / perp, bot = hor + z * f / perp, span = bot - top;
+      zbuf[x] = perp; wtop[x] = top;
+      const y0 = Math.max(0, Math.ceil(top)), y1 = Math.min(LH, Math.ceil(bot));
+      const fog = clamp((perp - 1.0) / 7.5, 0, 0.92), shade = (side ? 0.8 : 1) * (1 - fog);
+      const fr = FOG[0] * fog, fg = FOG[1] * fog, fb = FOG[2] * fog;
+      for (let y = y0, o = y0 * LW + x; y < y1; y++, o += LW) {
+        const ty = Math.min(TM, ((y - top) / span * TS) | 0), ti = ty * TS + tx;
+        buf[o] = 0xff000000 | ((WB[ti] * shade + fb) << 16) | ((WG[ti] * shade + fg) << 8) | (WR[ti] * shade + fr);
+      }
+    }
+    gl.putImageData(img, 0, 0);
+    return { dirX, dirY, plX, plY, f };
+  }
+
+  // ビルボード（壁の上に出る部分は壁より手前でなくても描く: above=true）
+  function billboard(cam, px, py, z, hor, im, wx, wy, z0, z1, width, above, comp, alpha) {
+    const sx = wx - px, sy = wy - py;
+    const inv = 1 / (cam.plX * cam.dirY - cam.dirX * cam.plY);
+    const tX = inv * (cam.dirY * sx - cam.dirX * sy), tY = inv * (-cam.plY * sx + cam.plX * sy);
+    if (tY <= 0.08) return;
+    const scr = (LW / 2) * (1 + tX / tY), sc = cam.f / tY;
+    const wpx = width * sc, top = hor - (z1 - z) * sc, bot = hor - (z0 - z) * sc, hpx = bot - top;
+    const x0 = scr - wpx / 2;
+    const fog = clamp((tY - 1.0) / 7.5, 0, 0.9);
+    gl.save(); gl.globalCompositeOperation = comp || 'source-over'; gl.globalAlpha = (alpha == null ? 1 : alpha) * (above ? 1 : 1 - fog * 0.8);
+    const c0 = Math.max(0, Math.floor(x0)), c1 = Math.min(LW - 1, Math.ceil(x0 + wpx));
+    for (let c = c0; c <= c1; c++) {
+      const u0 = (c - x0) / wpx * im.width; if (u0 < 0 || u0 >= im.width) continue;
+      const uw = Math.max(1, im.width / wpx);
+      if (tY < zbuf[c]) gl.drawImage(im, u0, 0, uw, im.height, c, top, 1, hpx);
+      else if (above && wtop[c] > top) {
+        const vb = Math.min(bot, wtop[c]), frac = (vb - top) / hpx;
+        if (frac > 0) gl.drawImage(im, u0, 0, uw, im.height * frac, c, top, 1, vb - top);
+      }
+    }
+    gl.restore();
+  }
+
+  /* ---- HUD（触角・殻・ミニマップ） ---- */
+  function drawHud(G, t) {
+    const b = G.bug, w = SW, h = SH, c = b.curl;
+    gh.setTransform(dpr, 0, 0, dpr, 0, 0); gh.clearRect(0, 0, w, h);
+    // 触角
+    const ext = 1 - c;
+    if (ext > 0.02) {
+      const wig = G.state === 'WALKING' ? 1 : 0.3;
+      for (const s of [-1, 1]) {
+        const bx = w / 2 + s * w * 0.1, by = h + 10;
+        const tx = w / 2 + s * w * (0.27 + 0.025 * Math.sin(t * 3.1 + s) * wig), ty = h - h * 0.4 * ext + Math.sin(t * 4.7 + s * 2) * 7 * wig;
+        const cx = w / 2 + s * w * 0.05, cy = h - h * 0.3 * ext;
+        gh.lineCap = 'round';
+        gh.strokeStyle = '#2f343e'; gh.lineWidth = 13 * ext + 2;
+        gh.beginPath(); gh.moveTo(bx, by); gh.quadraticCurveTo(cx, cy, tx, ty); gh.stroke();
+        gh.strokeStyle = 'rgba(150,160,180,.55)'; gh.lineWidth = 4 * ext + 1; gh.setLineDash([9, 7]);
+        gh.beginPath(); gh.moveTo(bx - s * 3, by); gh.quadraticCurveTo(cx - s * 3, cy - 2, tx - s * 2, ty - 2); gh.stroke();
+        gh.setLineDash([]);
+        gh.fillStyle = '#3a404c'; gh.beginPath(); gh.arc(tx, ty, 7 * ext + 2, 0, 7); gh.fill();
+      }
+    }
+    // 丸まった殻（上下から閉じる）
+    if (c > 0.01) {
+      const cover = c * 0.2, sp = Math.hypot(b.vx, b.vy);
+      for (const side of [1]) {   // 上側の殻は出さない（視界をふさがない）
+        const e = side < 0 ? h * cover : h * (1 - cover);
+        gh.save(); gh.beginPath();
+        if (side < 0) { gh.moveTo(0, 0); gh.lineTo(w, 0); gh.lineTo(w, e * 0.55); gh.quadraticCurveTo(w / 2, e * 1.5, 0, e * 0.55); }
+        else { gh.moveTo(0, h); gh.lineTo(w, h); gh.lineTo(w, h - (h - e) * 0.55); gh.quadraticCurveTo(w / 2, h - (h - e) * 1.5, 0, h - (h - e) * 0.55); }
+        gh.closePath();
+        const gg = gh.createLinearGradient(0, side < 0 ? 0 : h, 0, side < 0 ? e * 1.3 : h - (h - e) * 1.3);
+        gg.addColorStop(0, '#2c323d'); gg.addColorStop(1, '#6f7a8d');
+        gh.fillStyle = gg; gh.fill(); gh.clip();
+        gh.strokeStyle = 'rgba(20,24,32,.55)'; gh.lineWidth = 3;
+        const step = 22, off = ((b.spin * 14) % step + step) % step;
+        for (let k = -2; k < 14; k++) {
+          const d = k * step + off * side;
+          gh.beginPath();
+          if (side < 0) { gh.moveTo(0, e * 0.55 - d); gh.quadraticCurveTo(w / 2, e * 1.5 - d, w, e * 0.55 - d); }
+          else { gh.moveTo(0, h - (h - e) * 0.55 + d); gh.quadraticCurveTo(w / 2, h - (h - e) * 1.5 + d, w, h - (h - e) * 0.55 + d); }
+          gh.stroke();
+        }
+        gh.restore();
+      }
+      const vg = gh.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.75);
+      vg.addColorStop(0, 'rgba(30,35,45,0)'); vg.addColorStop(1, `rgba(30,35,45,${0.55 * c})`);
+      gh.fillStyle = vg; gh.fillRect(0, 0, w, h);
+      if (sp > 2.5) {   // スピード線
+        gh.strokeStyle = `rgba(255,255,255,${Math.min(0.5, (sp - 2.5) * 0.15)})`; gh.lineWidth = 2;
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2 + t * 0.7, r0 = Math.min(w, h) * 0.32, r1 = r0 + 30 + 20 * Math.sin(t * 9 + i);
+          gh.beginPath(); gh.moveTo(w / 2 + Math.cos(a) * r0, h / 2 + Math.sin(a) * r0); gh.lineTo(w / 2 + Math.cos(a) * r1, h / 2 + Math.sin(a) * r1); gh.stroke();
+        }
+      }
+    }
+    // ミニマップ
+    if (mini) {
+      const mw = mini.width, mh = mini.height, x = w - mw - 14, y = 14;
+      gh.save();
+      gh.shadowColor = 'rgba(0,0,0,.3)'; gh.shadowBlur = 10; gh.shadowOffsetY = 3;
+      gh.fillStyle = 'rgba(255,247,227,.92)'; gh.beginPath(); gh.roundRect ? gh.roundRect(x - 6, y - 6, mw + 12, mh + 12, 12) : gh.rect(x - 6, y - 6, mw + 12, mh + 12); gh.fill();
+      gh.restore();
+      gh.globalAlpha = 0.95; gh.drawImage(mini, x, y); gh.globalAlpha = 1;
+      const gx = x + (Maze.goal.x + 0.5) * miniM, gy = y + (Maze.goal.y + 0.5) * miniM, pr = miniM * (0.9 + 0.25 * Math.sin(t * 5));
+      gh.fillStyle = '#ffcf33'; gh.strokeStyle = '#fff'; gh.lineWidth = 1.5;
+      gh.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? pr * 0.45 : pr; gh.lineTo(gx + Math.cos(a) * r, gy + Math.sin(a) * r); } gh.closePath(); gh.fill(); gh.stroke();
+      const bx = x + b.x * miniM, by = y + b.y * miniM, a = camYaw, r = Math.max(4, miniM * 0.9);
+      gh.fillStyle = '#ff7a1a'; gh.strokeStyle = '#fff'; gh.lineWidth = 2;
+      gh.beginPath(); gh.moveTo(bx + Math.cos(a) * r * 1.4, by + Math.sin(a) * r * 1.4);
+      gh.lineTo(bx + Math.cos(a + 2.4) * r, by + Math.sin(a + 2.4) * r); gh.lineTo(bx + Math.cos(a - 2.4) * r, by + Math.sin(a - 2.4) * r);
+      gh.closePath(); gh.fill(); gh.stroke();
+    }
+    // ドラッグ操作のスティック
+    if (typeof Joy !== 'undefined' && Joy.id !== null) {
+      const R0 = CONFIG.joyRadius, dx = clamp(Joy.x - Joy.ox, -R0, R0), dy = clamp(Joy.y - Joy.oy, -R0, R0);
+      gh.fillStyle = 'rgba(255,247,227,.25)'; gh.strokeStyle = 'rgba(255,255,255,.8)'; gh.lineWidth = 3;
+      gh.beginPath(); gh.arc(Joy.ox, Joy.oy, R0, 0, 7); gh.fill(); gh.stroke();
+      gh.fillStyle = 'rgba(255,190,70,.9)'; gh.beginPath(); gh.arc(Joy.ox + dx, Joy.oy + dy, 26, 0, 7); gh.fill(); gh.stroke();
+    }
+    // まるまる解除までのタイマー
+    if (G.state === 'ROLLING' && G.phase === 'rolling' && b.stillT > 0.4) {
+      const ratio = b.stillT / CONFIG.stopUnrollSec, cx = w / 2, cy = h - 54;
+      gh.lineCap = 'round'; gh.lineWidth = 8;
+      gh.strokeStyle = 'rgba(255,255,255,.35)'; gh.beginPath(); gh.arc(cx, cy, 24, 0, 7); gh.stroke();
+      gh.strokeStyle = '#fff6c8'; gh.beginPath(); gh.arc(cx, cy, 24, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio); gh.stroke();
+    }
+  }
+
+  function render(G, dt) {
+    if (!resize()) return;
+    if (builtStage !== Maze.stage || !wallGrid) buildMaze();
+    const b = G.bug, t = G.time;
+    const rollingish = G.state === 'ROLLING' && G.phase !== 'curling';
+    const targetYaw = rollingish ? b.heading : b.angle;
+    camYaw = lerpAngle(camYaw, targetYaw, 1 - Math.exp(-dt * (rollingish ? 9 : 6)));
+    // 頭の位置（歩行中は体の少し前）
+    const head = 0.2 * (1 - b.curl);
+    camX = b.x + Math.cos(b.angle) * head; camY = b.y + Math.sin(b.angle) * head;
+    const walking = G.state === 'WALKING' && G.started;
+    const z = lerp(0.15, 0.3, b.curl) + (walking ? Math.sin(b.walkT * 16) * 0.006 : 0);
+    G.shake = (G.shake || 0) * Math.exp(-dt * 8);
+    const hor = LH * 0.56 + (walking ? Math.sin(b.walkT * 8) * 0.8 : 0);
+    const cam = renderScene(camX, camY, camYaw, z, hor);
+    // ゴールのビルボード（遠い順）
+    const gx = Maze.goal.x + 0.5, gy = Maze.goal.y + 0.5, bob = Math.sin(t * 3) * 0.06;
+    billboard(cam, camX, camY, z, hor, GLOW, gx, gy, -0.1, 1.0 + 0.1 * Math.sin(t * 3), 1.5, false, 'lighter', 0.85);
+    billboard(cam, camX, camY, z, hor, LEAF, gx, gy, 0, 0.5, 0.85, false);
+    billboard(cam, camX, camY, z, hor, BEACON, gx, gy, 1.25 + bob, 1.6 + bob, 0.36, true);
+    // 拡大して表示（転がり中はすこし揺れる）
+    const sp = Math.hypot(b.vx, b.vy);
+    const roll = (G.state === 'ROLLING' ? Math.sin(b.spin * 0.5) * 0.06 * Math.min(1, sp / 3) : 0);
+    const sk = G.shake * 6;
+    g3.setTransform(1, 0, 0, 1, 0, 0);
+    g3.imageSmoothingEnabled = true; g3.imageSmoothingQuality = 'high';
+    g3.translate(cv3.width / 2 + (Math.random() - 0.5) * sk * dpr, cv3.height / 2 + (Math.random() - 0.5) * sk * dpr);
+    g3.rotate(roll); const k = 1 + Math.abs(roll) * 0.9 + G.shake * 0.03; g3.scale(k, k);
+    g3.drawImage(low, -cv3.width / 2, -cv3.height / 2, cv3.width, cv3.height);
+    drawHud(G, t);
+  }
+
+  return { render, available: true };
+})();
+
+/* =========================================================
+   表示モード（上から見る / ダンゴムシ視点）
+   ========================================================= */
+const View = {
+  mode: 'map',
+  set(m, silent) {
+    this.mode = m === 'fps' ? 'fps' : 'map';
+    const fps = this.mode === 'fps';
+    document.getElementById('cv').hidden = fps;
+    document.getElementById('cv3').hidden = !fps;
+    document.getElementById('hud').hidden = !fps;
+    const vb = document.getElementById('viewBtn');
+    vb.querySelector('.ic-eye').hidden = fps; vb.querySelector('.ic-map').hidden = !fps;
+    vb.setAttribute('aria-label', fps ? 'うえから みる に きりかえ' : 'ダンゴムシしてん に きりかえ');
+    try { localStorage.setItem('dango-view', this.mode); } catch (e) {}
+    UI.onState();
+    if (!silent) Sound.init();
+  }
+};
+
+/* =========================================================
+   UI（DOM）
+   ========================================================= */
+const UI = (() => {
+  const $ = id => document.getElementById(id);
+  const hintWalk = $('hintWalk'), hintTilt = $('hintTilt'), dpad = $('dpad'), clearOv = $('clearOv'), curlBtn = $('curlBtn');
+  function onState() {
+    const G = Game, rolling = G.state === 'ROLLING' && G.phase !== 'uncurling', fps = View.mode === 'fps';
+    const walkish = G.state === 'WALKING' || (G.state === 'ROLLING' && G.phase === 'uncurling');
+    hintWalk.hidden = fps || !walkish;
+    const wasHidden = curlBtn.hidden;
+    curlBtn.hidden = !fps || !walkish;
+    curlBtn.disabled = G.state !== 'WALKING';
+    if (wasHidden && !curlBtn.hidden) requestAnimationFrame(paintIcons);
+    hintTilt.hidden = !(rolling && Sensor.mode === 'gyro');
+    dpad.hidden = !(rolling && Sensor.mode !== 'gyro');
+    if (dpad.hidden) { Sensor.pad.x = Sensor.pad.y = 0; dpad.querySelectorAll('.pad').forEach(p => p.classList.remove('on')); }
+  }
+  function showClear() {
+    const card = $('clearCard'); card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+    card.querySelectorAll('.stars svg').forEach(s => { s.style.animation = 'none'; void s.offsetWidth; s.style.animation = ''; });
+    clearOv.classList.remove('out');
+  }
+  function hideClear() { clearOv.classList.add('out'); }
+  function paintIcons() {
+    if (!SPR.ok) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    document.querySelectorAll('canvas.spr').forEach(c => {
+      const w = c.clientWidth, h = c.clientHeight; if (!w || !h) return;
+      c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+      const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+      let r, f = c.dataset.f;
+      if (f === 'ball') { const B = SPR.BALL, q = SPR.R[B.f]; r = [q[0] + B.cx - B.r, q[1] + B.cy - B.r, B.r * 2, B.r * 2]; }
+      else r = SPR.R[f];
+      if (!r) return;
+      const rot = (+c.dataset.rot || 0) * Math.PI / 180, sw = Math.abs(Math.cos(rot)) * r[2] + Math.abs(Math.sin(rot)) * r[3], sh = Math.abs(Math.sin(rot)) * r[2] + Math.abs(Math.cos(rot)) * r[3];
+      const k = Math.min(w / sw, h / sh) * 0.96;
+      g.translate(w / 2, h / 2); g.rotate(rot);
+      g.drawImage(SPR.img, r[0], r[1], r[2], r[3], -r[2] * k / 2, -r[3] * k / 2, r[2] * k, r[3] * k);
+    });
+  }
+  addEventListener('resize', paintIcons);
+  return { onState, showClear, hideClear, paintIcons };
+})();
+
+/* =========================================================
+   入力
+   ========================================================= */
+const cv = document.getElementById('cv');
+// 上から見るモード
+//   タップ … 歩いているダンゴムシを丸める
+//   長押し … ダンゴムシを「つまむ」（壁も越えて運べる）
+//   スワイプ … はじいて転がす
+let dragId = null, press = null;
+const canDrag = () => Game.started && Game.state === 'ROLLING' && Game.phase !== 'uncurling';
+function boardClamp(p) { return { x: clamp(p.x, 0.5, Maze.W - 0.5), y: clamp(p.y, 0.5, Maze.H - 0.5) }; }
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (dragId !== null) return;
+  const p = Renderer.toTile(e.clientX, e.clientY), b = Game.bug;
+  const rad = Math.max(CONFIG.tapRadius, 30 / p.T);
+  const near = Math.hypot(p.x - b.x, p.y - b.y) <= rad;
+  if (Game.state === 'WALKING' && near) Game.tryCurl();
+  if (!canDrag()) return;
+  dragId = e.pointerId; try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  const now = performance.now();
+  press = { near, sx: p.x, sy: p.y, t0: now, swiping: false, pts: [{ x: p.x, y: p.y, t: now }] };
+  Game.holding = true;
+  Game.swipe = press;
+  Game.pressRatio = 0;
+});
+function endDrag() {
+  if (Game.carry) Game.drop();
+  else if (press && press.swiping && canDrag()) {
+    // 直近 0.1 秒の指の速さではじく
+    const pts = press.pts, now = performance.now();
+    let i = pts.length - 1; while (i > 0 && now - pts[i - 1].t < 100) i--;
+    const a = pts[Math.max(0, i - 1)], z = pts[pts.length - 1], dt = Math.max(16, z.t - a.t) / 1000;
+    let vx = (z.x - a.x) / dt * CONFIG.swipePower, vy = (z.y - a.y) / dt * CONFIG.swipePower;
+    const sp = Math.hypot(vx, vy);
+    if (sp > CONFIG.maxRollSpeed) { vx *= CONFIG.maxRollSpeed / sp; vy *= CONFIG.maxRollSpeed / sp; }
+    if (sp > 0.3) { const b = Game.bug; b.vx += vx; b.vy += vy; b.stillT = 0; Sound.flick(Math.min(sp, 6)); }
+  }
+  dragId = null; press = null; Game.swipe = null; Game.pressRatio = 0; Game.holding = false; Game.drag = null;
+}
+cv.addEventListener('pointermove', e => {
+  if (e.pointerId !== dragId || !press) return;
+  if (!canDrag()) { endDrag(); return; }
+  const p = Renderer.toTile(e.clientX, e.clientY);
+  if (Game.carry) { Game.carry = boardClamp(p); return; }
+  press.pts.push({ x: p.x, y: p.y, t: performance.now() });
+  if (press.pts.length > 30) press.pts.shift();
+  if (!press.swiping && Math.hypot(p.x - press.sx, p.y - press.sy) > CONFIG.swipeMin) { press.swiping = true; Game.pressRatio = 0; }
+});
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => cv.addEventListener(t, e => {
+  if (e.pointerId === dragId) endDrag();
+}));
+// 長押しの判定（毎フレーム）
+function updatePress() {
+  if (!press || Game.carry || press.swiping || !press.near) return;
+  if (!canDrag()) return;
+  const r = (performance.now() - press.t0) / CONFIG.longPressMs;
+  Game.pressRatio = Math.min(1, r);
+  if (r >= 1) {
+    const last = press.pts[press.pts.length - 1];
+    Game.carry = boardClamp(last); Game.land = null; Game.pressRatio = 0;
+    Sound.pick(); if (navigator.vibrate) try { navigator.vibrate(25); } catch (_) {}
+  }
+}
+
+// ダンゴムシ視点：画面タッチで丸める → そのままドラッグ（上＝前進、左右＝向き）
+const Joy = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
+const hudEl = document.getElementById('hud');
+function joyEnd() { Joy.id = null; Sensor.drag.x = Sensor.drag.y = 0; Game.holding = false; }
+hudEl.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (Game.state === 'WALKING') Game.tryCurl();
+  if (canDrag()) {
+    const r = hudEl.getBoundingClientRect();
+    Joy.id = e.pointerId; Joy.ox = Joy.x = e.clientX - r.left; Joy.oy = Joy.y = e.clientY - r.top;
+    try { hudEl.setPointerCapture(e.pointerId); } catch (_) {}
+    Game.holding = true;
+  }
+});
+hudEl.addEventListener('pointermove', e => {
+  if (e.pointerId !== Joy.id) return;
+  if (!canDrag()) { joyEnd(); return; }
+  const r = hudEl.getBoundingClientRect(); Joy.x = e.clientX - r.left; Joy.y = e.clientY - r.top;
+  Sensor.drag.x = clamp((Joy.x - Joy.ox) / CONFIG.joyRadius, -1, 1);
+  Sensor.drag.y = clamp((Joy.y - Joy.oy) / CONFIG.joyRadius, -1, 1);
+});
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => hudEl.addEventListener(t, e => { if (e.pointerId === Joy.id) joyEnd(); }));
+document.getElementById('curlBtn').addEventListener('click', () => Game.tryCurl());
+
+document.querySelectorAll('#dpad .pad').forEach(btn => {
+  const on = e => { e.preventDefault(); btn.classList.add('on'); Sensor.pad.x = +btn.dataset.x; Sensor.pad.y = +btn.dataset.y; try { btn.setPointerCapture(e.pointerId); } catch (_) {} };
+  const off = () => { btn.classList.remove('on'); if (Sensor.pad.x === +btn.dataset.x && Sensor.pad.y === +btn.dataset.y) Sensor.pad.x = Sensor.pad.y = 0; };
+  btn.addEventListener('pointerdown', on);
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => btn.addEventListener(t, off));
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+});
+
+const KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+const held = new Set();
+function syncKeys() { let x = 0, y = 0; for (const k of held) { x += KEYS[k][0]; y += KEYS[k][1]; } Sensor.key.x = clamp(x, -1, 1); Sensor.key.y = clamp(y, -1, 1); }
+addEventListener('keydown', e => {
+  if (KEYS[e.key]) { held.add(e.key); syncKeys(); e.preventDefault(); }
+  if (e.key === ' ' && Game.started) { Game.tryCurl(); e.preventDefault(); }
+});
+addEventListener('keyup', e => { if (KEYS[e.key]) { held.delete(e.key); syncKeys(); } });
+addEventListener('blur', () => { held.clear(); syncKeys(); });
+
+let wakeLock = null;
+async function keepAwake() { try { if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Game.started) keepAwake(); });
+
+let sensorAsked = false;
+function markLevel() {
+  document.querySelectorAll('.lvbtn').forEach(b => b.classList.toggle('cur', b.dataset.level === Maze.level));
+}
+document.querySelectorAll('.lvbtn').forEach(btn => btn.addEventListener('click', () => {
+  Sound.init();
+  if (!sensorAsked) { sensorAsked = true; Sensor.enable().then(() => UI.onState()); }   // ← ユーザー操作の中で権限リクエスト
+  const lv = btn.dataset.level;
+  try { localStorage.setItem('dango-level', lv); } catch (e) {}
+  document.getElementById('startOv').classList.add('out');
+  UI.hideClear();
+  Maze.generate(lv); Renderer.rebuild(); Game.reset(); keepAwake();
+  startCountdown();
+  markLevel();
+}));
+function retry() { UI.hideClear(); Maze.generate(); Renderer.rebuild(); Game.reset(); startCountdown(); }
+
+/* スタート前のカウントダウン（3・2・1・スタート！） */
+let cdTimer = null;
+function stopCountdown() { clearTimeout(cdTimer); cdTimer = null; document.getElementById('countdown').hidden = true; }
+function startCountdown() {
+  stopCountdown();
+  Game.started = false;
+  const box = document.getElementById('countdown'), num = document.getElementById('cdNum');
+  const steps = ['3', '2', '1', 'スタート！'];
+  let i = 0;
+  box.hidden = false;
+  const tick = () => {
+    const last = i === steps.length - 1;
+    num.textContent = steps[i]; num.classList.toggle('go', last);
+    num.classList.remove('pop'); void num.offsetWidth; num.classList.add('pop');
+    Sound.beep(last);
+    if (last) Game.started = true;           // 「スタート！」と同時に歩き出す
+    i++;
+    cdTimer = i < steps.length ? setTimeout(tick, 800) : setTimeout(() => { box.hidden = true; cdTimer = null; }, 750);
+  };
+  tick();
+}   // 同じ大きさで新しい迷路
+document.getElementById('retryBtn').addEventListener('click', retry);
+document.getElementById('againBtn').addEventListener('click', retry);
+document.getElementById('backBtn').addEventListener('click', () => {   // レベル選択へもどる
+  stopCountdown(); Game.started = false; UI.hideClear(); markLevel();
+  Sensor.pad.x = Sensor.pad.y = 0;
+  document.getElementById('startOv').classList.remove('out');
+});
+document.getElementById('viewBtn').addEventListener('click', () => View.set(View.mode === 'fps' ? 'map' : 'fps'));
+document.getElementById('levelBtn').addEventListener('click', () => {
+  UI.hideClear(); markLevel();
+  const ov = document.getElementById('startOv'); ov.classList.remove('out');
+});
+markLevel();
+
+/* =========================================================
+   ゲームループ
+   ========================================================= */
+Game.reset();
+{ let v = null; try { v = localStorage.getItem('dango-view'); } catch (e) {} View.set(v === 'fps' ? 'fps' : 'map', true); }
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  Game.update(dt);
+  updatePress();
+  if (View.mode === 'fps') FPS.render(Game, dt); else Renderer.draw(Game);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
