@@ -40,6 +40,10 @@
 | まぜまぜ研究室 | [`games/mazemaze/`](games/mazemaze/) | 実装あり（HTML / CSS / JavaScript、ビルド不要）。ゲーム一覧からは未リンク |
 | ポコポコ楽団 | なし | ゲーム一覧に「もうすぐ」と表示しているだけで、実装はまだない |
 
+### 保管中（サイトには公開していない）
+
+試作したゲームを [`_archive/`](_archive/) に保管しています。一覧と、公開するときの手順は [`_archive/README.md`](_archive/README.md) を見てください。
+
 > **フォルダ名と表示名が一致しないゲームがあります**（例：`games/pokopokosea/` ＝「おさかなひらがな」、`games/fishinggame/` ＝「あみあみうみ」）。実際のリンク先は `games/index.html` の `href` で確認してください。
 
 ### ゲーム以外のページ
@@ -92,6 +96,7 @@
 /                     トップページ（index.html）、manifest.json、sitemap.xml、robots.txt、CNAME
 about/ contact/ parents/ privacy/ support/ terms/   各ページ
 games/                ゲーム一覧（index.html）と各ゲーム、サムネイル（thumbs/）
+_archive/             保管中のゲーム（サイトには公開しない。名前の先頭の `_` を変えない）
 zukan/                昆虫図鑑（tools/zukan-build で生成したファイル）
 css/  js/             サイト共通のスタイルとスクリプト（main.js / analytics.js / why.js）
 icons/  ogp/          アイコン（ホーム画面用を含む）、SNS 共有用の画像
