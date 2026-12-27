@@ -32,7 +32,7 @@ mkdir -p "$OUT"
 ( cd "$ROOT" && tar \
     --exclude='./.git' --exclude='./_site' --exclude='node_modules' \
     --exclude='./.github' --exclude='./.claude' --exclude='./supabase' \
-    --exclude='./tools' --exclude='./scripts' \
+    --exclude='./tools' --exclude='./scripts' --exclude='./_archive' \
     -cf - . ) | ( cd "$OUT" && tar -xf - )
 
 # ---------- 2. Vite製ゲームのビルド ----------
