@@ -95,7 +95,7 @@ export const stageMasters: StageMaster[] = [
     zones: {
       sky:    [{ xMin: 8,  xMax: 90, yMin: 3,  yMax: 45 }],
       tree:   [
-        { xMin: 2,  xMax: 25, yMin: 15, yMax: 80 }, // 左の木
+        { xMin: 4,  xMax: 25, yMin: 50, yMax: 80 }, // 左の木（スマホでは上半分が空になるため、下だけ）
         { xMin: 72, xMax: 96, yMin: 15, yMax: 80 }, // 右の木
       ],
       grass:  [{ xMin: 8,  xMax: 88, yMin: 70, yMax: 88 }],
