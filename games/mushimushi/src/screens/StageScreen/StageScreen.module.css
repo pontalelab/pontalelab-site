@@ -25,7 +25,8 @@
 }
 
 /* Night: slightly darker overlay */
-.background[data-bg="night_field"]::before {
+.background[data-bg="night_field"]::before,
+.background[data-bg="waterside_night"]::before {
   background: rgba(0, 0, 0, 0.12);
 }
 

@@ -8,6 +8,7 @@ export const stageMasters: StageMaster[] = [
     timeLabel: '昼',
     timeOfDay: 'day',
     background: 'grass_day',
+    bgm: 'grass_day',
     ambientColor: '#87CEEB',
     ambientText: '草がそよぎ、虫の声が聞こえてくる',
     spawnTable: [
@@ -31,11 +32,13 @@ export const stageMasters: StageMaster[] = [
     timeLabel: '夕方',
     timeOfDay: 'evening',
     background: 'forest_evening',
+    bgm: 'forest_evening',
     ambientColor: '#FF7043',
     ambientText: '木々の間から、橙色の光が差し込んでいる',
     spawnTable: [
       { bugId: 'kabutomushi', weight: 20 },
       { bugId: 'nokogiri_kuwagata', weight: 20 },
+      { bugId: 'oniyanma', weight: 4 },
     ],
     // 画像構成: 上部がオレンジ空、左右に木、中央下が草地
     zones: {
@@ -49,17 +52,44 @@ export const stageMasters: StageMaster[] = [
     },
   },
   {
-    id: 'night_field',
+    id: 'night_field', // 既存の記録と合わせるため、内部の名前は変えない
     name: '水辺（夜）',
     shortName: '水辺',
     timeLabel: '夜',
     timeOfDay: 'night',
-    background: 'night_field',
+    background: 'waterside_night',
+    bgm: 'night_field',
     ambientColor: '#1A237E',
     ambientText: '水の音と、かすかな光が揺れている',
     spawnTable: [
       { bugId: 'genji_botaru', weight: 20 },
-      { bugId: 'oniyanma', weight: 8 },
+      { bugId: 'enma_korogi', weight: 20 },
+    ],
+    // 画像構成: 上半分が月夜の空、中央を小川が流れ、手前左と向こう岸の右が草地
+    zones: {
+      sky:    [{ xMin: 8,  xMax: 90, yMin: 3,  yMax: 45 }],
+      tree:   [{ xMin: 72, xMax: 96, yMin: 50, yMax: 65 }], // 未使用
+      grass:  [ // 川の上を避ける（％は、画面下の表示を除いた範囲に対する値）
+        { xMin: 17, xMax: 28, yMin: 95, yMax: 96 }, // 手前の岸
+        { xMin: 60, xMax: 80, yMin: 73, yMax: 77 }, // 向こう岸
+      ],
+      ground: [{ xMin: 5,  xMax: 92, yMin: 82, yMax: 90 }], // 未使用
+    },
+  },
+  {
+    id: 'forest_night',
+    name: '雑木林（夜）',
+    shortName: '雑木林',
+    timeLabel: '夜',
+    timeOfDay: 'night',
+    background: 'night_field',
+    bgm: 'night_field',
+    ambientColor: '#1A237E',
+    ambientText: '月明かりの林で、樹液のにおいがしてくる',
+    spawnTable: [
+      { bugId: 'kabutomushi', weight: 20 },
+      { bugId: 'nokogiri_kuwagata', weight: 20 },
+      { bugId: 'kokuwagata', weight: 20 },
     ],
     // 画像構成: 上部が月明かりの空、左右に木、中央下が林道
     zones: {

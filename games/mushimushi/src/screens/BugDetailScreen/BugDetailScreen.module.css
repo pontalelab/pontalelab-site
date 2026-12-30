@@ -73,6 +73,11 @@
   border: 1px solid rgba(210, 175, 120, 0.14);
 }
 
+/* 黒っぽい虫も見えるように、絵の後ろをやわらかく照らす */
+.spriteLit {
+  background: radial-gradient(circle, rgba(255, 240, 205, 0.62) 0%, rgba(240, 214, 165, 0.34) 48%, rgba(255, 248, 230, 0.05) 76%);
+}
+
 .sprite {
   width: 96px;
   height: 96px;
