@@ -31,6 +31,7 @@
 | むしたん・昆虫図鑑 のカブトムシの絵（`games/mushimushi/public/bugs/kabutomushi.png`） | もとの絵は生成AI で作成（上の行と同じ扱い） | **Gemini**（どのサービス・プランかは**要確認**） | 上の行と同じ | 2026-12-30 に Claude が色を直し、羽のすじを消してつやを足した。色は市販の図鑑の写真を見て合わせた（写真そのものは使っていない） | 不要と考えられる | 要確認 |
 | むしたん 水辺（夜）の背景（`games/mushimushi/public/bg/waterside_night.png`） | 生成AI で作成（オーナー提供、2026-12-30） | **Gemini**（プランは**要確認**） | 上の Gemini の画像と同じ | 形式の変換だけ | 不要と考えられる | 出どころ確認済み。利用条件は要確認 |
 | むしたん エンマコオロギ・コクワガタの絵（`games/mushimushi/public/bugs/enma_korogi.png`・`kokuwagata.png`） | 生成AI で作成（オーナー提供、2026-12-30） | **Gemini**（プランは**要確認**） | 上の Gemini の画像と同じ | Claude が背景を切り抜き。エンマコオロギは資料に合わせて黒褐色に調整 | 不要と考えられる | 出どころ確認済み。利用条件は要確認 |
+| むしたん・昆虫図鑑 のオニヤンマの絵（`games/mushimushi/public/bugs/oniyanma.png`） | もとの絵は生成AI で作成（ほかの Gemini の画像と同じ扱い） | **Gemini**（どのサービス・プランかは**要確認**） | 上の Gemini の画像と同じ | 2026-12-30 に Claude が、羽に残っていた白い背景を透明にした | 不要と考えられる | 要確認 |
 | けんけんちず 都道府県の写真（47枚） | Wikimedia Commons | 各撮影者 | CC BY-SA / CC BY / CC0 / パブリックドメイン | 縮小・圧縮 | 必要なものはゲーム内に表示 | 確認済み（一覧はリポジトリ外の `クレジット一覧.txt`） |
 | 昆虫図鑑の写真 | むしたんのイラスト、Wikimedia Commons など | 各撮影者 | 各図鑑ページに記載 | — | 各図鑑ページに表示 | 確認済み（`tools/zukan-build/image-sourcing.md`） |
 | にょろにょろチンアナゴ の絵（チンアナゴ・背景・障害物）、サムネ・共有画像 | コード（Canvas）で描画。サムネ（`games/thumbs/chinanago.webp`）・共有画像（`ogp/chinanago.jpg`）はタイトル画面を撮影して作成 | 自作（Claude がコードで作成、2026-12-13） | 外部素材なし | — | 不要 | 確認済み |
