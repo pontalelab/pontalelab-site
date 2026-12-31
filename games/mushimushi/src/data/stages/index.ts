@@ -40,12 +40,12 @@ export const stageMasters: StageMaster[] = [
       { bugId: 'shiokara_tonbo', weight: 20 },
       { bugId: 'amenbo', weight: 20 },
     ],
-    // 画像構成: 上部が空と林、中央に向こう岸、下半分が水面。左手前に草、右にスイレン
+    // 画像構成: 上半分が青空、左右に木、中央下が岸に囲まれた池、手前が草地
     zones: {
-      sky:   [{ xMin: 8, xMax: 92, yMin: 40, yMax: 60 }], // 水面の近くを飛ぶ
-      water: [ // スイレンの葉と手前の草を避ける
-        { xMin: 28, xMax: 68, yMin: 56, yMax: 63 },
-        { xMin: 38, xMax: 54, yMin: 79, yMax: 85 },
+      sky:   [{ xMin: 8, xMax: 92, yMin: 58, yMax: 82 }], // 水面の近くを飛ぶ
+      water: [ // 岸とスイレンの葉を避ける
+        { xMin: 36, xMax: 58, yMin: 82, yMax: 88 },
+        { xMin: 30, xMax: 66, yMin: 88, yMax: 95 },
       ],
     },
   },
