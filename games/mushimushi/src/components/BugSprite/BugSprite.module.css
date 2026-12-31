@@ -32,6 +32,14 @@
   will-change: transform;
 }
 
+/* 草の上の虫は、緑にまぎれすぎないよう細く濃いふちどりを足す */
+.inGrass {
+  filter:
+    drop-shadow(0 0 0.6px rgba(18, 44, 6, 0.95))
+    drop-shadow(0 0 0.8px rgba(18, 44, 6, 0.8))
+    drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
 /* ── Movement type overrides ── */
 .sway {
   animation: bug-sway 5s ease-in-out infinite, bug-spawn 0.7s ease-out forwards;
