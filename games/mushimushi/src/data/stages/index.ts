@@ -16,6 +16,7 @@ export const stageMasters: StageMaster[] = [
       { bugId: 'monshirocho', weight: 70 },
       { bugId: 'syouryou_batta', weight: 70 },
       { bugId: 'ookamakiri', weight: 70 },
+      { bugId: 'kiageha', weight: 70 },
       { bugId: 'oniyanma', weight: 8 },
     ],
     // 画像構成: 上半分が青空、下半分が草原
@@ -24,6 +25,29 @@ export const stageMasters: StageMaster[] = [
       tree:   [{ xMin: 5,  xMax: 92, yMin: 35, yMax: 55 }], // 地平線付近（未使用）
       grass:  [{ xMin: 8,  xMax: 92, yMin: 74, yMax: 93 }], // 空や山に浮かないよう、草の上だけ
       ground: [{ xMin: 5,  xMax: 92, yMin: 78, yMax: 90 }], // 未使用
+    },
+  },
+  {
+    id: 'pond_day',
+    name: '池（昼）',
+    shortName: '池',
+    timeLabel: '昼',
+    timeOfDay: 'day',
+    background: 'pond_day',
+    bgm: 'grass_day',
+    ambientColor: '#87CEEB',
+    ambientText: '水面がきらきら光り、小さな波の輪が広がっている',
+    spawnTable: [
+      { bugId: 'shiokara_tonbo', weight: 20 },
+      { bugId: 'amenbo', weight: 20 },
+    ],
+    // 画像構成: 上半分が青空、左右に木、中央下が岸に囲まれた池、手前が草地
+    zones: {
+      sky:   [{ xMin: 8, xMax: 92, yMin: 58, yMax: 82 }], // 水面の近くを飛ぶ
+      water: [ // 岸とスイレンの葉を避ける
+        { xMin: 36, xMax: 58, yMin: 82, yMax: 88 },
+        { xMin: 30, xMax: 66, yMin: 88, yMax: 95 },
+      ],
     },
   },
   {
@@ -40,7 +64,9 @@ export const stageMasters: StageMaster[] = [
       { bugId: 'kabutomushi', weight: 20 },
       { bugId: 'nokogiri_kuwagata', weight: 20 },
       { bugId: 'higurashi', weight: 20 },
+      { bugId: 'haguro_tonbo', weight: 20 },
       { bugId: 'oniyanma', weight: 4 },
+      { bugId: 'oomurasaki', weight: 4 },
     ],
     // 画像構成: 上部がオレンジ空、左右に木、中央下が草地
     zones: {

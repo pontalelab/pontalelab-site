@@ -72,10 +72,12 @@ export default function App() {
     return () => clearTimeout(t)
   }, [fadePhase, pending])
 
-  const navigate = useCallback((screen: ScreenName) => {
-    if (fadePhase !== 'idle') return
+  /** 切り替えを始めたら true。切り替えの途中に押されたときは何もせず false */
+  const navigate = useCallback((screen: ScreenName): boolean => {
+    if (fadePhase !== 'idle') return false
     setPending({ screen })
     setFadePhase('out')
+    return true
   }, [fadePhase])
 
   const navigateToBugDetail = useCallback((bugId: string) => {

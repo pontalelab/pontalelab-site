@@ -7,10 +7,10 @@ import { BugSprite } from '../../components/BugSprite/BugSprite'
 import { processCatch, type ScreenEffect } from '../../systems/captureSystem'
 import { saveGame } from '../../systems/saveSystem'
 import { audioSystem } from '../../systems/audioSystem'
-import { chooseNightStage } from '../../systems/nightRoute'
+import { pickNextStage } from '../../systems/stagePicker'
 import type { ScreenName } from '../../types/screen'
 import { SCREENS } from '../../constants/screens'
-import { FIXED_STAGES, NIGHT_STAGES, CAPTURES_PER_STAGE } from '../../constants/run'
+import { CAPTURES_PER_STAGE } from '../../constants/run'
 import { HudButton } from './components/HudButton/HudButton'
 import { BottomInfoArea } from './components/BottomInfoArea/BottomInfoArea'
 import styles from './StageScreen.module.css'
@@ -18,23 +18,6 @@ import styles from './StageScreen.module.css'
 const SCREEN_EFFECT_CLASS: Record<ScreenEffect, string> = {
   darken: styles.darken,
   special: styles.special,
-}
-
-// ── 次のステージ：最初の2つは決まった順、3つ目は夜のステージから選ぶ ──
-function decideNextStage(currentStageId: string): string | null {
-  const idx = FIXED_STAGES.indexOf(currentStageId)
-  if (idx < 0) return null
-  if (idx < FIXED_STAGES.length - 1) return FIXED_STAGES[idx + 1]
-
-  const game = useGameStore.getState()
-  const nights = NIGHT_STAGES.map((id) => ({
-    id,
-    bugIds: stageMap.get(id)?.spawnTable.map((e) => e.bugId) ?? [],
-  }))
-  const next = chooseNightStage(nights, useEncyclopediaStore.getState().discoveredBugs, game.recentNightStages)
-  game.addNightStage(next)
-  saveGame()
-  return next
 }
 
 // ── Catch net effect ──
@@ -426,7 +409,7 @@ export function StageScreen({ onNavigate }: Props) {
     captureCountRef.current += 1
     if (captureCountRef.current >= CAPTURES_PER_STAGE) {
       stageDoneRef.current = true
-      navInfoRef.current = { nextStageId: decideNextStage(currentStageId) }
+      navInfoRef.current = { nextStageId: pickNextStage(currentStageId) }
     }
   }, [captureBugInStore, discoverBug, incrementCapture, currentStageId])
 

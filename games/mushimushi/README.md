@@ -8,7 +8,7 @@ Vite + React + TypeScript 製のブラウザゲーム。虫を探して図鑑を
 npm ci
 npm run dev        # ローカル開発サーバー
 npm run dev:host   # LAN上の他端末（スマホ等）からもアクセス可能にする
-npm test           # 夜のステージの選び方のテスト（Node.js 22.18 以上）
+npm test           # ステージの選び方のテスト（Node.js 22.18 以上）
 ```
 
 ## ビルド・公開の仕組み（重要）
