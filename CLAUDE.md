@@ -33,4 +33,4 @@
 - 図鑑（`zukan/`）は `tools/zukan-build/generate.js` で生成する。図鑑の HTML を直すときは生成スクリプトも直し、再生成して差分が出ないことを確かめる。
 - Vite 製ゲーム（むしたん・けんけんちず・おさかなひらがな）は `index.dev.html` が元。`main` にマージすると GitHub Actions が自動でビルドしてコミットする。
 - 文言は `js/main.js` の `i18n` に日本語・英語の両方を足す。
-- Supabase の一時停止対策として `supabase-keepalive.yml` が3日おきに動いている。
+- Supabase の一時停止対策として `supabase-keepalive.yml` が6時間ごとに動いている（停止を確実に防げるわけではない）。
