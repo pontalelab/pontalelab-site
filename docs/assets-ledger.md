@@ -34,6 +34,9 @@
 | むしたん・昆虫図鑑 のオニヤンマの絵（`games/mushimushi/public/bugs/oniyanma.png`） | もとの絵は生成AI で作成（ほかの Gemini の画像と同じ扱い） | **Gemini**（無料版。オーナー確認 2026-12-31） | 上の Gemini の画像と同じ | 2026-12-30 に Claude が、羽に残っていた白い背景を透明にした | 不要と考えられる | 要確認 |
 | むしたん・昆虫図鑑 のショウリョウバッタの絵（`games/mushimushi/public/bugs/syouryou_batta.png`） | 生成AI で作成（オーナー提供、2026-12-30 に差し替え） | **ChatGPT**（無料版） | [OpenAI 利用規約](https://openai.com/policies/row-terms-of-use/)：出力の権利は利用者のもの（2026-12-30 に検索結果で確認。本文は未確認） | Claude が白い背景を切り抜き、左右を反転し、大きさを調整。7本に見えた脚を6本に直した | 不要と考えられる | 出どころ・プラン確認済み。規約の本文は要確認 |
 | むしたん ヒグラシ・オオカマキリの絵（`games/mushimushi/public/bugs/higurashi.png`・`ookamakiri.png`） | 生成AI で作成（オーナー提供、2026-12-31） | **Gemini**（無料版。オーナー確認 2026-12-31） | 上の Gemini の画像と同じ | Claude が白い背景を切り抜き、大きさを調整。ヒグラシの羽は半透明にした | 不要と考えられる | 出どころ・プラン確認済み。利用条件は要確認 |
+| むしたん 池（昼）の背景（`games/mushimushi/public/bg/pond_day.png`） | 生成AI で作成（オーナー提供、2026-12-31） | **Gemini**（無料版） | 上の Gemini の画像と同じ | 形式の変換だけ | 不要と考えられる | 出どころ確認済み。利用条件は要確認 |
+| むしたん シオカラトンボ・アメンボの絵（`games/mushimushi/public/bugs/shiokara_tonbo.png`・`amenbo.png`） | 生成AI で作成（オーナー提供、2026-12-31） | **ChatGPT**（無料版） | 上の ChatGPT の画像と同じ | Claude が白い背景を切り抜き、大きさを調整。シオカラトンボは羽を半透明にし、左右を反転。アメンボは7本あった脚を6本に直した | 不要と考えられる | 出どころ確認済み。規約の本文は要確認 |
+| むしたん ハグロトンボの絵（`games/mushimushi/public/bugs/haguro_tonbo.png`） | 生成AI で作成（オーナー提供、2026-12-31） | **ChatGPT**（無料版）で作成し、**ChatGPT と Gemini**（どちらも無料版）で手直し | 上の ChatGPT・Gemini の画像と同じ | Claude が手直し後の2枚を合わせ、7本あった脚を6本に直し、白い背景を切り抜いて左右を反転 | 不要と考えられる | 出どころ確認済み。利用条件は要確認 |
 | けんけんちず 都道府県の写真（47枚） | Wikimedia Commons | 各撮影者 | CC BY-SA / CC BY / CC0 / パブリックドメイン | 縮小・圧縮 | 必要なものはゲーム内に表示 | 確認済み（一覧はリポジトリ外の `クレジット一覧.txt`） |
 | 昆虫図鑑の写真 | むしたんのイラスト、Wikimedia Commons など | 各撮影者 | 各図鑑ページに記載 | — | 各図鑑ページに表示 | 確認済み（`tools/zukan-build/image-sourcing.md`） |
 | にょろにょろチンアナゴ の絵（チンアナゴ・背景・障害物）、サムネ・共有画像 | コード（Canvas）で描画。サムネ（`games/thumbs/chinanago.webp`）・共有画像（`ogp/chinanago.jpg`）はタイトル画面を撮影して作成 | 自作（Claude がコードで作成、2026-12-13） | 外部素材なし | — | 不要 | 確認済み |

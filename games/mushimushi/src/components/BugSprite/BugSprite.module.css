@@ -32,8 +32,8 @@
   will-change: transform;
 }
 
-/* 草の上の虫は、緑にまぎれすぎないよう細く濃いふちどりを足す */
-.inGrass {
+/* 背景にまぎれやすい虫（草の上など）に、細く濃いふちどりを足す */
+.outlined {
   filter:
     drop-shadow(0 0 0.6px rgba(18, 44, 6, 0.95))
     drop-shadow(0 0 0.8px rgba(18, 44, 6, 0.8))

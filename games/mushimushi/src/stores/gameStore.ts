@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type { ActiveBug, GamePhase } from '../types'
 
-const INITIAL_UNLOCKED = ['grass_day', 'forest_evening', 'night_field', 'forest_night']
+const INITIAL_UNLOCKED = ['grass_day', 'pond_day', 'forest_evening', 'night_field', 'forest_night']
 
 type GameState = {
   phase: GamePhase
@@ -15,7 +15,10 @@ type GameState = {
   despawnBug: (instanceId: string) => void
   captureBug: (instanceId: string) => void
   unlockStage: (stageId: string) => void
-  loadFromSave: (unlockedStages: string[], recentNightStages?: string[]) => void
+  loadFromSave: (unlockedStages: string[], recentNightStages?: string[], recentDayStages?: string[]) => void
+  /** 直近の昼ステージ（新しいものが後ろ、最大2件） */
+  recentDayStages: string[]
+  addDayStage: (stageId: string) => void
   /** 直近の夜ステージ（新しいものが後ろ、最大2件） */
   recentNightStages: string[]
   addNightStage: (stageId: string) => void
@@ -29,6 +32,7 @@ export const useGameStore = create<GameState>((set) => ({
   activeBugs: [],
   unlockedStages: INITIAL_UNLOCKED,
   lastRunCaptures: [],
+  recentDayStages: [],
   recentNightStages: [],
 
   setPhase: (phase) => set({ phase }),
@@ -63,8 +67,11 @@ export const useGameStore = create<GameState>((set) => ({
         : [...s.unlockedStages, stageId],
     })),
 
-  loadFromSave: (unlockedStages, recentNightStages = []) =>
-    set({ unlockedStages, recentNightStages }),
+  loadFromSave: (unlockedStages, recentNightStages = [], recentDayStages = []) =>
+    set({ unlockedStages, recentNightStages, recentDayStages }),
+
+  addDayStage: (stageId) =>
+    set((s) => ({ recentDayStages: [...s.recentDayStages, stageId].slice(-2) })),
 
   addNightStage: (stageId) =>
     set((s) => ({ recentNightStages: [...s.recentNightStages, stageId].slice(-2) })),

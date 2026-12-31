@@ -11,7 +11,7 @@ export type GamePhase =
   | 'next-stage'
   | 'run-finished'
 
-export type BugZone = 'sky' | 'tree' | 'grass' | 'ground'
+export type BugZone = 'sky' | 'tree' | 'grass' | 'ground' | 'water'
 
 export type ZoneArea = { xMin: number; xMax: number; yMin: number; yMax: number }
 
@@ -28,6 +28,8 @@ export type BugMaster = {
   movement: BugMovement
   /** フィールドでの表示倍率（省略時は1） */
   fieldScale?: number
+  /** 背景にまぎれやすい虫に、細く濃いふちどりを足す（草の虫には自動で付く） */
+  outline?: boolean
 }
 
 export type SpawnEntry = {
@@ -46,7 +48,8 @@ export type StageMaster = {
   ambientColor: string
   ambientText: string
   spawnTable: SpawnEntry[]
-  zones: Record<BugZone, ZoneArea[]>
+  /** 虫が出る範囲。そのステージの虫が使う場所だけ書く */
+  zones: Partial<Record<BugZone, ZoneArea[]>>
 }
 
 export type SaveData = {
@@ -56,6 +59,8 @@ export type SaveData = {
   unlockedStages: string[]
   /** 直近の夜ステージ（新しいものが後ろ、最大2件）。古い記録には無い */
   recentNightStages?: string[]
+  /** 直近の昼ステージ（同上） */
+  recentDayStages?: string[]
   settings: SettingsData
 }
 

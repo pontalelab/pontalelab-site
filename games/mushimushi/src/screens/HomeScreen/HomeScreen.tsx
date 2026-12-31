@@ -1,19 +1,18 @@
 import type { ScreenName } from '../../types/screen'
 import { SCREENS } from '../../constants/screens'
 import { useGameStore } from '../../stores/gameStore'
-import { FIXED_STAGES } from '../../constants/run'
+import { pickFirstStage } from '../../systems/stagePicker'
 import styles from './HomeScreen.module.css'
 
 interface Props {
-  onNavigate: (screen: ScreenName) => void
+  onNavigate: (screen: ScreenName) => boolean
 }
 
 export function HomeScreen({ onNavigate }: Props) {
   const setStage = useGameStore((s) => s.setStage)
 
   function startGame() {
-    setStage(FIXED_STAGES[0])
-    onNavigate(SCREENS.STAGE)
+    if (onNavigate(SCREENS.STAGE)) setStage(pickFirstStage())
   }
 
   return (
@@ -62,7 +61,7 @@ export function HomeScreen({ onNavigate }: Props) {
           letterSpacing: '0.05em',
         }}
       >
-        v0.0.3
+        v0.0.4
       </span>
     </div>
   )
