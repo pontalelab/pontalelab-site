@@ -149,6 +149,28 @@ export const bugMasters: BugMaster[] = [
     movement: 'wander',
     fieldScale: 1.4,
   },
+  {
+    id: 'kiageha',
+    name: 'キアゲハ',
+    rarity: 'common',
+    sprite: '🦋',
+    description: '黄色と黒のもようの大きなチョウ。日当たりのよい草原や畑を飛び、花のみつを吸う。',
+    stages: ['grass_day'],
+    zone: 'sky',
+    movement: 'wander',
+    fieldScale: 1.3,
+  },
+  {
+    id: 'oomurasaki',
+    name: 'オオムラサキ',
+    rarity: 'rare',
+    sprite: '🦋',
+    description: '日本の国蝶。雑木林にすみ、木の樹液を吸う。オスの羽は青むらさき色。数がへっている。',
+    stages: ['forest_evening'],
+    zone: 'tree',
+    movement: 'wander',
+    fieldScale: 1.4,
+  },
 ];
 
 export const bugMap = new Map(bugMasters.map((b) => [b.id, b]));

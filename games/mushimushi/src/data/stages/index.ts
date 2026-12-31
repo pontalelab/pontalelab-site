@@ -16,6 +16,7 @@ export const stageMasters: StageMaster[] = [
       { bugId: 'monshirocho', weight: 70 },
       { bugId: 'syouryou_batta', weight: 70 },
       { bugId: 'ookamakiri', weight: 70 },
+      { bugId: 'kiageha', weight: 70 },
       { bugId: 'oniyanma', weight: 8 },
     ],
     // 画像構成: 上半分が青空、下半分が草原
@@ -65,6 +66,7 @@ export const stageMasters: StageMaster[] = [
       { bugId: 'higurashi', weight: 20 },
       { bugId: 'haguro_tonbo', weight: 20 },
       { bugId: 'oniyanma', weight: 4 },
+      { bugId: 'oomurasaki', weight: 4 },
     ],
     // 画像構成: 上部がオレンジ空、左右に木、中央下が草地
     zones: {
