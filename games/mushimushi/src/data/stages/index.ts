@@ -40,6 +40,7 @@ export const stageMasters: StageMaster[] = [
     spawnTable: [
       { bugId: 'shiokara_tonbo', weight: 20 },
       { bugId: 'amenbo', weight: 20 },
+      { bugId: 'gin_yanma', weight: 20 },
     ],
     // 画像構成: 上半分が青空、左右に木、中央下が岸に囲まれた池、手前が草地
     zones: {
