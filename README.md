@@ -145,7 +145,7 @@ node tools/zukan-build/generate.js
 | ワークフロー | 動くとき | すること |
 |---|---|---|
 | `build-mushimushi.yml`・`build-kenkenchizu.yml`・`build-pokopokosea.yml` | 各ゲームのソースを変えたプルリクエスト、`main` へのマージ | プルリクエストではビルドの確認だけ。`main` ではビルドして成果物を自動コミット |
-| `supabase-keepalive.yml` | 3日おき、または手動 | Supabase（無料プラン）が使われずに一時停止しないよう、データを1件読み取る |
+| `supabase-keepalive.yml` | 6時間ごと、または手動 | Supabase（無料プラン）が使われずに一時停止しないよう、データを1件読み取る |
 | `pages build and deployment` | `main` の更新 | GitHub Pages への公開（GitHub が自動で用意するもの） |
 
 `main` への自動コミットは、オーナーが承認したマージをきっかけに行われるもので、[憲章 第7条](docs/charter.md) で認めている例外です。
