@@ -92,6 +92,28 @@ export const bugMasters: BugMaster[] = [
     movement: 'stationary',
     fieldScale: 0.85,
   },
+  {
+    id: 'higurashi',
+    name: 'ヒグラシ',
+    rarity: 'common',
+    sprite: '🪲',
+    description: '夕方や朝早くに「カナカナ」と鳴くセミ。うす暗い林にすむ。',
+    stages: ['forest_evening'],
+    zone: 'tree',
+    movement: 'stationary',
+    fieldScale: 0.85,
+  },
+  {
+    id: 'ookamakiri',
+    name: 'オオカマキリ',
+    rarity: 'uncommon',
+    sprite: '🦗',
+    description: '草むらでえものを待つ、大きなカマキリ。前あしがカマの形。',
+    stages: ['grass_day'],
+    zone: 'grass',
+    movement: 'sway',
+    fieldScale: 1.15,
+  },
 ];
 
 export const bugMap = new Map(bugMasters.map((b) => [b.id, b]));

@@ -15,13 +15,14 @@ export const stageMasters: StageMaster[] = [
       { bugId: 'nanahoshi_tentou', weight: 70 },
       { bugId: 'monshirocho', weight: 70 },
       { bugId: 'syouryou_batta', weight: 70 },
+      { bugId: 'ookamakiri', weight: 70 },
       { bugId: 'oniyanma', weight: 8 },
     ],
     // 画像構成: 上半分が青空、下半分が草原
     zones: {
       sky:    [{ xMin: 5,  xMax: 92, yMin: 3,  yMax: 40 }],
       tree:   [{ xMin: 5,  xMax: 92, yMin: 35, yMax: 55 }], // 地平線付近（未使用）
-      grass:  [{ xMin: 5,  xMax: 92, yMin: 52, yMax: 85 }],
+      grass:  [{ xMin: 8,  xMax: 92, yMin: 74, yMax: 93 }], // 空や山に浮かないよう、草の上だけ
       ground: [{ xMin: 5,  xMax: 92, yMin: 78, yMax: 90 }], // 未使用
     },
   },
@@ -38,14 +39,15 @@ export const stageMasters: StageMaster[] = [
     spawnTable: [
       { bugId: 'kabutomushi', weight: 20 },
       { bugId: 'nokogiri_kuwagata', weight: 20 },
+      { bugId: 'higurashi', weight: 20 },
       { bugId: 'oniyanma', weight: 4 },
     ],
     // 画像構成: 上部がオレンジ空、左右に木、中央下が草地
     zones: {
       sky:    [{ xMin: 18, xMax: 82, yMin: 3,  yMax: 22 }],
       tree:   [
-        { xMin: 2,  xMax: 28, yMin: 10, yMax: 72 }, // 左の木
-        { xMin: 68, xMax: 95, yMin: 10, yMax: 72 }, // 右の木
+        { xMin: 6,  xMax: 28, yMin: 60, yMax: 80 }, // 左の木（スマホでは上半分が空になるため、下だけ）
+        { xMin: 70, xMax: 94, yMin: 22, yMax: 76 }, // 右の木
       ],
       grass:  [{ xMin: 18, xMax: 78, yMin: 65, yMax: 87 }],
       ground: [{ xMin: 10, xMax: 85, yMin: 80, yMax: 90 }], // 未使用

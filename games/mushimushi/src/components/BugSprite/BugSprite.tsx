@@ -118,7 +118,7 @@ export const BugSprite = memo(function BugSprite({ bug, onCapture, onCaptureComp
       {/* Wrapper div handles horizontal flip without conflicting with animation */}
       <div style={flipStyle}>
         <img
-          className={styles.sprite}
+          className={`${styles.sprite} ${master.zone === 'grass' ? styles.inGrass : ''}`}
           src={`${import.meta.env.BASE_URL}bugs/${master.id}.png`}
           alt={master.name}
           draggable={false}
