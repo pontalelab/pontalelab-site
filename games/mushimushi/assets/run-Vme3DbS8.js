@@ -1,1 +1,0 @@
-var e=[`grass_day`,`forest_evening`],t=[`night_field`,`forest_night`];export{t as n,e as t};
