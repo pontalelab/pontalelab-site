@@ -70,7 +70,8 @@ export const BugSprite = memo(function BugSprite({ bug, onCapture, onCaptureComp
     (master.movement === 'sway' && facingRight) ||
     (master.movement === 'wander' && (wanderRef.current?.goRight ?? false))
 
-  const flipStyle: React.CSSProperties = flipHorizontal ? { transform: 'scaleX(-1)' } : {}
+  const scale = master.fieldScale ?? 1
+  const flipStyle: React.CSSProperties = { transform: `scale(${flipHorizontal ? -scale : scale}, ${scale})` }
 
   const inlineStyle = {
     left: `${bug.x}%`,

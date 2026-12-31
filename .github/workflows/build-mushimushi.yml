@@ -66,6 +66,7 @@ jobs:
         run: |
           rsync -a --delete \
             --exclude='src' \
+            --exclude='tests' \
             --exclude='public' \
             --exclude='node_modules' \
             --exclude='dist' \

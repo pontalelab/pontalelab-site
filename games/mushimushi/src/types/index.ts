@@ -26,6 +26,8 @@ export type BugMaster = {
   stages: string[]
   zone: BugZone
   movement: BugMovement
+  /** フィールドでの表示倍率（省略時は1） */
+  fieldScale?: number
 }
 
 export type SpawnEntry = {
@@ -40,6 +42,7 @@ export type StageMaster = {
   timeLabel: string
   timeOfDay: TimeOfDay
   background: string
+  bgm: string
   ambientColor: string
   ambientText: string
   spawnTable: SpawnEntry[]
@@ -51,6 +54,8 @@ export type SaveData = {
   discoveredBugs: string[]
   capturedCounts: Record<string, number>
   unlockedStages: string[]
+  /** 直近の夜ステージ（新しいものが後ろ、最大2件）。古い記録には無い */
+  recentNightStages?: string[]
   settings: SettingsData
 }
 

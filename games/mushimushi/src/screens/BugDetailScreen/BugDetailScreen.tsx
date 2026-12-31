@@ -41,10 +41,12 @@ export function BugDetailScreen({ bugId, onNavigate }: Props) {
 
   const rarityColor = RARITY_COLOR[master.rarity]
   const rarityLabel = RARITY_LABEL[master.rarity]
-  const habitats = master.stages
-    .map((id) => stageMap.get(id)?.shortName)
-    .filter((n): n is string => !!n)
-    .join('・')
+  // 同じ場所の夕方と夜など、同じ名前は1回だけ出す
+  const habitats = [...new Set(
+    master.stages
+      .map((id) => stageMap.get(id)?.shortName)
+      .filter((n): n is string => !!n),
+  )].join('・')
 
   return (
     <div className={styles.screen}>
@@ -61,7 +63,7 @@ export function BugDetailScreen({ bugId, onNavigate }: Props) {
       </div>
 
       <div className={styles.body}>
-        <div className={styles.spriteWrap}>
+        <div className={`${styles.spriteWrap} ${isDiscovered ? styles.spriteLit : ''}`}>
           <img
             className={`${styles.sprite} ${!isDiscovered ? styles.silhouette : ''}`}
             src={`${import.meta.env.BASE_URL}bugs/${master.id}.png`}

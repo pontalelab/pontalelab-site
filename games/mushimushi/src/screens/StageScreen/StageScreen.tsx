@@ -7,9 +7,10 @@ import { BugSprite } from '../../components/BugSprite/BugSprite'
 import { processCatch, type ScreenEffect } from '../../systems/captureSystem'
 import { saveGame } from '../../systems/saveSystem'
 import { audioSystem } from '../../systems/audioSystem'
+import { chooseNightStage } from '../../systems/nightRoute'
 import type { ScreenName } from '../../types/screen'
 import { SCREENS } from '../../constants/screens'
-import { RUN_STAGES, CAPTURES_PER_STAGE } from '../../constants/run'
+import { FIXED_STAGES, NIGHT_STAGES, CAPTURES_PER_STAGE } from '../../constants/run'
 import { HudButton } from './components/HudButton/HudButton'
 import { BottomInfoArea } from './components/BottomInfoArea/BottomInfoArea'
 import styles from './StageScreen.module.css'
@@ -17,6 +18,23 @@ import styles from './StageScreen.module.css'
 const SCREEN_EFFECT_CLASS: Record<ScreenEffect, string> = {
   darken: styles.darken,
   special: styles.special,
+}
+
+// ── 次のステージ：最初の2つは決まった順、3つ目は夜のステージから選ぶ ──
+function decideNextStage(currentStageId: string): string | null {
+  const idx = FIXED_STAGES.indexOf(currentStageId)
+  if (idx < 0) return null
+  if (idx < FIXED_STAGES.length - 1) return FIXED_STAGES[idx + 1]
+
+  const game = useGameStore.getState()
+  const nights = NIGHT_STAGES.map((id) => ({
+    id,
+    bugIds: stageMap.get(id)?.spawnTable.map((e) => e.bugId) ?? [],
+  }))
+  const next = chooseNightStage(nights, useEncyclopediaStore.getState().discoveredBugs, game.recentNightStages)
+  game.addNightStage(next)
+  saveGame()
+  return next
 }
 
 // ── Catch net effect ──
@@ -353,8 +371,8 @@ export function StageScreen({ onNavigate }: Props) {
   const navInfoRef = useRef<{ nextStageId: string | null } | null>(null)
 
   useEffect(() => {
-    audioSystem.setStage(currentStageId)
-  }, [currentStageId])
+    if (stage) audioSystem.setBgm(stage.bgm)
+  }, [stage])
 
   useEffect(() => {
     captureCountRef.current = 0
@@ -408,9 +426,7 @@ export function StageScreen({ onNavigate }: Props) {
     captureCountRef.current += 1
     if (captureCountRef.current >= CAPTURES_PER_STAGE) {
       stageDoneRef.current = true
-      const idx = (RUN_STAGES as readonly string[]).indexOf(currentStageId)
-      const nextStageId = idx >= 0 && idx < RUN_STAGES.length - 1 ? RUN_STAGES[idx + 1] : null
-      navInfoRef.current = { nextStageId }
+      navInfoRef.current = { nextStageId: decideNextStage(currentStageId) }
     }
   }, [captureBugInStore, discoverBug, incrementCapture, currentStageId])
 
@@ -486,7 +502,8 @@ export function StageScreen({ onNavigate }: Props) {
           onStageSwitch={() => {
             if (transition.nextStageId) {
               setStage(transition.nextStageId)
-              audioSystem.setStage(transition.nextStageId)
+              const bgm = stageMap.get(transition.nextStageId)?.bgm
+              if (bgm) audioSystem.setBgm(bgm)
             }
           }}
           onDone={() => {

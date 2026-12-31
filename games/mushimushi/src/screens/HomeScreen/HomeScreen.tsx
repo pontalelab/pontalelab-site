@@ -1,7 +1,7 @@
 import type { ScreenName } from '../../types/screen'
 import { SCREENS } from '../../constants/screens'
 import { useGameStore } from '../../stores/gameStore'
-import { RUN_STAGES } from '../../constants/run'
+import { FIXED_STAGES } from '../../constants/run'
 import styles from './HomeScreen.module.css'
 
 interface Props {
@@ -12,7 +12,7 @@ export function HomeScreen({ onNavigate }: Props) {
   const setStage = useGameStore((s) => s.setStage)
 
   function startGame() {
-    setStage(RUN_STAGES[0])
+    setStage(FIXED_STAGES[0])
     onNavigate(SCREENS.STAGE)
   }
 
@@ -62,7 +62,7 @@ export function HomeScreen({ onNavigate }: Props) {
           letterSpacing: '0.05em',
         }}
       >
-        v0.0.1
+        v0.0.2
       </span>
     </div>
   )

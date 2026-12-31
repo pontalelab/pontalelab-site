@@ -135,6 +135,14 @@
   pointer-events: none;
 }
 
+/* 黒っぽい虫も見えるように、絵の後ろをやわらかく照らす */
+.cardDiscovered .cardSprite {
+  box-sizing: content-box;
+  padding: 10px;
+  margin: -10px;
+  background: radial-gradient(circle closest-side, rgba(255, 240, 205, 0.6) 0%, rgba(240, 214, 165, 0.36) 50%, rgba(255, 248, 230, 0) 100%);
+}
+
 .silhouette {
   filter: brightness(0) opacity(0.18);
 }
