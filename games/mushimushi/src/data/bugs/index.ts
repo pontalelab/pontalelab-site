@@ -171,6 +171,18 @@ export const bugMasters: BugMaster[] = [
     movement: 'wander',
     fieldScale: 1.4,
   },
+  {
+    id: 'gin_yanma',
+    name: 'ギンヤンマ',
+    rarity: 'uncommon',
+    sprite: '🪲',
+    description: '池の上を飛びまわる大きなトンボ。オスは、腹のつけ根が水色。',
+    stages: ['pond_day'],
+    zone: 'sky',
+    movement: 'wander',
+    fieldScale: 1.8,
+    outline: true,
+  },
 ];
 
 export const bugMap = new Map(bugMasters.map((b) => [b.id, b]));

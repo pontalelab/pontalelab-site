@@ -39,7 +39,7 @@
 | 池を足して4ステージにする | 見送り。1回のゲームが長くなる |
 
 ## 今回やらないこと
-- ギンヤンマ（絵ができたら池に足す候補）、ミズカマキリ
+- ミズカマキリ
 - タガメ・ゲンゴロウ（環境省のレッドリストに載る希少な虫のため）
 - 鳴き声、昆虫図鑑のページ、「生息地」の表示名の変更
 
@@ -54,3 +54,11 @@
 - 確かめた（検索結果の要約。資料の本文は開いていない）：ハグロトンボは水草の多いゆるやかな川にすみ、羽化したあとは林で過ごす（[Honda 生きもの図鑑](https://www.honda.co.jp/outdoor/knowledge/adventure/picture-book/hagurotonbo/)、[昆虫図鑑サイト](https://konchu-zukan.info/hagurotonbo.php)）。シオカラトンボは湿地やため池に多い（[Honda 生きもの図鑑](https://www.honda.co.jp/outdoor/knowledge/adventure/picture-book/shiokaratonbo)）。アメンボは水面に落ちた小さな虫を食べる（[ホンシェルジュ](https://honcierge.jp/articles/shelf_story/6475)）。
 - 同じく：キアゲハは開けた草原や畑にすみ、前の羽のつけ根が一様に黒い（[森と水の郷あきた](https://www.forest-akita.jp/data/konchu/09-ageha/ageha.html)、[虫さがしマップ](https://insect.lb-product.com/insects/ki-ageha)）。オオムラサキは雑木林で樹液を吸い、環境省のレッドリスト2020で準絶滅危惧（[INSECT MAPS](https://insect-maps.com/insects/sasakia-charonda/)）。
 - まだ：5種の絵と図鑑の写真との見比べ。
+
+## 追記：ギンヤンマの追加（2026-12-31、v0.0.5）
+池の虫が2種だけだったため、絵ができたギンヤンマを足した。
+
+- 池（昼）の水面の近くを飛ぶ。アンコモン。出やすさは池のほかの2種と同じ（3種とも約33%）
+- 説明文：池の上を飛びまわる大きなトンボ。オスは、腹のつけ根が水色。
+- 確かめた（検索結果の要約）：池や沼で羽化し、水辺を好む。オスは腹の第2・3節が水色（[Honda 生きもの図鑑](https://www.honda.co.jp/outdoor/knowledge/adventure/picture-book/ginyanma/)、[昆虫図鑑サイト](https://konchu-zukan.info/ginyanma.php)）
+- まだ：図鑑の写真との見比べ
