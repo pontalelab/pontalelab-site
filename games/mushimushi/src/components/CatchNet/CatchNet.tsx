@@ -50,7 +50,8 @@ export function CatchNet({ at, look, onCaught, onDone }: Props) {
       if (ctx) {
         ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
         ctx.clearRect(0, 0, width, height)
-        drawNet(ctx, pose, look, !caught)
+        // 傾いて飛んでいた虫は、すくう間にまっすぐに戻す
+        drawNet(ctx, pose, { ...look, tilt: look.tilt * Math.max(0, 1 - ms / revealAt) }, !caught)
       }
       frame = requestAnimationFrame(tick)
     }

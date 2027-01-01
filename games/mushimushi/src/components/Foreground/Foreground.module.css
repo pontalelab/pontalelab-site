@@ -1,0 +1,75 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 7; /* 虫（5）より手前、ボタンと下の表示（10）より奥 */
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.piece {
+  position: absolute;
+}
+
+.piece img {
+  display: block;
+  width: auto;
+  max-width: none;
+  will-change: transform;
+}
+
+.sway {
+  transform-origin: 50% 100%;
+  animation: reed-sway 6s ease-in-out infinite;
+}
+
+.float {
+  animation: pad-float 6s ease-in-out infinite;
+}
+
+/* 1回落ちたら、しばらく間をあける。虫とまちがえないよう、小さくゆっくり */
+.fall {
+  opacity: 0;
+  animation: leaf-fall 11s linear infinite;
+}
+
+.wideOnly {
+  display: none;
+}
+
+@media (min-width: 700px) {
+  .wideOnly {
+    display: block;
+  }
+}
+
+/* 風にゆっくり押されて、少しゆり戻す */
+@keyframes reed-sway {
+  0%, 100% { transform: skewX(-1.2deg); }
+  30% { transform: skewX(-4deg); }
+  48% { transform: skewX(-2.4deg); }
+  62% { transform: skewX(-3.4deg); }
+  85% { transform: skewX(0.6deg); }
+}
+
+@keyframes leaf-fall {
+  0% { transform: translate(0, -5vh) rotate(-20deg); opacity: 0; }
+  6% { opacity: 0.9; }
+  16% { transform: translate(34px, 11vh) rotate(28deg); }
+  30% { transform: translate(-12px, 27vh) rotate(-24deg); }
+  44% { transform: translate(30px, 43vh) rotate(30deg); }
+  58% { transform: translate(-8px, 59vh) rotate(-16deg); opacity: 0.9; }
+  66%, 100% { transform: translate(6px, 69vh) rotate(4deg); opacity: 0; }
+}
+
+@keyframes pad-float {
+  0%, 100% { transform: translate(0, 0) rotate(-0.4deg); }
+  50% { transform: translate(3px, 1.5px) rotate(0.4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sway,
+  .float,
+  .fall {
+    animation: none;
+  }
+}

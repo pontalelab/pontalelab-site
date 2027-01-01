@@ -40,6 +40,33 @@
     drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
 }
 
+/* チョウの羽ばたき。ときどき羽を開いたまま休む */
+.flap_side {
+  animation: flap-side 1.3s linear infinite;
+}
+
+.flap_up {
+  transform-origin: 42% 62%;
+  animation: flap-up 1.3s linear infinite;
+}
+
+@keyframes flap-side {
+  0%, 24%, 48%, 72%, 100% { transform: scaleX(1); }
+  12%, 36%, 60% { transform: scaleX(0.5); }
+}
+
+@keyframes flap-up {
+  0%, 24%, 48%, 72%, 100% { transform: scaleY(1); }
+  12%, 36%, 60% { transform: scaleY(0.62); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flap_side,
+  .flap_up {
+    animation: none;
+  }
+}
+
 /* ── Movement type overrides ── */
 .sway {
   animation: bug-sway 5s ease-in-out infinite, bug-spawn 0.7s ease-out forwards;
@@ -47,6 +74,11 @@
 
 .wander {
   animation: bug-wander var(--wander-dur, 8s) linear forwards, bug-spawn 0.7s ease-out forwards;
+}
+
+/* 位置と向きは BugSprite.tsx が動かす */
+.fly {
+  animation: none;
 }
 
 @keyframes bug-sway {
