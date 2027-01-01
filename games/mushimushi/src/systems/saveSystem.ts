@@ -26,6 +26,7 @@ export function saveGame(): void {
     unlockedStages: game.unlockedStages,
     recentNightStages: game.recentNightStages,
     recentDayStages: game.recentDayStages,
+    recentEveningStages: game.recentEveningStages,
     settings: {
       soundEnabled: settings.soundEnabled,
       volume: settings.volume,
@@ -54,7 +55,7 @@ export function loadGame(): void {
       data.discoveredBugs,
       data.capturedCounts,
     );
-    useGameStore.getState().loadFromSave(data.unlockedStages, data.recentNightStages, data.recentDayStages);
+    useGameStore.getState().loadFromSave(data.unlockedStages, data.recentNightStages, data.recentDayStages, data.recentEveningStages);
     useSettingsStore.getState().loadFromSave(data.settings);
   } catch {
     // corrupted save — start fresh

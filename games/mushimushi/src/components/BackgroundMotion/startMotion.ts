@@ -47,6 +47,7 @@ export function startMotion(
   canvas: HTMLCanvasElement,
   urls: { picture: string; mask: string },
   settings: MotionSettings,
+  focusX: number,
 ): () => void {
   let stopped = false
   let frame = 0
@@ -84,6 +85,7 @@ export function startMotion(
       else if (value.length === 2) g.uniform2f(at(name), value[0], value[1])
       else g.uniform3f(at(name), value[0], value[1], value[2])
     }
+    g.uniform1f(at('focusX'), focusX)
     const time = at('t')
     const crop = at('crop')
 

@@ -30,6 +30,12 @@ export const foreground: Record<string, ForegroundPiece[]> = {
     { image: 'leaf', x: 34, sink: 0, height: 11, move: 'fall' },
     { image: 'leaf', x: 76, sink: 0, height: 13, move: 'fall', flip: true },
   ],
+  rice_evening: [
+    { image: 'grass_low', x: 38, sink: 16, height: 48, move: 'sway' },
+    { image: 'grass_low', x: 62, sink: 16, height: 46, move: 'sway', flip: true, wideOnly: true },
+    { image: 'rice', x: -3, sink: 22, height: 118, move: 'sway' },
+    { image: 'rice', x: 101, sink: 22, height: 136, move: 'sway', flip: true },
+  ],
   waterside_night: [
     { image: 'reeds_low', x: 62, sink: 14, height: 62, move: 'sway' },
     { image: 'reeds_low', x: 44, sink: 14, height: 58, move: 'sway', flip: true, wideOnly: true },

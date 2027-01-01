@@ -33,6 +33,10 @@ LAYERS = {
         "reeds_low": {"size": (620, 260), "blades": 32, "seed": 14, "wide": 1.3},
         "leaf": {"leaf": (150, 84)},
     },
+    "rice_evening": {
+        "rice": {"size": (560, 480), "blades": 24, "seed": 7, "wide": 1.1, "ears": 11},
+        "grass_low": {"size": (620, 260), "blades": 34, "seed": 19, "wide": 1.3, "colors": "forest_evening"},
+    },
     "waterside_night": {
         "reeds_tall": {"size": (440, 560), "blades": 26, "seed": 17},
         "reeds_low": {"size": (620, 280), "blades": 36, "seed": 29},
@@ -46,6 +50,7 @@ COLORS = {
     "pond_day": {"root": (44, 78, 42), "body": (86, 120, 58), "tip": (146, 168, 88), "light": (198, 212, 132)},
     "grass_day": {"root": (22, 84, 22), "body": (52, 138, 24), "tip": (112, 186, 36), "light": (190, 228, 84)},
     "forest_evening": {"root": (26, 32, 12), "body": (62, 74, 20), "tip": (132, 120, 32), "light": (222, 186, 72)},
+    "rice_evening": {"root": (88, 78, 22), "body": (150, 112, 34), "tip": (208, 154, 56), "light": (246, 206, 112)},
     "waterside_night": {"root": (10, 32, 34), "body": (22, 62, 56), "tip": (46, 96, 80), "light": (104, 156, 138)},
     "night_field": {"root": (4, 18, 24), "body": (10, 40, 42), "tip": (24, 72, 66), "light": (78, 136, 132)},
 }
@@ -129,6 +134,31 @@ def draw_leaf(size, colors):
     return img.resize(size, Image.LANCZOS)
 
 
+def draw_ear(layer, rng, colors, root, tip, ss):
+    """実った稲の穂。茎の先から、重みで弓なりにたれる"""
+    d = ImageDraw.Draw(layer)
+    side = 1 if tip[0] >= root[0] else -1
+    length = rng.uniform(128, 156) * ss
+    line = lambda t: (tip[0] + side * length * 0.6 * t ** 1.35, tip[1] + length * (-0.26 * math.sin(t * 2.5) + 0.86 * t ** 2.3))
+    bend = (root[0] + (tip[0] - root[0]) * 0.1, root[1] + (tip[1] - root[1]) * 0.7)
+    stem = [((1 - t) ** 2 * root[0] + 2 * t * (1 - t) * bend[0] + t * t * tip[0], (1 - t) ** 2 * root[1] + 2 * t * (1 - t) * bend[1] + t * t * tip[1]) for t in (i / 30 for i in range(31))]
+    d.line(stem + [line(i / 30) for i in range(1, 29)], fill=tuple(int(c) for c in mix(colors["body"], colors["tip"], 0.4)) + (255,), width=3 * ss, joint="curve")
+    for i in range(30):
+        t = 0.3 + 0.7 * i / 29
+        x, y = line(t)
+        x2, y2 = line(min(1, t + 0.03) if t < 0.97 else t - 0.03)
+        ang = math.atan2(y2 - y, x2 - x) if t < 0.97 else math.atan2(y - y2, x - x2)
+        ang += (0.5 if i % 2 else -0.5) + rng.uniform(-0.12, 0.12)
+        gl, gw = rng.uniform(8.5, 10.5) * ss, rng.uniform(3.6, 4.4) * ss
+        cx, cy = x + math.cos(ang) * gl * 0.7, y + math.sin(ang) * gl * 0.7
+        grain = lambda k, ox=0, oy=0: [(cx + ox + math.cos(a) * gl * k * math.cos(ang) - math.sin(a) * gw * k * math.sin(ang),
+                                       cy + oy + math.cos(a) * gl * k * math.sin(ang) + math.sin(a) * gw * k * math.cos(ang)) for a in (j * math.pi / 9 for j in range(18))]
+        tone = rng.uniform(0, 0.55)
+        d.polygon(grain(1.14), fill=tuple(int(c * 0.82) for c in colors["body"]) + (255,))
+        d.polygon(grain(0.95), fill=tuple(int(c) for c in mix(colors["tip"], colors["light"], tone)) + (255,))
+        d.polygon(grain(0.42, -0.8 * ss, -1.2 * ss), fill=tuple(int(c) for c in mix(colors["light"], (255, 240, 190), 0.4)) + (255,))
+
+
 def draw_reeds(spec, colors):
     rng = random.Random(spec["seed"])
     ss = 3
@@ -144,6 +174,11 @@ def draw_reeds(spec, colors):
         lean = (u * 0.34 + rng.uniform(-0.2, 0.2)) * tall
         tip = (min(w - 8 * ss, max(8 * ss, x + lean)), h - tall + 6 * ss)
         draw_blade(img, rng, colors, (x, h + 4 * ss), tip, rng.uniform(5.5, 9) * spec.get("wide", 1) * ss, 0.74 + 0.3 * depth)
+    for i in range(spec.get("ears", 0)):
+        u = ((i * 0.618 + 0.2) % 1) * 2 - 1
+        x = w * (0.5 + 0.24 * u)
+        tall = h * rng.uniform(0.66, 0.9) * (1 - 0.25 * u * u)
+        draw_ear(img, rng, colors, (x, h), (x + (u * 0.2 + rng.uniform(-0.06, 0.06)) * tall, h - tall), ss)
     out = np.asarray(img.resize(spec["size"], Image.LANCZOS)).astype(float).copy()
     low = np.mgrid[: out.shape[0], : out.shape[1]][0] / out.shape[0]
     out[..., 3] *= 1 - smooth(low, 0.9, 1.0)  # 根元の切り口をぼかす
@@ -161,6 +196,6 @@ if __name__ == "__main__":
             elif "leaf" in spec:
                 img = draw_leaf(spec["leaf"], COLORS[name])
             else:
-                img = draw_reeds(spec, COLORS[name])
+                img = draw_reeds(spec, COLORS[spec.get("colors", name)])
             img.save(out / f"{piece}.png", optimize=True)
             print("作成", name, piece, img.size)
