@@ -55,3 +55,12 @@ test('チョウは、進みながら何度も上下する。トンボより上�
   }
   assert.ok(turns('flutter') > 8 && turns('glide') < 6, `${turns('flutter')} ${turns('glide')}`)
 })
+
+test('チョウは、1回の飛行で大きく上り下りしない。高さは毎回変わる', () => {
+  const middles = many({ ...sky, style: 'flutter' } as typeof sky).map((f) => {
+    const ys = f.frames.map((p) => p.y)
+    assert.ok(Math.max(...ys) - Math.min(...ys) < 633 * 0.27, `${Math.max(...ys) - Math.min(...ys)}`)
+    return (Math.max(...ys) + Math.min(...ys)) / 2
+  })
+  assert.ok(Math.min(...middles) < 130 && Math.max(...middles) > 400)
+})

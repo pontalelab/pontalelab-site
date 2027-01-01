@@ -38,7 +38,9 @@ const STEPS_PER_LEG = 14
 const HOVER_RANGE = 85
 const HOVER_SPEED = 0.13
 /** チョウの上下のゆれ：はば（px）と、1回にかかる時間、描く細かさ */
-const BOB_PX = 17
+const BOB_PX = 9
+/** チョウが1回飛ぶ間に使う高さの幅（画面の高さに対する割合）。大きく上り下りさせない */
+const FLUTTER_BAND = 0.16
 const BOB_MS = 820
 const BOB_STEP_MS = 90
 
@@ -114,9 +116,13 @@ function addFlutter(frames: FlightFrame[], durationMs: number, random: () => num
 }
 
 /** avoid には、前のトンボが入ってきた向きを渡す（続けて同じ所から出さない） */
-export function planFlight(area: FlightArea, avoid: Side | null = null, random: () => number = Math.random): Flight {
-  // 低い所だけを飛ぶトンボは、上からは出入りしない
-  const sides: Side[] = area.yMin < 0.3 ? ['left', 'right', 'top'] : ['left', 'right']
+export function planFlight(range: FlightArea, avoid: Side | null = null, random: () => number = Math.random): Flight {
+  const style = range.style ?? 'glide'
+  // チョウは、飛ぶ高さを毎回ひとつ選び、その近くだけを飛ぶ
+  const low = range.yMin + random() * (range.yMax - range.yMin - FLUTTER_BAND)
+  const area = style === 'flutter' ? { ...range, yMin: low, yMax: low + FLUTTER_BAND } : range
+  // チョウと、低い所だけを飛ぶトンボは、上からは出入りしない
+  const sides: Side[] = style === 'glide' && area.yMin < 0.3 ? ['left', 'right', 'top'] : ['left', 'right']
   const from = pick(sides.filter((s) => s !== avoid), random)
   const to = pick(sides.filter((s) => s !== from), random)
 
@@ -127,7 +133,6 @@ export function planFlight(area: FlightArea, avoid: Side | null = null, random: 
     points.push(innerPoint(area, points[points.length - 1], high, random))
     high = !high
   }
-  const style = area.style ?? 'glide'
   const hovers = style === 'flutter' ? [] : points.slice(1).filter((_, i) => i === 0 || random() < 0.5)
   points.push(edgePoint(to, area, random))
 
