@@ -215,7 +215,7 @@ export const bugMasters: BugMaster[] = [
     stages: ['night_field'],
     zone: 'grass',
     movement: 'stationary',
-    fieldScale: 1.3,
+    fieldScale: 1.5,
   },
 ];
 
