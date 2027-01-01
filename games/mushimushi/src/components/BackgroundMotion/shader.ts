@@ -13,6 +13,7 @@ varying vec2 screen;
 uniform sampler2D picture;
 uniform sampler2D mask;
 uniform vec2 crop;      // 画面に見えている絵の割合（CSS の cover と同じ）
+uniform float focusX;   // 左右が切れるとき、どこを見せるか（CSS の background-position と同じ）
 uniform float t;
 uniform float water, glint, glintFrom, ripple, sway, breeze, cloudShadow, stars, mist, rays;
 uniform vec2 raysFrom;
@@ -44,7 +45,7 @@ vec3 ring(vec2 uv, float slot) {
 }
 
 void main() {
-  vec2 uv = (screen - .5) * crop + .5;
+  vec2 uv = screen * crop + vec2(focusX, .5) * (1. - crop);
   vec3 m = texture2D(mask, uv).rgb;
   vec2 move = vec2(0.);
 

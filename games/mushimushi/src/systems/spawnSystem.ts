@@ -1,5 +1,6 @@
 import type { SpawnEntry, ActiveBug, ZoneArea, BugZone, StageMaster } from '../types';
 import { bugMap } from '../data/bugs';
+import { toScreenArea } from './pictureZone';
 import { pickPosition } from './spawnPosition';
 
 function weightedRandom(table: SpawnEntry[]): string {
@@ -16,14 +17,14 @@ function weightedRandom(table: SpawnEntry[]): string {
 const FALLBACK_AREA: ZoneArea = { xMin: 20, xMax: 80, yMin: 40, yMax: 70 };
 
 export function createActiveBug(
-  spawnTable: SpawnEntry[],
-  zones: StageMaster['zones'],
+  { spawnTable, zones, focusX }: Pick<StageMaster, 'spawnTable' | 'zones' | 'focusX'>,
   others: ActiveBug[] = [],
 ): ActiveBug {
   const bugId = weightedRandom(spawnTable);
   const master = bugMap.get(bugId);
   const zone: BugZone = master?.zone ?? 'grass';
-  const { x, y } = pickPosition(zones[zone] ?? [FALLBACK_AREA], others);
+  const areas = (zones[zone] ?? [FALLBACK_AREA]).map((a) => toScreenArea(a, window.innerWidth, window.innerHeight, focusX));
+  const { x, y } = pickPosition(areas, others);
   return {
     instanceId: `${Date.now()}-${Math.random()}`,
     bugId,

@@ -23,7 +23,7 @@ export function useSpawnLoop() {
       const current = useGameStore.getState().activeBugs;
       const idleBugs = current.filter((b) => b.state === 'idle');
       if (idleBugs.length >= MAX_ACTIVE_BUGS) return;
-      addActiveBug(createActiveBug(stage.spawnTable, stage.zones, idleBugs));
+      addActiveBug(createActiveBug(stage, idleBugs));
     }, SPAWN_INTERVAL_MS);
 
     return () => clearInterval(spawnTimer);

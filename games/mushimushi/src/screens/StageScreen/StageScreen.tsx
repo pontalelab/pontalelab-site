@@ -419,9 +419,12 @@ export function StageScreen({ onNavigate }: Props) {
       <div
         className={styles.background}
         data-bg={stage?.background}
-        style={stage ? { backgroundImage: `url('${import.meta.env.BASE_URL}bg/${stage.background}.png')` } : undefined}
+        style={stage ? {
+          backgroundImage: `url('${import.meta.env.BASE_URL}bg/${stage.background}.png')`,
+          backgroundPosition: `${(stage.focusX ?? 0.5) * 100}% 50%`,
+        } : undefined}
       >
-        {stage && <BackgroundMotion key={stage.background} name={stage.background} />}
+        {stage && <BackgroundMotion key={stage.background} name={stage.background} focusX={stage.focusX} />}
       </div>
 
       {stage?.timeOfDay === 'night' && (

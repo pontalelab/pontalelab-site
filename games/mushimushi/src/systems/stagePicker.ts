@@ -1,4 +1,4 @@
-import { DAY_STAGES, EVENING_STAGE, NIGHT_STAGES } from '../constants/run'
+import { DAY_STAGES, EVENING_STAGES, NIGHT_STAGES } from '../constants/run'
 import { stageMap } from '../data/stages'
 import { useEncyclopediaStore } from '../stores/encyclopediaStore'
 import { useGameStore } from '../stores/gameStore'
@@ -24,10 +24,15 @@ export function pickFirstStage(): string {
 
 /** 次のステージ。昼 → 夕方 → 夜の順で、夜のあとは無い（null） */
 export function pickNextStage(currentStageId: string): string | null {
-  if (DAY_STAGES.includes(currentStageId)) return EVENING_STAGE
-  if (currentStageId !== EVENING_STAGE) return null
-
   const game = useGameStore.getState()
+  if (DAY_STAGES.includes(currentStageId)) {
+    const next = pick(EVENING_STAGES, game.recentEveningStages)
+    game.addEveningStage(next)
+    saveGame()
+    return next
+  }
+  if (!EVENING_STAGES.includes(currentStageId)) return null
+
   const next = pick(NIGHT_STAGES, game.recentNightStages)
   game.addNightStage(next)
   saveGame()

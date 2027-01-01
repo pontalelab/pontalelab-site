@@ -82,6 +82,35 @@ export const stageMasters: StageMaster[] = [
     },
   },
   {
+    id: 'rice_evening',
+    name: '田んぼ（夕方）',
+    shortName: '田んぼ',
+    timeLabel: '夕方',
+    timeOfDay: 'evening',
+    background: 'rice_evening',
+    focusX: 0.66, // スマホでも、あぜ道と柿の木の両方が見えるように
+    bgm: 'forest_evening',
+    ambientColor: '#FF7043',
+    ambientText: '夕焼けの中で、金色の稲がさらさらとゆれている',
+    spawnTable: [
+      { bugId: 'aki_akane', weight: 20 },
+      { bugId: 'kobane_inago', weight: 20 },
+      { bugId: 'tsukutsuku_boushi', weight: 20 },
+    ],
+    // 画像構成: 上半分が夕空、右寄りに柿の木、中央を通るあぜ道の両側が稲
+    zones: {
+      tree: [
+        { xMin: 71.2, xMax: 72.6, yMin: 57, yMax: 64, inPicture: true }, // 幹
+        { xMin: 68, xMax: 74, yMin: 40, yMax: 51, inPicture: true }, // 太い枝
+      ],
+      grass: [
+        { xMin: 64.5, xMax: 76, yMin: 69.5, yMax: 72, inPicture: true }, // 手前の右の稲
+        { xMin: 48.5, xMax: 51.5, yMin: 63, yMax: 65.5, inPicture: true }, // 左の稲
+        { xMin: 60, xMax: 69, yMin: 63, yMax: 65, inPicture: true }, // 奥の右の稲
+      ],
+    },
+  },
+  {
     id: 'night_field', // 既存の記録と合わせるため、内部の名前は変えない
     name: '水辺（夜）',
     shortName: '水辺',

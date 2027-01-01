@@ -33,6 +33,7 @@ export const backgroundMotion: Record<string, MotionSettings> = {
   grass_day: { ...still, sway: 1.15, breeze: 1, cloudShadow: 1.3 },
   pond_day: { ...still, water: 1, glint: 1, ripple: 1, cloudShadow: 1 },
   forest_evening: { ...still, rays: 1, raysFrom: [0.29, 0.43], raysColor: [1, 0.72, 0.3] },
+  rice_evening: { ...still, sway: 1.1, breeze: 1.3, cloudShadow: 0.6, rays: 0.45, raysFrom: [0.343, 0.463], raysColor: [1, 0.74, 0.4] },
   waterside_night: { ...still, water: 1.15, glint: 0.8, glintFrom: 0.2, stars: 1, mist: 0.5 },
   night_field: { ...still, sway: 0.8, stars: 1, mist: 1, rays: 0.55, raysFrom: [0.303, 0.15], raysColor: [0.45, 0.68, 1] },
 }
