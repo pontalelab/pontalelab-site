@@ -41,6 +41,7 @@ export const stageMasters: StageMaster[] = [
       { bugId: 'shiokara_tonbo', weight: 20 },
       { bugId: 'amenbo', weight: 20 },
       { bugId: 'gin_yanma', weight: 20 },
+      { bugId: 'chou_tonbo', weight: 4 },
     ],
     // 画像構成: 上半分が青空、左右に木、中央下が岸に囲まれた池、手前が草地
     zones: {
@@ -93,14 +94,16 @@ export const stageMasters: StageMaster[] = [
     spawnTable: [
       { bugId: 'genji_botaru', weight: 20 },
       { bugId: 'enma_korogi', weight: 20 },
+      { bugId: 'suzumushi', weight: 20 },
+      { bugId: 'kutsuwamushi', weight: 20 },
     ],
     // 画像構成: 上半分が月夜の空、中央を小川が流れ、手前左と向こう岸の右が草地
     zones: {
       sky:    [{ xMin: 8,  xMax: 90, yMin: 3,  yMax: 45 }],
       tree:   [{ xMin: 72, xMax: 96, yMin: 50, yMax: 65 }], // 未使用
       grass:  [ // 川の上を避ける（％は、画面下の表示を除いた範囲に対する値）
-        { xMin: 17, xMax: 28, yMin: 95, yMax: 96 }, // 手前の岸
-        { xMin: 60, xMax: 80, yMin: 73, yMax: 77 }, // 向こう岸
+        { xMin: 12, xMax: 32, yMin: 94, yMax: 96 }, // 手前の岸
+        { xMin: 58, xMax: 86, yMin: 73, yMax: 77 }, // 向こう岸
       ],
       ground: [{ xMin: 5,  xMax: 92, yMin: 82, yMax: 90 }], // 未使用
     },

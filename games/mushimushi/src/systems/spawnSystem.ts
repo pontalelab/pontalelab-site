@@ -1,5 +1,6 @@
 import type { SpawnEntry, ActiveBug, ZoneArea, BugZone, StageMaster } from '../types';
 import { bugMap } from '../data/bugs';
+import { pickPosition } from './spawnPosition';
 
 function weightedRandom(table: SpawnEntry[]): string {
   const total = table.reduce((sum, e) => sum + e.weight, 0);
@@ -11,25 +12,18 @@ function weightedRandom(table: SpawnEntry[]): string {
   return table[table.length - 1].bugId;
 }
 
-function pickPosition(areas: ZoneArea[]): { x: number; y: number } {
-  const area = areas[Math.floor(Math.random() * areas.length)];
-  return {
-    x: area.xMin + Math.random() * (area.xMax - area.xMin),
-    y: area.yMin + Math.random() * (area.yMax - area.yMin),
-  };
-}
-
 /** 出る範囲の書き忘れがあっても、画面の中ほどに出して止まらないようにする */
 const FALLBACK_AREA: ZoneArea = { xMin: 20, xMax: 80, yMin: 40, yMax: 70 };
 
 export function createActiveBug(
   spawnTable: SpawnEntry[],
   zones: StageMaster['zones'],
+  others: ActiveBug[] = [],
 ): ActiveBug {
   const bugId = weightedRandom(spawnTable);
   const master = bugMap.get(bugId);
   const zone: BugZone = master?.zone ?? 'grass';
-  const { x, y } = pickPosition(zones[zone] ?? [FALLBACK_AREA]);
+  const { x, y } = pickPosition(zones[zone] ?? [FALLBACK_AREA], others);
   return {
     instanceId: `${Date.now()}-${Math.random()}`,
     bugId,
