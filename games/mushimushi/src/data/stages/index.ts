@@ -122,6 +122,8 @@ export const stageMasters: StageMaster[] = [
       { bugId: 'kabutomushi', weight: 20 },
       { bugId: 'nokogiri_kuwagata', weight: 20 },
       { bugId: 'kokuwagata', weight: 20 },
+      { bugId: 'miyama_kuwagata', weight: 20 },
+      { bugId: 'oomizuao', weight: 20 },
     ],
     // 画像構成: 上部が月明かりの空、左右に木、中央下が林道
     zones: {
