@@ -45,7 +45,7 @@ export const stageMasters: StageMaster[] = [
     ],
     // 画像構成: 上半分が青空、左右に木、中央下が岸に囲まれた池、手前が草地
     zones: {
-      sky:   [{ xMin: 8, xMax: 92, yMin: 58, yMax: 82 }], // 水面の近くを飛ぶ
+      sky:   [{ xMin: 8, xMax: 92, yMin: 58, yMax: 82 }], // トンボは flight の高さで飛ぶので、使うのはほかの虫を足したときだけ
       water: [ // 岸とスイレンの葉を避ける
         { xMin: 36, xMax: 58, yMin: 82, yMax: 88 },
         { xMin: 30, xMax: 66, yMin: 88, yMax: 95 },

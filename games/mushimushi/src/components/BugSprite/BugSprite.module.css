@@ -49,6 +49,11 @@
   animation: bug-wander var(--wander-dur, 8s) linear forwards, bug-spawn 0.7s ease-out forwards;
 }
 
+/* 位置と向きは BugSprite.tsx が動かす */
+.fly {
+  animation: none;
+}
+
 @keyframes bug-sway {
   0%   { transform: translate(-50%, -50%) translateX(0)    translateY(0); }
   20%  { transform: translate(-50%, -50%) translateX(38px)  translateY(-5px); }

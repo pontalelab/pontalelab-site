@@ -15,7 +15,7 @@ export type BugZone = 'sky' | 'tree' | 'grass' | 'ground' | 'water'
 
 export type ZoneArea = { xMin: number; xMax: number; yMin: number; yMax: number }
 
-export type BugMovement = 'stationary' | 'sway' | 'wander'
+export type BugMovement = 'stationary' | 'sway' | 'wander' | 'fly'
 
 export type BugMaster = {
   id: string
@@ -26,6 +26,8 @@ export type BugMaster = {
   stages: string[]
   zone: BugZone
   movement: BugMovement
+  /** movement が fly の虫の飛び方。高さは 0＝画面の上、1＝下の表示のすぐ上。noseUp は絵の中で頭が上を向いている角度（度） */
+  flight?: { yMin: number; yMax: number; noseUp: number }
   /** フィールドでの表示倍率（省略時は1） */
   fieldScale?: number
   /** 背景にまぎれやすい虫に、細く濃いふちどりを足す（草の虫には自動で付く） */

@@ -161,16 +161,16 @@ function drawImpact(ctx: CanvasRenderingContext2D, pose: NetPose, t: number) {
   ctx.globalAlpha = pose.alpha
 }
 
-export type BugLook = { img: HTMLImageElement; size: number; flip: boolean }
+export type BugLook = { img: HTMLImageElement; size: number; flip: boolean; /** 絵の傾き（ラジアン） */ tilt: number }
 
 function drawBug(ctx: CanvasRenderingContext2D, pose: NetPose, look: BugLook) {
-  const { img, size, flip } = look
+  const { img, size, flip, tilt } = look
   if (!img.naturalWidth) return
   const h = size
   const w = (size * img.naturalWidth) / img.naturalHeight
   ctx.save()
   ctx.translate(pose.bug.x, pose.bug.y)
-  ctx.rotate(pose.bugTilt)
+  ctx.rotate(pose.bugTilt + tilt)
   if (flip) ctx.scale(-1, 1)
   ctx.shadowColor = 'rgba(18,44,6,0.8)'
   ctx.shadowBlur = 3
