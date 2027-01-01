@@ -40,6 +40,7 @@
 | むしたん キアゲハ・オオムラサキの絵（`games/mushimushi/public/bugs/kiageha.png`・`oomurasaki.png`） | 生成AI で作成（オーナー提供、2026-12-31） | **ChatGPT**（無料版。オーナー確認 2026-12-31） | 上の ChatGPT の画像と同じ | Claude が白い背景を切り抜き、大きさを調整 | 不要と考えられる | 出どころ・プラン確認済み。規約の本文は要確認 |
 | むしたん ギンヤンマの絵（`games/mushimushi/public/bugs/gin_yanma.png`） | 生成AI で作成（オーナー提供、2026-12-31） | **Gemini**（無料版。オーナー確認 2026-12-31） | 上の Gemini の画像と同じ | Claude が白い背景を切り抜き、羽を半透明にし、左右を反転。腹から出ていた余分な脚1本を消した | 不要と考えられる | 出どころ・プラン確認済み。利用条件は要確認 |
 | むしたん チョウトンボ・スズムシ・クツワムシの絵（`games/mushimushi/public/bugs/chou_tonbo.png`・`suzumushi.png`・`kutsuwamushi.png`） | 生成AI で作成（オーナー提供、2027-01-01） | **Gemini**（無料版。オーナー確認 2027-01-01） | 上の Gemini の画像と同じ | Claude が白い背景を切り抜き、大きさを調整。チョウトンボは前の羽の先を半透明にし、頭から出ていた脚1本を消した。クツワムシは緑を落ち着いた色にし、背中と脚を茶色に変えた（2027-01-01） | 不要と考えられる | 出どころ・プラン確認済み。利用条件は要確認 |
+| むしたん・昆虫図鑑 のノコギリクワガタの絵（`games/mushimushi/public/bugs/nokogiri_kuwagata.png`） | 生成AI で作成（オーナー提供、2027-01-01 に差し替え） | **要確認**（ChatGPT か Gemini か） | 作ったサービスに応じて、上の ChatGPT・Gemini の画像と同じ | Claude が白い背景を切り抜き、前の絵と同じ大きさ・位置に合わせた | 不要と考えられる | 要確認 |
 | けんけんちず 都道府県の写真（47枚） | Wikimedia Commons | 各撮影者 | CC BY-SA / CC BY / CC0 / パブリックドメイン | 縮小・圧縮 | 必要なものはゲーム内に表示 | 確認済み（一覧はリポジトリ外の `クレジット一覧.txt`） |
 | 昆虫図鑑の写真 | むしたんのイラスト、Wikimedia Commons など | 各撮影者 | 各図鑑ページに記載 | — | 各図鑑ページに表示 | 確認済み（`tools/zukan-build/image-sourcing.md`） |
 | にょろにょろチンアナゴ の絵（チンアナゴ・背景・障害物）、サムネ・共有画像 | コード（Canvas）で描画。サムネ（`games/thumbs/chinanago.webp`）・共有画像（`ogp/chinanago.jpg`）はタイトル画面を撮影して作成 | 自作（Claude がコードで作成、2026-12-13） | 外部素材なし | — | 不要 | 確認済み |
