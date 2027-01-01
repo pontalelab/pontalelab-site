@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, memo } from 'react'
 import type { ActiveBug, Rarity } from '../../types'
 import { bugMap } from '../../data/bugs'
 import { RARITY_COLOR } from '../../data/rarity'
+import type { BugLook } from '../CatchNet/drawNet'
 import styles from './BugSprite.module.css'
 
 const RARITY_OPACITY: Record<Rarity, number> = {
@@ -12,9 +13,12 @@ const RARITY_OPACITY: Record<Rarity, number> = {
   legendary: 0.30,
 }
 
+/** 虫の絵の、画面での大きさ（CSS の .sprite と同じ） */
+const SPRITE_PX = 72
+
 type Props = {
   bug: ActiveBug
-  onCapture: (instanceId: string, bugId: string, rect: DOMRect) => void
+  onCapture: (instanceId: string, bugId: string, rect: DOMRect, look: BugLook) => void
   onCaptureComplete: (instanceId: string) => void
 }
 
@@ -22,6 +26,7 @@ export const BugSprite = memo(function BugSprite({ bug, onCapture, onCaptureComp
   const [showParticles, setShowParticles] = useState(false)
   const [facingRight, setFacingRight] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
+  const imgRef = useRef<HTMLImageElement>(null)
   const spawnEndedRef = useRef(false)
   const wanderRef = useRef<{ dx: string; dy: string; dur: string; goRight: boolean } | null>(null)
 
@@ -88,8 +93,9 @@ export const BugSprite = memo(function BugSprite({ bug, onCapture, onCaptureComp
   function handleTap() {
     if (bug.state !== 'idle') return
     const rect = buttonRef.current?.getBoundingClientRect()
-    if (!rect) return
-    onCapture(bug.instanceId, bug.bugId, rect)
+    const img = imgRef.current
+    if (!rect || !img) return
+    onCapture(bug.instanceId, bug.bugId, rect, { img, size: SPRITE_PX * scale, flip: flipHorizontal })
   }
 
   function handleAnimationEnd(e: React.AnimationEvent) {
@@ -118,6 +124,7 @@ export const BugSprite = memo(function BugSprite({ bug, onCapture, onCaptureComp
       {/* Wrapper div handles horizontal flip without conflicting with animation */}
       <div style={flipStyle}>
         <img
+          ref={imgRef}
           className={`${styles.sprite} ${master.zone === 'grass' || master.outline ? styles.outlined : ''}`}
           src={`${import.meta.env.BASE_URL}bugs/${master.id}.png`}
           alt={master.name}

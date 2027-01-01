@@ -63,7 +63,8 @@
 }
 
 .capturing {
-  animation: capture-fade 0.18s ease-out forwards;
+  /* すぐに CatchNet が同じ場所へ虫を描くので、元の絵はすぐ消す */
+  animation: capture-fade 0.04s linear forwards;
   pointer-events: none;
 }
 

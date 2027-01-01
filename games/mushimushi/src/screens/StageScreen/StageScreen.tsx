@@ -4,6 +4,9 @@ import { useEncyclopediaStore } from '../../stores/encyclopediaStore'
 import { stageMap } from '../../data/stages'
 import { useSpawnLoop } from '../../hooks/useSpawnLoop'
 import { BugSprite } from '../../components/BugSprite/BugSprite'
+import { CatchNet } from '../../components/CatchNet/CatchNet'
+import type { BugLook } from '../../components/CatchNet/drawNet'
+import type { Vec } from '../../systems/netMotion'
 import { processCatch, type ScreenEffect } from '../../systems/captureSystem'
 import { saveGame } from '../../systems/saveSystem'
 import { audioSystem } from '../../systems/audioSystem'
@@ -20,17 +23,6 @@ const SCREEN_EFFECT_CLASS: Record<ScreenEffect, string> = {
   special: styles.special,
 }
 
-// ── Catch net effect ──
-function CatchEffect({ x, y, onDone }: { x: number; y: number; onDone: () => void }) {
-  return (
-    <div
-      className={styles.catchNet}
-      style={{ left: `${x}px`, top: `${y}px` }}
-      onAnimationEnd={onDone}
-    />
-  )
-}
-
 // ── CaptureReveal: field → center → bottom bar ──
 const ICONS_PER_ROW = 5
 const BAR_PADDING_PX = 12
@@ -41,8 +33,17 @@ interface RevealEntry {
   key: string
   bugId: string
   bugName: string
-  rect: DOMRect
+  /** 網の中の虫の中心と、絵の大きさ（ここから大きくする） */
+  from: Vec
+  size: number
   targetIndex: number
+}
+
+interface NetEntry {
+  id: string
+  at: Vec
+  look: BugLook
+  reveal: Omit<RevealEntry, 'from'>
 }
 
 // Below this many px of downward pointer travel (with more vertical than
@@ -55,7 +56,7 @@ const SWIPE_DOWN_THRESHOLD_PX = 55
 const TEXT_AND_HINT_BLOCK_PX = 76
 const HINT_GAP_PX = 40
 
-function CaptureReveal({ bugId, bugName, rect, targetIndex, onComplete }: RevealEntry & { onComplete: () => void }) {
+function CaptureReveal({ bugId, bugName, from, size, targetIndex, onComplete }: RevealEntry & { onComplete: () => void }) {
   const imgRef = useRef<HTMLImageElement>(null)
   const textRef = useRef<HTMLDivElement>(null)
   const backdropRef = useRef<HTMLDivElement>(null)
@@ -84,8 +85,8 @@ function CaptureReveal({ bugId, bugName, rect, targetIndex, onComplete }: Reveal
     const ty = rawTy + iconSize / 2 - revealSize / 2
 
     // Center display position
-    const sx = rect.left + rect.width / 2 - revealSize / 2
-    const sy = rect.top + rect.height / 2 - revealSize / 2
+    const sx = from.x - revealSize / 2
+    const sy = from.y - revealSize / 2
     const cx = window.innerWidth / 2 - revealSize / 2
     const usableTop = 70
     const usableBottom = window.innerHeight - barHeight
@@ -99,7 +100,7 @@ function CaptureReveal({ bugId, bugName, rect, targetIndex, onComplete }: Reveal
     img.style.height = `${revealSize}px`
 
     const phase1 = img.animate([
-      { transform: `translate(${sx}px, ${sy}px) scale(0.7)` },
+      { transform: `translate(${sx}px, ${sy}px) scale(${size / revealSize})` },
       { transform: `translate(${cx}px, ${cy}px) scale(1)` },
     ], { duration: 500, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)', fill: 'forwards' })
 
@@ -345,7 +346,7 @@ export function StageScreen({ onNavigate }: Props) {
   const [screenEffect, setScreenEffect] = useState<ScreenEffect | null>(null)
   const [runCaptures, setRunCaptures] = useState<string[]>([])
   const [revealQueue, setRevealQueue] = useState<RevealEntry[]>([])
-  const [catchEffects, setCatchEffects] = useState<{ id: string; x: number; y: number }[]>([])
+  const [nets, setNets] = useState<NetEntry[]>([])
   const [transition, setTransition] = useState<{ nextStageId: string | null } | null>(null)
   const captureCountRef = useRef(0)
   const runCaptureCountRef = useRef(0)
@@ -376,7 +377,7 @@ export function StageScreen({ onNavigate }: Props) {
     }
   }, [])
 
-  const handleCapture = useCallback((instanceId: string, _bugId: string, rect: DOMRect) => {
+  const handleCapture = useCallback((instanceId: string, _bugId: string, rect: DOMRect, look: BugLook) => {
     if (stageDoneRef.current) return
     const bug = useGameStore.getState().activeBugs.find((b) => b.instanceId === instanceId)
     if (!bug) return
@@ -389,21 +390,15 @@ export function StageScreen({ onNavigate }: Props) {
     saveGame()
     if (result.screenEffect) setScreenEffect(result.screenEffect)
 
-    // Catch net effect at tap position
-    const cx = rect.left + rect.width / 2
-    const cy = rect.top + rect.height / 2
-    setCatchEffects((prev) => [...prev, { id: instanceId, x: cx, y: cy }])
-
-    // Queue reveal animation
+    // 網を振る。虫をすくい上げたところで「はっけん！」へつなぐ
     const targetIndex = runCaptureCountRef.current
     runCaptureCountRef.current += 1
     pendingRevealCountRef.current += 1
-    setRevealQueue((prev) => [...prev, {
-      key: instanceId,
-      bugId: result.bugId,
-      bugName: result.bugName,
-      rect,
-      targetIndex,
+    setNets((prev) => [...prev, {
+      id: instanceId,
+      at: { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 },
+      look,
+      reveal: { key: instanceId, bugId: result.bugId, bugName: result.bugName, size: look.size, targetIndex },
     }])
 
     captureCountRef.current += 1
@@ -457,12 +452,13 @@ export function StageScreen({ onNavigate }: Props) {
         ))}
       </div>
 
-      {catchEffects.map((c) => (
-        <CatchEffect
-          key={c.id}
-          x={c.x}
-          y={c.y}
-          onDone={() => setCatchEffects((prev) => prev.filter((e) => e.id !== c.id))}
+      {nets.map((net) => (
+        <CatchNet
+          key={net.id}
+          at={net.at}
+          look={net.look}
+          onCaught={(from) => setRevealQueue((prev) => [...prev, { ...net.reveal, from }])}
+          onDone={() => setNets((prev) => prev.filter((n) => n.id !== net.id))}
         />
       ))}
 
@@ -471,7 +467,8 @@ export function StageScreen({ onNavigate }: Props) {
           key={revealQueue[0].key}
           bugId={revealQueue[0].bugId}
           bugName={revealQueue[0].bugName}
-          rect={revealQueue[0].rect}
+          from={revealQueue[0].from}
+          size={revealQueue[0].size}
           targetIndex={revealQueue[0].targetIndex}
           onComplete={() => handleRevealComplete(revealQueue[0].key, revealQueue[0].bugId)}
         />
