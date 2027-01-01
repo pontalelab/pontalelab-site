@@ -11,12 +11,12 @@ export function Foreground({ name }: { name: string }) {
         <div
           key={i}
           className={`${styles.piece} ${p.wideOnly ? styles.wideOnly : ''}`}
-          style={{ left: `${p.x}%`, bottom: `calc(25vh - ${p.sink}px)`, transform: `translateX(-50%) scaleX(${p.flip ? -1 : 1})` }}
+          style={{ left: `${p.x}%`, ...(p.move === 'fall' ? { top: 0 } : { bottom: `calc(25vh - ${p.sink}px)` }), transform: `translateX(-50%) scaleX(${p.flip ? -1 : 1})` }}
         >
           <img
             className={styles[p.move]}
             src={`${import.meta.env.BASE_URL}bg/layers/${name}/${p.image}.png`}
-            style={{ height: p.height, animationDelay: `${i * -1.7}s`, animationDuration: `${5.2 + i * 0.6}s` }}
+            style={{ height: p.height, animationDelay: `${i * -1.7}s`, animationDuration: `${(p.move === 'fall' ? 11 : 5.2) + i * 0.6}s` }}
             alt=""
             draggable={false}
           />

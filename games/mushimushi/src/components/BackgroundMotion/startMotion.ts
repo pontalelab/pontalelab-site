@@ -79,7 +79,11 @@ export function startMotion(
     const at = (name: string) => g.getUniformLocation(program, name)
     g.uniform1i(at('picture'), 0)
     g.uniform1i(at('mask'), 1)
-    for (const [name, value] of Object.entries(settings)) g.uniform1f(at(name), value)
+    for (const [name, value] of Object.entries(settings)) {
+      if (typeof value === 'number') g.uniform1f(at(name), value)
+      else if (value.length === 2) g.uniform2f(at(name), value[0], value[1])
+      else g.uniform3f(at(name), value[0], value[1], value[2])
+    }
     const time = at('t')
     const crop = at('crop')
 

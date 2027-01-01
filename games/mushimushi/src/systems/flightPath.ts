@@ -1,4 +1,7 @@
-/** トンボの飛び方。画面の外から入り、向きを変えたり、少し止まったりしながら、別の所から出ていく */
+/**
+ * トンボとチョウの飛び方。画面の外から入り、向きを変えながら、別の所から出ていく。
+ * トンボ（glide）はすいっと進んで、ときどき止まりかける。チョウ（flutter）は、ひらひら上下しながらゆっくり進む
+ */
 
 type Point = { x: number; y: number }
 export type Side = 'left' | 'right' | 'top'
@@ -9,6 +12,7 @@ export type FlightArea = {
   /** 飛ぶ高さの範囲（0＝上、1＝下の表示のすぐ上） */
   yMin: number
   yMax: number
+  style?: 'glide' | 'flutter'
 }
 
 export type FlightFrame = Point & {
@@ -25,7 +29,7 @@ export type Flight = { from: Side; to: Side; durationMs: number; frames: FlightF
 /** 画面の外へ出す余裕（虫の絵より大きく） */
 const MARGIN = 80
 /** ふだんの速さ（px/秒） */
-const SPEED = 165
+const SPEED = { glide: 165, flutter: 105 }
 /** 小さな子でもタップできる速さと、消える時間（12秒）の両方に収める */
 const MIN_MS = 7500
 const MAX_MS = 11500
@@ -33,6 +37,10 @@ const STEPS_PER_LEG = 14
 /** 止まる場所の近くで、ゆっくりになる範囲と、一番おそいときの速さの割合 */
 const HOVER_RANGE = 85
 const HOVER_SPEED = 0.13
+/** チョウの上下のゆれ：はば（px）と、1回にかかる時間、描く細かさ */
+const BOB_PX = 17
+const BOB_MS = 820
+const BOB_STEP_MS = 90
 
 function edgePoint(side: Side, area: FlightArea, random: () => number): Point {
   const y = area.height * (area.yMin + random() * (area.yMax - area.yMin))
@@ -80,6 +88,31 @@ function curve(points: Point[]): Point[] {
   return out
 }
 
+/** 進む道すじに、ひらひらした上下のゆれを重ねる */
+function addFlutter(frames: FlightFrame[], durationMs: number, random: () => number): FlightFrame[] {
+  const shift = random() * Math.PI * 2
+  const count = Math.round(durationMs / BOB_STEP_MS)
+  let i = 0
+  return Array.from({ length: count + 1 }, (_, k) => {
+    const at = k / count
+    while (i < frames.length - 2 && frames[i + 1].at < at) i++
+    const a = frames[i]
+    const b = frames[i + 1]
+    const t = Math.min(1, Math.max(0, (at - a.at) / (b.at - a.at || 1)))
+    const phase = (at * durationMs / BOB_MS) * Math.PI * 2 + shift
+    // 2つの波を重ねて、同じゆれのくり返しに見えないようにする
+    const bob = Math.sin(phase) * BOB_PX + Math.sin(phase * 0.43 + 1) * BOB_PX * 0.8
+    const sideways = Math.sin(phase * 0.61) * BOB_PX * 0.6
+    return {
+      at,
+      x: a.x + (b.x - a.x) * t + sideways,
+      y: a.y + (b.y - a.y) * t + bob,
+      climb: a.climb * 0.35 - Math.cos(phase) * 9,
+      right: a.right,
+    }
+  })
+}
+
 /** avoid には、前のトンボが入ってきた向きを渡す（続けて同じ所から出さない） */
 export function planFlight(area: FlightArea, avoid: Side | null = null, random: () => number = Math.random): Flight {
   // 低い所だけを飛ぶトンボは、上からは出入りしない
@@ -94,7 +127,8 @@ export function planFlight(area: FlightArea, avoid: Side | null = null, random: 
     points.push(innerPoint(area, points[points.length - 1], high, random))
     high = !high
   }
-  const hovers = points.slice(1).filter((_, i) => i === 0 || random() < 0.5)
+  const style = area.style ?? 'glide'
+  const hovers = style === 'flutter' ? [] : points.slice(1).filter((_, i) => i === 0 || random() < 0.5)
   points.push(edgePoint(to, area, random))
 
   const path = curve(points)
@@ -102,7 +136,7 @@ export function planFlight(area: FlightArea, avoid: Side | null = null, random: 
   for (let i = 1; i < path.length; i++) {
     const near = Math.min(...hovers.map((h) => Math.hypot(path[i].x - h.x, path[i].y - h.y)))
     const slow = HOVER_SPEED + (1 - HOVER_SPEED) * Math.min(1, near / HOVER_RANGE)
-    times.push(times[i - 1] + Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y) / (SPEED * slow))
+    times.push(times[i - 1] + Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y) / (SPEED[style] * slow))
   }
   const total = times[times.length - 1]
 
@@ -117,5 +151,6 @@ export function planFlight(area: FlightArea, avoid: Side | null = null, random: 
     const climb = Math.atan2(-dy, Math.abs(dx)) * 180 / Math.PI
     return { ...p, at: times[i] / total, climb: Math.max(-65, Math.min(65, climb)), right }
   })
-  return { from, to, durationMs: Math.max(MIN_MS, Math.min(MAX_MS, total * 1000)), frames }
+  const durationMs = Math.max(MIN_MS, Math.min(MAX_MS, total * 1000))
+  return { from, to, durationMs, frames: style === 'flutter' ? addFlutter(frames, durationMs, random) : frames }
 }

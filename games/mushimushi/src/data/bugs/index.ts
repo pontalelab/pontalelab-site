@@ -19,7 +19,9 @@ export const bugMasters: BugMaster[] = [
     description: '白い翅に黒い紋様。菜の花畑を好んで飛ぶ。',
     stages: ['grass_day'],
     zone: 'sky',
-    movement: 'wander',
+    movement: 'fly',
+    flight: { yMin: 0.08, yMax: 0.8, noseUp: 0, style: 'flutter' },
+    flap: 'up',
   },
   {
     id: 'syouryou_batta',
@@ -160,7 +162,9 @@ export const bugMasters: BugMaster[] = [
     description: '黄色と黒のもようの大きなチョウ。日当たりのよい草原や畑を飛び、花のみつを吸う。',
     stages: ['grass_day'],
     zone: 'sky',
-    movement: 'wander',
+    movement: 'fly',
+    flight: { yMin: 0.06, yMax: 0.78, noseUp: 0, style: 'flutter' },
+    flap: 'side',
     fieldScale: 1.3,
   },
   {
@@ -171,7 +175,9 @@ export const bugMasters: BugMaster[] = [
     description: '日本の国蝶。雑木林にすみ、木の樹液を吸う。オスの羽は青むらさき色。数がへっている。',
     stages: ['forest_evening'],
     zone: 'tree',
-    movement: 'wander',
+    movement: 'fly',
+    flight: { yMin: 0.1, yMax: 0.8, noseUp: 0, style: 'flutter' },
+    flap: 'side',
     fieldScale: 1.4,
   },
   {

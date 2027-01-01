@@ -43,3 +43,15 @@ test('消えるまでの12秒より前に飛び終わり、時間は必ず前へ
 test('低い所を飛ぶトンボは、上から来ない', () => {
   for (const f of many({ ...sky, yMin: 0.5, yMax: 0.85 })) assert.ok(f.from !== 'top' && f.to !== 'top')
 })
+
+test('チョウは、進みながら何度も上下する。トンボより上下の切りかわりが多い', () => {
+  const turns = (style: 'glide' | 'flutter') => {
+    let n = 0
+    for (const f of many({ ...sky, style } as typeof sky)) {
+      const d = f.frames.slice(1).map((p, i) => p.y - f.frames[i].y)
+      n += d.slice(1).filter((v, i) => v * d[i] < 0).length
+    }
+    return n / 400
+  }
+  assert.ok(turns('flutter') > 8 && turns('glide') < 6, `${turns('flutter')} ${turns('glide')}`)
+})

@@ -17,7 +17,7 @@ const RARITY_OPACITY: Record<Rarity, number> = {
 /** 虫の絵の、画面での大きさ（CSS の .sprite と同じ） */
 const SPRITE_PX = 72
 
-/** 前のトンボが入ってきた側。続けて同じ所から出さない */
+/** 前に飛んできた虫が入ってきた側。続けて同じ所から出さない */
 let lastSide: Side | null = null
 
 type Props = {
@@ -66,7 +66,7 @@ export const BugSprite = memo(function BugSprite({ bug, onCapture, onCaptureComp
     if (isCapturing && master?.rarity === 'rare') setShowParticles(true)
   }, [isCapturing, master?.rarity])
 
-  // トンボ：画面の外から入り、飛び回って出ていく
+  // トンボとチョウ：画面の外から入り、飛び回って出ていく
   const flight = master?.movement === 'fly' ? master.flight : undefined
   const fieldScale = master?.fieldScale ?? 1
   useEffect(() => {
@@ -169,7 +169,7 @@ export const BugSprite = memo(function BugSprite({ bug, onCapture, onCaptureComp
       <div ref={poseRef} style={flipStyle}>
         <img
           ref={imgRef}
-          className={`${styles.sprite} ${master.zone === 'grass' || master.outline ? styles.outlined : ''}`}
+          className={`${styles.sprite} ${master.zone === 'grass' || master.outline ? styles.outlined : ''} ${master.flap ? styles[`flap_${master.flap}`] : ''}`}
           src={`${import.meta.env.BASE_URL}bugs/${master.id}.png`}
           alt={master.name}
           draggable={false}

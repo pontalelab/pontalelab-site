@@ -23,9 +23,31 @@ LAYERS = {
         "reeds_tall": {"size": (440, 560), "blades": 26, "seed": 11},
         "reeds_low": {"size": (620, 300), "blades": 40, "seed": 5},
     },
+    # wide は葉の太さ（1が池の草）
+    "grass_day": {
+        "reeds_tall": {"size": (560, 480), "blades": 22, "seed": 21, "wide": 1.75},
+        "reeds_low": {"size": (620, 260), "blades": 34, "seed": 8, "wide": 1.35},
+    },
+    "forest_evening": {
+        "reeds_tall": {"size": (560, 480), "blades": 20, "seed": 33, "wide": 1.8},
+        "reeds_low": {"size": (620, 260), "blades": 32, "seed": 14, "wide": 1.3},
+        "leaf": {"leaf": (150, 84)},
+    },
+    "waterside_night": {
+        "reeds_tall": {"size": (440, 560), "blades": 26, "seed": 17},
+        "reeds_low": {"size": (620, 280), "blades": 36, "seed": 29},
+    },
+    "night_field": {
+        "reeds_tall": {"size": (560, 480), "blades": 20, "seed": 46, "wide": 1.8},
+        "reeds_low": {"size": (620, 260), "blades": 32, "seed": 52, "wide": 1.3},
+    },
 }
 COLORS = {
     "pond_day": {"root": (44, 78, 42), "body": (86, 120, 58), "tip": (146, 168, 88), "light": (198, 212, 132)},
+    "grass_day": {"root": (22, 84, 22), "body": (52, 138, 24), "tip": (112, 186, 36), "light": (190, 228, 84)},
+    "forest_evening": {"root": (26, 32, 12), "body": (62, 74, 20), "tip": (132, 120, 32), "light": (222, 186, 72)},
+    "waterside_night": {"root": (10, 32, 34), "body": (22, 62, 56), "tip": (46, 96, 80), "light": (104, 156, 138)},
+    "night_field": {"root": (4, 18, 24), "body": (10, 40, 42), "tip": (24, 72, 66), "light": (78, 136, 132)},
 }
 
 
@@ -86,6 +108,27 @@ def draw_blade(layer, rng, colors, root, tip, width, shade):
         d.polygon([(x0 - a0, y0 - b0), (x0 - a0 * 0.62, y0 - b0 * 0.62), (x1 - a1 * 0.62, y1 - b1 * 0.62), (x1 - a1, y1 - b1)], fill=fill(dark))
 
 
+def draw_leaf(size, colors):
+    """ひらひら落ちる葉。上が明るく、まんなかに筋"""
+    ss = 4
+    w, h = (v * ss for v in size)
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    top, bottom = [], []
+    for i in range(61):
+        t = i / 60
+        x = w * (0.16 + 0.8 * t)
+        y = h * (0.56 - 0.1 * math.sin(t * math.pi))
+        half = h * 0.36 * math.sin(math.pi * t ** 0.8) ** 0.85 * (1 + 0.05 * math.sin(t * 40))
+        top.append((x, y - half))
+        bottom.append((x, y + half))
+    vein = [(x1, (y1 + y2) / 2) for (x1, y1), (_, y2) in zip(top, bottom)]
+    d.polygon(top + vein[::-1], fill=tuple(int(c) for c in mix(colors["tip"], colors["light"], 0.75)) + (255,))
+    d.polygon(bottom + vein[::-1], fill=tuple(int(c) for c in mix(colors["body"], colors["tip"], 0.9)) + (255,))
+    d.line([(w * 0.03, h * 0.7)] + vein, fill=colors["body"] + (255,), width=2 * ss)
+    return img.resize(size, Image.LANCZOS)
+
+
 def draw_reeds(spec, colors):
     rng = random.Random(spec["seed"])
     ss = 3
@@ -100,7 +143,7 @@ def draw_reeds(spec, colors):
         tall = h * (0.98 - 0.42 * depth) * (1 - 0.38 * u * u) * rng.uniform(0.72, 1.0)
         lean = (u * 0.34 + rng.uniform(-0.2, 0.2)) * tall
         tip = (min(w - 8 * ss, max(8 * ss, x + lean)), h - tall + 6 * ss)
-        draw_blade(img, rng, colors, (x, h + 4 * ss), tip, rng.uniform(5.5, 9) * ss, 0.74 + 0.3 * depth)
+        draw_blade(img, rng, colors, (x, h + 4 * ss), tip, rng.uniform(5.5, 9) * spec.get("wide", 1) * ss, 0.74 + 0.3 * depth)
     out = np.asarray(img.resize(spec["size"], Image.LANCZOS)).astype(float).copy()
     low = np.mgrid[: out.shape[0], : out.shape[1]][0] / out.shape[0]
     out[..., 3] *= 1 - smooth(low, 0.9, 1.0)  # 根元の切り口をぼかす
@@ -113,6 +156,11 @@ if __name__ == "__main__":
         out = BG / "layers" / name
         out.mkdir(parents=True, exist_ok=True)
         for piece, spec in pieces.items():
-            img = cut_pads(picture, spec["cut"]) if "cut" in spec else draw_reeds(spec, COLORS[name])
+            if "cut" in spec:
+                img = cut_pads(picture, spec["cut"])
+            elif "leaf" in spec:
+                img = draw_leaf(spec["leaf"], COLORS[name])
+            else:
+                img = draw_reeds(spec, COLORS[name])
             img.save(out / f"{piece}.png", optimize=True)
             print("作成", name, piece, img.size)
