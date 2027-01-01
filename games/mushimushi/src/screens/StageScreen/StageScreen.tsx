@@ -4,6 +4,7 @@ import { useEncyclopediaStore } from '../../stores/encyclopediaStore'
 import { stageMap } from '../../data/stages'
 import { useSpawnLoop } from '../../hooks/useSpawnLoop'
 import { BugSprite } from '../../components/BugSprite/BugSprite'
+import { BackgroundMotion } from '../../components/BackgroundMotion/BackgroundMotion'
 import { CatchNet } from '../../components/CatchNet/CatchNet'
 import type { BugLook } from '../../components/CatchNet/drawNet'
 import type { Vec } from '../../systems/netMotion'
@@ -418,7 +419,9 @@ export function StageScreen({ onNavigate }: Props) {
         className={styles.background}
         data-bg={stage?.background}
         style={stage ? { backgroundImage: `url('${import.meta.env.BASE_URL}bg/${stage.background}.png')` } : undefined}
-      />
+      >
+        {stage && <BackgroundMotion key={stage.background} name={stage.background} />}
+      </div>
 
       {stage?.timeOfDay === 'night' && (
         <div className={styles.particleLayer} aria-hidden="true">
