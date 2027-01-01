@@ -96,6 +96,7 @@ export const stageMasters: StageMaster[] = [
       { bugId: 'aki_akane', weight: 20 },
       { bugId: 'kobane_inago', weight: 20 },
       { bugId: 'tsukutsuku_boushi', weight: 20 },
+      { bugId: 'usubaki_tonbo', weight: 20 },
     ],
     // 画像構成: 上半分が夕空、右寄りに柿の木、中央を通るあぜ道の両側が稲
     zones: {

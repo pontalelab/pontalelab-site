@@ -164,6 +164,18 @@ export const bugMasters: BugMaster[] = [
     fieldScale: 1.5,
   },
   {
+    id: 'usubaki_tonbo',
+    name: 'ウスバキトンボ',
+    rarity: 'uncommon',
+    sprite: '🪲',
+    description: '黄色っぽい体のトンボ。お盆のころに多く飛ぶ。赤とんぼに似ているが、べつのなかま。',
+    stages: ['rice_evening'],
+    zone: 'sky',
+    movement: 'fly',
+    flight: { yMin: 0.06, yMax: 0.78, noseUp: 30 },
+    fieldScale: 1.8,
+  },
+  {
     id: 'ookamakiri',
     name: 'オオカマキリ',
     rarity: 'uncommon',
