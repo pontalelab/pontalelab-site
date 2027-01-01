@@ -5,6 +5,7 @@ import { stageMap } from '../../data/stages'
 import { useSpawnLoop } from '../../hooks/useSpawnLoop'
 import { BugSprite } from '../../components/BugSprite/BugSprite'
 import { BackgroundMotion } from '../../components/BackgroundMotion/BackgroundMotion'
+import { Foreground } from '../../components/Foreground/Foreground'
 import { CatchNet } from '../../components/CatchNet/CatchNet'
 import type { BugLook } from '../../components/CatchNet/drawNet'
 import type { Vec } from '../../systems/netMotion'
@@ -454,6 +455,8 @@ export function StageScreen({ onNavigate }: Props) {
           />
         ))}
       </div>
+
+      {stage && <Foreground name={stage.background} />}
 
       {nets.map((net) => (
         <CatchNet
