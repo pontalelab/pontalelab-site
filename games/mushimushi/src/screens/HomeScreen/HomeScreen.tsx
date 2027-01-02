@@ -61,7 +61,7 @@ export function HomeScreen({ onNavigate }: Props) {
           letterSpacing: '0.05em',
         }}
       >
-        v0.0.14
+        v0.0.15
       </span>
     </div>
   )

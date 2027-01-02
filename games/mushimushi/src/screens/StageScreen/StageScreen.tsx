@@ -14,6 +14,7 @@ import { catchChance, nearestTarget } from '../../systems/catchJudge'
 import { processCatch, type ScreenEffect } from '../../systems/captureSystem'
 import { saveGame } from '../../systems/saveSystem'
 import { audioSystem } from '../../systems/audioSystem'
+import { barSlot, BAR_HEIGHT_RATIO } from '../../systems/captureBar'
 import { pickNextStage } from '../../systems/stagePicker'
 import type { ScreenName } from '../../types/screen'
 import { SCREENS } from '../../constants/screens'
@@ -28,10 +29,6 @@ const SCREEN_EFFECT_CLASS: Record<ScreenEffect, string> = {
 }
 
 // ── CaptureReveal: field → center → bottom bar ──
-const ICONS_PER_ROW = 5
-const BAR_PADDING_PX = 12
-const BAR_ICON_GAP_PX = 5
-const BAR_HEIGHT_VH = 0.25
 
 interface RevealEntry {
   key: string
@@ -75,18 +72,12 @@ function CaptureReveal({ bugId, bugName, from, size, targetIndex, onComplete }: 
 
     // Reveal size: 88% of screen width, max 340px
     const revealSize = Math.min(340, Math.floor(window.innerWidth * 0.88))
-    // Bar / icon metrics (must match CSS)
-    const barHeight = window.innerHeight * BAR_HEIGHT_VH
-    const iconSize = Math.floor(
-      (window.innerWidth - BAR_PADDING_PX * 2 - BAR_ICON_GAP_PX * (ICONS_PER_ROW - 1)) / ICONS_PER_ROW
-    )
-    const col = targetIndex % ICONS_PER_ROW
-    const row = Math.floor(targetIndex / ICONS_PER_ROW)
-    const rawTx = BAR_PADDING_PX + col * (iconSize + BAR_ICON_GAP_PX)
-    const rawTy = window.innerHeight - barHeight + 6 + row * (iconSize + BAR_ICON_GAP_PX)
-    const endScale = iconSize / revealSize
-    const tx = rawTx + iconSize / 2 - revealSize / 2
-    const ty = rawTy + iconSize / 2 - revealSize / 2
+    const barHeight = window.innerHeight * BAR_HEIGHT_RATIO
+    // 下の「つかまえた虫」の、置く場所の中心へ
+    const slot = barSlot(targetIndex, window.innerWidth, window.innerHeight)
+    const endScale = slot.size / revealSize
+    const tx = slot.left + slot.size / 2 - revealSize / 2
+    const ty = window.innerHeight - slot.bottom - slot.size / 2 - revealSize / 2
 
     // Center display position
     const sx = from.x - revealSize / 2
@@ -191,7 +182,7 @@ function CaptureReveal({ bugId, bugName, from, size, targetIndex, onComplete }: 
   }, [])
 
   const _revealSize = Math.min(340, Math.floor(window.innerWidth * 0.88))
-  const _barHeight = window.innerHeight * BAR_HEIGHT_VH
+  const _barHeight = window.innerHeight * BAR_HEIGHT_RATIO
   const _usableTop = 70
   const _blockHeight = _revealSize + 4 + TEXT_AND_HINT_BLOCK_PX
   const _cy = _usableTop + Math.max(0, (window.innerHeight - _barHeight - _usableTop - _blockHeight) / 2)
