@@ -13,8 +13,8 @@ export type GamePhase =
 
 export type BugZone = 'sky' | 'tree' | 'grass' | 'ground' | 'water'
 
-/** 範囲（%）。ふつうは画面（下の表示を除く）に対する値。inPicture なら背景の絵に対する値で、画面の形が変わっても同じ物の上に出る */
-export type ZoneArea = { xMin: number; xMax: number; yMin: number; yMax: number; inPicture?: boolean }
+/** 範囲（%）。背景の絵に対する値なので、画面の形が変わっても、見回しても、同じ物の上に出る */
+export type ZoneArea = { xMin: number; xMax: number; yMin: number; yMax: number }
 
 export type BugMovement = 'stationary' | 'sway' | 'wander' | 'fly'
 
@@ -49,7 +49,7 @@ export type StageMaster = {
   timeLabel: string
   timeOfDay: TimeOfDay
   background: string
-  /** 絵の左右が切れるとき、どこを見せるか（0＝左端、1＝右端。省略時はまんなか） */
+  /** 絵の左右が切れるとき、最初にどこを見せるか（0＝左端、1＝右端。省略時はまんなか） */
   focusX?: number
   bgm: string
   ambientColor: string
@@ -69,6 +69,8 @@ export type SaveData = {
   /** 直近の昼ステージ（同上） */
   recentDayStages?: string[]
   recentEveningStages?: string[]
+  /** 見回したことがあるか（あれば、なぞる合図を出さない） */
+  hasLookedAround?: boolean
   settings: SettingsData
 }
 

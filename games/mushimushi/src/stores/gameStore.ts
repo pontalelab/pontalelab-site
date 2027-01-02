@@ -19,7 +19,10 @@ type GameState = {
   /** よけた先へ、虫のいる場所（%）を移す */
   moveBug: (instanceId: string, x: number, y: number) => void
   unlockStage: (stageId: string) => void
-  loadFromSave: (unlockedStages: string[], recentNightStages?: string[], recentDayStages?: string[], recentEveningStages?: string[]) => void
+  loadFromSave: (unlockedStages: string[], recentNightStages?: string[], recentDayStages?: string[], recentEveningStages?: string[], hasLookedAround?: boolean) => void
+  /** 見回したことがあるか */
+  hasLookedAround: boolean
+  markLookedAround: () => void
   /** 直近の昼ステージ（新しいものが後ろ、最大2件） */
   recentDayStages: string[]
   addDayStage: (stageId: string) => void
@@ -42,6 +45,9 @@ export const useGameStore = create<GameState>((set) => ({
   recentDayStages: [],
   recentEveningStages: [],
   recentNightStages: [],
+  hasLookedAround: false,
+
+  markLookedAround: () => set({ hasLookedAround: true }),
 
   setPhase: (phase) => set({ phase }),
 
@@ -87,8 +93,8 @@ export const useGameStore = create<GameState>((set) => ({
         : [...s.unlockedStages, stageId],
     })),
 
-  loadFromSave: (unlockedStages, recentNightStages = [], recentDayStages = [], recentEveningStages = []) =>
-    set({ unlockedStages, recentNightStages, recentDayStages, recentEveningStages }),
+  loadFromSave: (unlockedStages, recentNightStages = [], recentDayStages = [], recentEveningStages = [], hasLookedAround = false) =>
+    set({ unlockedStages, recentNightStages, recentDayStages, recentEveningStages, hasLookedAround }),
 
   addDayStage: (stageId) =>
     set((s) => ({ recentDayStages: [...s.recentDayStages, stageId].slice(-2) })),

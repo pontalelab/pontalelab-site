@@ -2,7 +2,11 @@ import { useState, useCallback, useEffect, useRef } from 'react'
 import { useGameStore } from '../../stores/gameStore'
 import { useEncyclopediaStore } from '../../stores/encyclopediaStore'
 import { stageMap } from '../../data/stages'
+import { bugMap } from '../../data/bugs'
 import { useSpawnLoop } from '../../hooks/useSpawnLoop'
+import { useLookAround } from '../../hooks/useLookAround'
+import { lookView } from '../../systems/lookView'
+import { lookRange } from '../../systems/lookAround'
 import { BugSprite, type BugHandle } from '../../components/BugSprite/BugSprite'
 import { BackgroundMotion } from '../../components/BackgroundMotion/BackgroundMotion'
 import { Foreground } from '../../components/Foreground/Foreground'
@@ -20,6 +24,8 @@ import type { ScreenName } from '../../types/screen'
 import { SCREENS } from '../../constants/screens'
 import { CAPTURES_PER_STAGE } from '../../constants/run'
 import { HudButton } from './components/HudButton/HudButton'
+import { EdgeRustle } from './components/EdgeRustle/EdgeRustle'
+import { LookHint } from './components/LookHint/LookHint'
 import { SwipeHint } from './components/SwipeHint/SwipeHint'
 import { BottomInfoArea } from './components/BottomInfoArea/BottomInfoArea'
 import styles from './StageScreen.module.css'
@@ -337,7 +343,7 @@ export function StageScreen({ onNavigate }: Props) {
   const discoverBug = useEncyclopediaStore((s) => s.discoverBug)
   const incrementCapture = useEncyclopediaStore((s) => s.incrementCapture)
   const stage = stageMap.get(currentStageId)
-  const activeBugs = useSpawnLoop()
+  const hasLookedAround = useGameStore((s) => s.hasLookedAround)
   const [screenEffect, setScreenEffect] = useState<ScreenEffect | null>(null)
   const [runCaptures, setRunCaptures] = useState<string[]>([])
   const [revealQueue, setRevealQueue] = useState<RevealEntry[]>([])
@@ -345,6 +351,12 @@ export function StageScreen({ onNavigate }: Props) {
   const [miss, setMiss] = useState<{ id: number; at: Vec } | null>(null)
   const [transition, setTransition] = useState<{ nextStageId: string | null } | null>(null)
   const bugHandlesRef = useRef(new Map<string, BugHandle>())
+  const fieldRef = useRef<HTMLDivElement>(null)
+  const backgroundRef = useRef<HTMLDivElement>(null)
+  const activeBugs = useSpawnLoop((instanceId) => {
+    const at = bugHandlesRef.current.get(instanceId)?.target()
+    return !!at && at.x > 0 && at.x < lookView.get().viewW && at.y > 0
+  })
   const captureCountRef = useRef(0)
   const runCaptureCountRef = useRef(0)
   const pendingRevealCountRef = useRef(0)
@@ -412,28 +424,63 @@ export function StageScreen({ onNavigate }: Props) {
     else bugHandlesRef.current.delete(instanceId)
   }, [])
 
-  // タップした所に一番近い虫を、中心からの距離で判定する。つかまらなければ網は空を切り、虫がよける
-  const handleFieldPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 || stageDoneRef.current) return
-    const at = { x: e.clientX, y: e.clientY }
+  const busy = nets.length > 0 || revealQueue.length > 0
+
+  // 指がふれた瞬間に、一番近い虫とつかまえやすさを決めておき、タップと決まったら網を振る。
+  // つかまらなければ網は空を切り、虫がよける
+  const aim = (at: Vec) => {
     const targets = [...bugHandlesRef.current].flatMap(([id, handle]) => {
       const t = handle.target()
-      return t ? [{ ...t, id, handle }] : []
+      return t ? [{ ...t, id }] : []
     })
     const hit = nearestTarget(at, targets)
-    if (!hit) {
-      if (!miss && nets.length === 0 && revealQueue.length === 0) setMiss({ id: e.timeStamp, at })
-      return
+    return () => {
+      if (stageDoneRef.current) return
+      const id = hit?.target.id
+      const handle = id === undefined ? undefined : bugHandlesRef.current.get(id)
+      if (!hit || id === undefined || !handle?.target()) {
+        if (!miss && !busy) setMiss({ id: performance.now(), at })
+        return
+      }
+      const escaped = useGameStore.getState().activeBugs.find((b) => b.instanceId === id)?.escaped ?? false
+      if (Math.random() < (catchChance(hit.ratio, escaped) ?? 0)) {
+        handle.capture()
+      } else if (!busy) {
+        escapeBug(id)
+        handle.dodge(at)
+        setMiss({ id: performance.now(), at })
+      }
     }
-    const { id, handle } = hit.target
-    const escaped = useGameStore.getState().activeBugs.find((b) => b.instanceId === id)?.escaped ?? false
-    if (Math.random() < (catchChance(hit.ratio, escaped) ?? 0)) {
-      handle.capture()
-    } else if (nets.length === 0 && revealQueue.length === 0) {
-      escapeBug(id)
-      handle.dodge(at)
-      setMiss({ id: e.timeStamp, at })
+  }
+
+  const { screenRef, size, press, showAt } = useLookAround({
+    stageId: currentStageId,
+    focusX: stage?.focusX ?? 0.5,
+    locked: busy || transition !== null,
+    aim,
+    onLook: () => {
+      if (useGameStore.getState().hasLookedAround) return
+      useGameStore.getState().markLookedAround()
+      saveGame()
+    },
+  })
+  const canLook = lookRange(size.viewW, size.worldW) !== null
+
+  // 見ている所に合わせて、止まった背景の絵と、虫のいる層を動かす
+  useEffect(() => lookView.subscribe(({ x }) => {
+    if (fieldRef.current) fieldRef.current.style.transform = `translate3d(${-x}px, 0, 0)`
+    if (backgroundRef.current) backgroundRef.current.style.backgroundPosition = `${lookView.focus() * 100}% 50%`
+  }), [])
+
+  /** 見えていない側のうち、とまっている虫などがいる側 */
+  const hiddenSides = () => {
+    const sides = new Set<'left' | 'right'>()
+    for (const { instanceId, bugId } of useGameStore.getState().activeBugs) {
+      const at = bugMap.get(bugId)?.movement === 'fly' ? null : bugHandlesRef.current.get(instanceId)?.target()
+      if (at && at.x < 0) sides.add('left')
+      if (at && at.x > lookView.get().viewW) sides.add('right')
     }
+    return [...sides]
   }
 
   const handleCaptureComplete = useCallback((instanceId: string) => {
@@ -441,16 +488,16 @@ export function StageScreen({ onNavigate }: Props) {
   }, [removeBugFromStore])
 
   return (
-    <div className={styles.screen}>
+    <div ref={screenRef} className={styles.screen}>
       <div
+        ref={backgroundRef}
         className={styles.background}
         data-bg={stage?.background}
         style={stage ? {
           backgroundImage: `url('${import.meta.env.BASE_URL}bg/${stage.background}.png')`,
-          backgroundPosition: `${(stage.focusX ?? 0.5) * 100}% 50%`,
         } : undefined}
       >
-        {stage && <BackgroundMotion key={stage.background} name={stage.background} focusX={stage.focusX} />}
+        {stage && <BackgroundMotion key={stage.background} name={stage.background} />}
       </div>
 
       {stage?.timeOfDay === 'night' && (
@@ -474,7 +521,7 @@ export function StageScreen({ onNavigate }: Props) {
         <HudButton icon="≡" label="図鑑" onClick={() => onNavigate(SCREENS.ENCYCLOPEDIA_LIST)} />
       </div>
 
-      <div className={styles.spawnArea} onPointerDown={handleFieldPointerDown}>
+      <div ref={fieldRef} className={styles.spawnArea} style={{ width: size.worldW }} {...press}>
         {activeBugs.map((bug) => (
           <BugSprite
             key={bug.instanceId}
@@ -482,11 +529,14 @@ export function StageScreen({ onNavigate }: Props) {
             onCapture={handleCapture}
             onCaptureComplete={handleCaptureComplete}
             register={registerBug}
+            onFocus={showAt}
           />
         ))}
       </div>
 
-      {stage && <Foreground name={stage.background} />}
+      {stage && <Foreground name={stage.background} viewW={size.viewW} worldW={size.worldW} focusX={stage.focusX} />}
+      {stage && canLook && <EdgeRustle name={stage.background} hiddenSides={hiddenSides} paused={busy || transition !== null} />}
+      {canLook && !hasLookedAround && !busy && !transition && <LookHint />}
 
       {miss && <MissNet key={miss.id} at={miss.at} onDone={() => setMiss(null)} />}
 

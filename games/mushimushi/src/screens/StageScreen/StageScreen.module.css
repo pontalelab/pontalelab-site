@@ -2,6 +2,7 @@
   position: fixed;
   inset: 0;
   overflow: hidden;
+  overflow: clip; /* キーボードで画面の外の虫を選んでも、勝手にスクロールさせない */
   user-select: none;
   -webkit-user-select: none;
 }
@@ -132,10 +133,13 @@
 }
 
 /* ── Spawn area ── */
+/* 背景の絵と同じ幅（StageScreen が入れる）。見回すと横へ動く */
 .spawnArea {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   bottom: 25vh;
+  will-change: transform;
   z-index: 5;
   touch-action: none;
 }

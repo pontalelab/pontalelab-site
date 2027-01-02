@@ -6,6 +6,13 @@
   pointer-events: none;
 }
 
+/* 見回すと横へ動く、絵を並べた帯 */
+.strip {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
 .piece {
   position: absolute;
 }

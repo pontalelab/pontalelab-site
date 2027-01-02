@@ -1,9 +1,9 @@
 import styles from './SwipeHint.module.css'
 
-/** 「下へなぞってね」を、文字を使わずに伝える指の動き */
-export function SwipeHint() {
+/** 「なぞってね」を、文字を使わずに伝える指の動き。ふつうは下へ、side なら左へ */
+export function SwipeHint({ side = false }: { side?: boolean }) {
   return (
-    <div className={styles.hint} aria-hidden="true">
+    <div className={`${styles.hint} ${side ? styles.side : ''}`} aria-hidden="true">
       <span className={styles.trail} />
       <div className={styles.finger}>
         <span className={styles.ripple} />

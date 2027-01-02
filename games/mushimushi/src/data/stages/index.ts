@@ -19,12 +19,9 @@ export const stageMasters: StageMaster[] = [
       { bugId: 'kiageha', weight: 70 },
       { bugId: 'oniyanma', weight: 8 },
     ],
-    // 画像構成: 上半分が青空、下半分が草原
+    // 絵の中の位置：上半分が青空、下半分が草原。左のはしに木、右に岩
     zones: {
-      sky:    [{ xMin: 5,  xMax: 92, yMin: 3,  yMax: 40 }],
-      tree:   [{ xMin: 5,  xMax: 92, yMin: 35, yMax: 55 }], // 地平線付近（未使用）
-      grass:  [{ xMin: 8,  xMax: 92, yMin: 74, yMax: 93 }], // 空や山に浮かないよう、草の上だけ
-      ground: [{ xMin: 5,  xMax: 92, yMin: 78, yMax: 90 }], // 未使用
+      grass: [{ xMin: 4, xMax: 96, yMin: 57, yMax: 70 }], // 空や山に浮かないよう、草の上だけ
     },
   },
   {
@@ -45,13 +42,17 @@ export const stageMasters: StageMaster[] = [
       { bugId: 'aosuji_ageha', weight: 20 },
       { bugId: 'tamamushi', weight: 1.8 },
     ],
-    // 画像構成: 上半分が青空、左右に木、中央下が岸に囲まれた池、手前が草地
+    // 絵の中の位置：左右に木、中央に岸で囲まれた池、手前が草地。トンボは flight の高さで飛ぶ
     zones: {
-      sky:   [{ xMin: 8, xMax: 92, yMin: 58, yMax: 82 }], // トンボは flight の高さで飛ぶので、使うのはほかの虫を足したときだけ
-      tree:  [{ xMin: 59.5, xMax: 63, yMin: 39, yMax: 47, inPicture: true }], // 右奥の木の葉（スマホでも見える所だけ）
+      tree: [ // 木の葉のしげった所
+        { xMin: 4, xMax: 17, yMin: 17, yMax: 34 },
+        { xMin: 59.5, xMax: 63, yMin: 39, yMax: 47 },
+        { xMin: 70, xMax: 77, yMin: 29, yMax: 42 },
+        { xMin: 84, xMax: 96, yMin: 19, yMax: 38 },
+      ],
       water: [ // 岸とスイレンの葉を避ける
-        { xMin: 36, xMax: 58, yMin: 82, yMax: 88 },
-        { xMin: 30, xMax: 66, yMin: 88, yMax: 95 },
+        { xMin: 34, xMax: 70, yMin: 61.5, yMax: 65 },
+        { xMin: 22, xMax: 80, yMin: 65.5, yMax: 70 },
       ],
     },
   },
@@ -74,15 +75,15 @@ export const stageMasters: StageMaster[] = [
       { bugId: 'oniyanma', weight: 4 },
       { bugId: 'oomurasaki', weight: 4 },
     ],
-    // 画像構成: 上部がオレンジ空、左右に木、中央下が草地
+    // 絵の中の位置：上の中央が夕空、左右に太い木、下が草地
     zones: {
-      sky:    [{ xMin: 18, xMax: 82, yMin: 3,  yMax: 22 }],
-      tree:   [
-        { xMin: 6,  xMax: 28, yMin: 60, yMax: 80 }, // 左の木（スマホでは上半分が空になるため、下だけ）
-        { xMin: 70, xMax: 94, yMin: 22, yMax: 76 }, // 右の木
+      tree: [
+        { xMin: 3.5, xMax: 7, yMin: 22, yMax: 55 }, // 左の太い幹
+        { xMin: 10, xMax: 25, yMin: 25, yMax: 44 }, // 左の葉
+        { xMin: 45, xMax: 60, yMin: 28, yMax: 50 }, // まんなかの木
+        { xMin: 61, xMax: 78, yMin: 15, yMax: 50 }, // 右寄りの木
+        { xMin: 83, xMax: 87, yMin: 30, yMax: 57 }, // 右の太い幹
       ],
-      grass:  [{ xMin: 18, xMax: 78, yMin: 65, yMax: 87 }],
-      ground: [{ xMin: 10, xMax: 85, yMin: 80, yMax: 90 }], // 未使用
     },
   },
   {
@@ -102,16 +103,17 @@ export const stageMasters: StageMaster[] = [
       { bugId: 'tsukutsuku_boushi', weight: 20 },
       { bugId: 'usubaki_tonbo', weight: 20 },
     ],
-    // 画像構成: 上半分が夕空、右寄りに柿の木、中央を通るあぜ道の両側が稲
+    // 絵の中の位置：上半分が夕空、右寄りに柿の木、中央を通るあぜ道の両側が稲
     zones: {
       tree: [
-        { xMin: 71.2, xMax: 72.6, yMin: 57, yMax: 64, inPicture: true }, // 幹
-        { xMin: 68, xMax: 74, yMin: 40, yMax: 51, inPicture: true }, // 太い枝
+        { xMin: 71.2, xMax: 72.6, yMin: 57, yMax: 64 }, // 幹
+        { xMin: 68, xMax: 74, yMin: 40, yMax: 51 }, // 太い枝
       ],
       grass: [
-        { xMin: 64.5, xMax: 76, yMin: 69.5, yMax: 72, inPicture: true }, // 手前の右の稲
-        { xMin: 48.5, xMax: 51.5, yMin: 63, yMax: 65.5, inPicture: true }, // 左の稲
-        { xMin: 60, xMax: 69, yMin: 63, yMax: 65, inPicture: true }, // 奥の右の稲
+        { xMin: 4, xMax: 40, yMin: 69, yMax: 71.5 }, // 手前の左の稲
+        { xMin: 64.5, xMax: 96, yMin: 69.5, yMax: 72 }, // 手前の右の稲
+        { xMin: 30, xMax: 51.5, yMin: 62.5, yMax: 65.5 }, // 奥の左の稲
+        { xMin: 60, xMax: 69, yMin: 63, yMax: 65 }, // 奥の右の稲
       ],
     },
   },
@@ -131,15 +133,15 @@ export const stageMasters: StageMaster[] = [
       { bugId: 'suzumushi', weight: 20 },
       { bugId: 'kutsuwamushi', weight: 20 },
     ],
-    // 画像構成: 上半分が月夜の空、中央を小川が流れ、手前左と向こう岸の右が草地
+    // 絵の中の位置：上半分が月夜の空、中央から右下へ小川が流れ、両側が草地
     zones: {
-      sky:    [{ xMin: 8,  xMax: 90, yMin: 3,  yMax: 45 }],
-      tree:   [{ xMin: 72, xMax: 96, yMin: 50, yMax: 65 }], // 未使用
-      grass:  [ // 川の上を避ける（％は、画面下の表示を除いた範囲に対する値）
-        { xMin: 12, xMax: 32, yMin: 94, yMax: 96 }, // 手前の岸
-        { xMin: 58, xMax: 86, yMin: 73, yMax: 77 }, // 向こう岸
+      sky: [{ xMin: 6, xMax: 94, yMin: 8, yMax: 44 }],
+      grass: [ // 川の上を避ける
+        { xMin: 20, xMax: 34, yMin: 62, yMax: 66 }, // 左の岸
+        { xMin: 19, xMax: 44, yMin: 68.5, yMax: 71 }, // 手前の岸
+        { xMin: 51, xMax: 64, yMin: 55, yMax: 58 }, // 向こう岸
+        { xMin: 68, xMax: 94, yMin: 56, yMax: 61 }, // 右の向こう岸
       ],
-      ground: [{ xMin: 5,  xMax: 92, yMin: 82, yMax: 90 }], // 未使用
     },
   },
   {
@@ -160,15 +162,15 @@ export const stageMasters: StageMaster[] = [
       { bugId: 'oomizuao', weight: 20 },
       { bugId: 'ookuwagata', weight: 1.8 },
     ],
-    // 画像構成: 上部が月明かりの空、左右に木、中央下が林道
+    // 絵の中の位置：上の中央が月の出た空、左右に太い木、中央下が林道
     zones: {
-      sky:    [{ xMin: 8,  xMax: 90, yMin: 3,  yMax: 45 }],
-      tree:   [
-        { xMin: 4,  xMax: 25, yMin: 50, yMax: 80 }, // 左の木（スマホでは上半分が空になるため、下だけ）
-        { xMin: 72, xMax: 96, yMin: 15, yMax: 80 }, // 右の木
+      tree: [
+        { xMin: 7, xMax: 11, yMin: 20, yMax: 56 }, // 左の太い幹
+        { xMin: 15, xMax: 27, yMin: 23, yMax: 42 }, // 左の葉
+        { xMin: 45, xMax: 60, yMin: 20, yMax: 46 }, // まんなかの木
+        { xMin: 61, xMax: 78, yMin: 15, yMax: 54 }, // 右寄りの木
+        { xMin: 80, xMax: 84, yMin: 24, yMax: 58 }, // 右の太い幹
       ],
-      grass:  [{ xMin: 8,  xMax: 88, yMin: 70, yMax: 88 }],
-      ground: [{ xMin: 5,  xMax: 92, yMin: 82, yMax: 90 }], // 未使用
     },
   },
 ]

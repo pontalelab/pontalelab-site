@@ -1,0 +1,21 @@
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 8; /* 手前の草（7）より手前、ボタンと下の表示（10）より奥 */
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.grass {
+  position: absolute;
+  bottom: calc(25vh - 14px);
+  height: 190px;
+  width: auto;
+  max-width: none;
+  opacity: 0;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+.left { left: 0; }
+.right { right: 0; }

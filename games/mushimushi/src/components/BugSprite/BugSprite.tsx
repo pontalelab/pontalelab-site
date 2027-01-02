@@ -9,6 +9,8 @@ import { bugAreas } from '../../systems/spawnSystem'
 import { HIT_AREAS } from '../../data/bugs/hitAreas'
 import { stageMap } from '../../data/stages'
 import { useGameStore } from '../../stores/gameStore'
+import { lookView } from '../../systems/lookView'
+import { FLYER_LIFE_MS } from '../../constants/look'
 import { DODGE_DELAY_MS, DODGE_MS } from '../../constants/catch'
 import type { Vec } from '../../systems/netMotion'
 import type { BugLook } from '../CatchNet/drawNet'
@@ -45,9 +47,11 @@ type Props = {
   onCapture: (instanceId: string, bugId: string, rect: DOMRect, look: BugLook) => void
   onCaptureComplete: (instanceId: string) => void
   register: (instanceId: string, handle: BugHandle | null) => void
+  /** キーボードで選ばれたとき。背景全体の中の位置（px） */
+  onFocus: (worldX: number) => void
 }
 
-export const BugSprite = memo(function BugSprite({ bug, onCapture, onCaptureComplete, register }: Props) {
+export const BugSprite = memo(function BugSprite({ bug, onCapture, onCaptureComplete, register, onFocus }: Props) {
   const [showParticles, setShowParticles] = useState(false)
   const [facingRight, setFacingRight] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -68,7 +72,7 @@ export const BugSprite = memo(function BugSprite({ bug, onCapture, onCaptureComp
   if (master?.movement === 'wander' && !wanderRef.current) {
     const goRight = bug.x < 50
     const distPct = goRight ? (110 - bug.x) : (bug.x + 10)
-    const distPx = distPct * window.innerWidth / 100
+    const distPx = distPct * lookView.get().worldW / 100
     const speed = 80 + Math.random() * 50
     const dur = distPx / speed
     wanderRef.current = {
@@ -106,13 +110,15 @@ export const BugSprite = memo(function BugSprite({ bug, onCapture, onCaptureComp
       turn?.cancel()
     }
     const start = (from?: Vec) => {
-      const plan = planFlight({ width: area.clientWidth, height: area.clientHeight, ...flight }, lastSide, Math.random, from)
+      // 今見ている画面のすぐ外から入り、通りぬける
+      const { x: viewX, viewW } = lookView.get()
+      const plan = planFlight({ width: viewW, height: area.clientHeight, ...flight }, lastSide, Math.random, from && { x: from.x - viewX, y: from.y })
       if (plan.from) lastSide = plan.from
       stop()
       const timing = { duration: plan.durationMs, fill: 'both' as const }
       move = button.animate(plan.frames.map((f) => ({
         offset: f.at,
-        transform: `translate(${f.x}px, ${f.y}px) translate(-50%, -50%)`,
+        transform: `translate(${viewX + f.x}px, ${f.y}px) translate(-50%, -50%)`,
       })), timing)
       turn = pose.animate(plan.frames.map((f) => {
         // 絵の頭の上向き分を少し戻してから、進む向きへ傾ける
@@ -122,8 +128,18 @@ export const BugSprite = memo(function BugSprite({ bug, onCapture, onCaptureComp
           transform: `rotate(${f.right ? -angle : angle}deg) scale(${f.right ? -fieldScale : fieldScale}, ${fieldScale})`,
         }
       }), timing)
-      move.onfinish = () => onCaptureComplete(bug.instanceId)
+      const last = plan.frames[plan.frames.length - 1]
+      move.onfinish = () => {
+        // 見回して追いかけてきたら、目の前で消えないように、そのまま飛び続ける
+        const view = lookView.get()
+        const at = { x: viewX + last.x, y: last.y }
+        const inView = at.x > view.x - EDGE_PX && at.x < view.x + view.viewW + EDGE_PX && at.y > -EDGE_PX
+        if (inView && performance.now() - bornAt < FLYER_LIFE_MS) start(at)
+        else if (inView) button.animate([{ opacity: 0 }], { duration: 700, fill: 'forwards' }).onfinish = () => onCaptureComplete(bug.instanceId)
+        else onCaptureComplete(bug.instanceId)
+      }
     }
+    const bornAt = performance.now()
     start()
     flightRef.current = { pause: () => { move?.pause(); turn?.pause() }, restart: start }
     return () => {
@@ -202,7 +218,8 @@ export const BugSprite = memo(function BugSprite({ bug, onCapture, onCaptureComp
     const frame = area.getBoundingClientRect()
     const now = { x: rect.left + rect.width / 2 - frame.left, y: rect.top + rect.height / 2 - frame.top }
     const at = { x: tap.x - frame.left, y: tap.y - frame.top }
-    const box = { xMin: EDGE_PX, xMax: width - EDGE_PX, yMin: EDGE_PX * 1.6, yMax: height - EDGE_PX }
+    const view = lookView.get()
+    const box = { xMin: view.x + EDGE_PX, xMax: view.x + view.viewW - EDGE_PX, yMin: EDGE_PX * 1.6, yMax: height - EDGE_PX }
     const base = { x: (bug.x / 100) * width, y: (bug.y / 100) * height }
 
     let dx = 0
@@ -297,6 +314,10 @@ export const BugSprite = memo(function BugSprite({ bug, onCapture, onCaptureComp
       // 指やマウスは StageScreen が判定する。ここはキーボードなどの操作（detail が 0）だけ
       onClick={(e) => { if (e.detail === 0) handleTap() }}
       onAnimationEnd={handleAnimationEnd}
+      onFocus={(e) => {
+        // 指やマウスで押したときは動かさない
+        if (e.currentTarget.matches(':focus-visible')) onFocus(e.currentTarget.offsetLeft + new DOMMatrix(getComputedStyle(e.currentTarget).transform).e + e.currentTarget.offsetWidth / 2)
+      }}
       aria-label={master.name}
       data-idle={bug.state === 'idle' || undefined}
       data-escaped={bug.escaped || undefined}
