@@ -1,0 +1,14 @@
+.hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 38vh;
+  z-index: 9;
+  pointer-events: none;
+  opacity: 0;
+  animation: look-hint-in 0.5s ease-out forwards;
+}
+
+@keyframes look-hint-in {
+  to { opacity: 1; }
+}

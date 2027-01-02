@@ -8,6 +8,16 @@
   margin: 0 auto;
 }
 
+/* 全体を横に倒し、手だけ起こす */
+.side {
+  --travel: 120px;
+  rotate: 90deg;
+}
+
+.side .hand {
+  rotate: -90deg;
+}
+
 /* なぞった跡の光 */
 .trail {
   position: absolute;

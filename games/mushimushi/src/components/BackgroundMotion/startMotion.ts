@@ -47,11 +47,12 @@ export function startMotion(
   canvas: HTMLCanvasElement,
   urls: { picture: string; mask: string },
   settings: MotionSettings,
-  focusX: number,
+  look: { focus: () => number; subscribe: (f: () => void) => () => void },
 ): () => void {
   let stopped = false
   let frame = 0
   let onResize = () => {}
+  let unsubscribe = () => {}
   let gl: WebGLRenderingContext | null = null
 
   const stop = () => {
@@ -59,6 +60,7 @@ export function startMotion(
     stopped = true
     cancelAnimationFrame(frame)
     window.removeEventListener('resize', onResize)
+    unsubscribe()
     // 描く仕組みを片づけると canvas は黒くなるので、先にすぐ隠して、下の止まった絵を見せる
     canvas.style.opacity = '0'
     setTimeout(() => gl?.getExtension('WEBGL_lose_context')?.loseContext(), 200)
@@ -86,7 +88,7 @@ export function startMotion(
       else if (value.length === 2) g.uniform2f(at(name), value[0], value[1])
       else g.uniform3f(at(name), value[0], value[1], value[2])
     }
-    g.uniform1f(at('focusX'), focusX)
+    const focusX = at('focusX')
     const time = at('t')
     const crop = at('crop')
 
@@ -105,10 +107,13 @@ export function startMotion(
     let seconds = 0
     const draw = () => {
       g.uniform1f(time, seconds)
+      g.uniform1f(focusX, look.focus())
       g.drawArrays(g.TRIANGLES, 0, 3)
     }
     onResize()
     window.addEventListener('resize', onResize)
+    // 見回している間は、虫や下の絵とずれないように、動くたびにすぐ描く
+    unsubscribe = look.subscribe(draw)
 
     let last = 0
     let frames = 0
