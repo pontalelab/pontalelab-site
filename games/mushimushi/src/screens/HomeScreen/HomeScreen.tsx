@@ -41,13 +41,13 @@ export function HomeScreen({ onNavigate }: Props) {
       </div>
       <nav className={styles.nav}>
         <button className={styles.primaryBtn} onClick={startGame}>
-          虫取り開始
+          むしとりをはじめる
         </button>
         <button
           className={styles.secondaryBtn}
           onClick={() => onNavigate(SCREENS.ENCYCLOPEDIA_LIST)}
         >
-          図鑑を見る
+          ずかんをみる
         </button>
       </nav>
       <span
@@ -61,7 +61,7 @@ export function HomeScreen({ onNavigate }: Props) {
           letterSpacing: '0.05em',
         }}
       >
-        v0.0.12
+        v0.0.13
       </span>
     </div>
   )
