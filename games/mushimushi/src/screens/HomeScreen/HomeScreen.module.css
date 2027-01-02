@@ -74,17 +74,19 @@
 
 .secondaryBtn {
   width: 100%;
-  padding: 10px var(--space-lg);
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 12px var(--space-lg);
+  /* 背景の木の模様に文字が埋もれないよう、濃い緑をしく */
+  background: rgba(6, 34, 26, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   border-radius: 4px;
-  font-size: var(--font-md);
-  letter-spacing: 0.08em;
-  color: var(--text-secondary);
+  font-size: var(--font-base);
+  letter-spacing: 0.1em;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
   transition: background var(--transition-quick), transform var(--transition-quick);
 }
 
 .secondaryBtn:active {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(6, 34, 26, 0.75);
   transform: scale(0.96);
 }
