@@ -57,6 +57,9 @@ const SWIPE_DOWN_THRESHOLD_PX = 55
 // the JSX `top` styles, or the two will visually drift apart).
 const TEXT_AND_HINT_BLOCK_PX = 76
 const HINT_GAP_PX = 40
+// 名前が出てから、ひと呼吸おいて指を見せる。指が1回なぞり終えたら、虫が自動で下へ飛ぶ
+const HINT_DELAY_MS = 700
+const HINT_CYCLE_MS = 2000
 
 function CaptureReveal({ bugId, bugName, from, size, targetIndex, onComplete }: RevealEntry & { onComplete: () => void }) {
   const imgRef = useRef<HTMLImageElement>(null)
@@ -163,10 +166,10 @@ function CaptureReveal({ bugId, bugName, from, size, targetIndex, onComplete }: 
       bg.addEventListener('pointercancel', onPointerUp)
 
       // 指の動きを、見え始めたところから始める
-      for (const a of hint.getAnimations({ subtree: true })) a.currentTime = 0
-      hint.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, fill: 'forwards' })
+      for (const a of hint.getAnimations({ subtree: true })) a.currentTime = -HINT_DELAY_MS
+      hint.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: HINT_DELAY_MS, fill: 'forwards' })
 
-      holdTimer = setTimeout(flyToBar, 2000)
+      holdTimer = setTimeout(flyToBar, HINT_DELAY_MS + HINT_CYCLE_MS * 0.9)
     }
 
     return () => {

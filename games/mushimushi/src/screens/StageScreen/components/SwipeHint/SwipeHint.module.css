@@ -1,7 +1,7 @@
 /* 指先がなぞる道のりを --travel に合わせる */
 .hint {
   --travel: 74px;
-  --cycle: 1s; /* 下へ飛ぶまでの2秒で、ちょうど2回 */
+  --cycle: 2s; /* StageScreen.tsx の HINT_CYCLE_MS と同じ */
   position: relative;
   width: 52px;
   height: 130px;

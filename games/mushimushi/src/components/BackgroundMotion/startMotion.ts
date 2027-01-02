@@ -59,8 +59,9 @@ export function startMotion(
     stopped = true
     cancelAnimationFrame(frame)
     window.removeEventListener('resize', onResize)
+    // 描く仕組みを片づけると canvas は黒くなるので、先にすぐ隠して、下の止まった絵を見せる
     canvas.style.opacity = '0'
-    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    setTimeout(() => gl?.getExtension('WEBGL_lose_context')?.loseContext(), 200)
   }
   canvas.addEventListener('webglcontextlost', stop)
 
@@ -98,11 +99,17 @@ export function startMotion(
       canvas.height = Math.max(1, Math.round(h * scale))
       g.viewport(0, 0, canvas.width, canvas.height)
       g.uniform2f(crop, ...coverCrop(w, h, picture.naturalWidth, picture.naturalHeight))
+      // 大きさを変えると絵が消えて黒くなるので、すぐ描き直す
+      draw()
+    }
+    let seconds = 0
+    const draw = () => {
+      g.uniform1f(time, seconds)
+      g.drawArrays(g.TRIANGLES, 0, 3)
     }
     onResize()
     window.addEventListener('resize', onResize)
 
-    let seconds = 0
     let last = 0
     let frames = 0
     let spent = 0
@@ -115,8 +122,7 @@ export function startMotion(
       // 画面を離れていた間は進めない（戻ったときに飛ばないように）
       const away = gap > 500
       seconds += away ? 0 : gap / 1000
-      g.uniform1f(time, seconds)
-      g.drawArrays(g.TRIANGLES, 0, 3)
+      draw()
       canvas.style.opacity = '1'
 
       if (away) return
