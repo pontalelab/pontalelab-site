@@ -64,3 +64,15 @@ test('チョウは、1回の飛行で大きく上り下りしない。高さは�
   })
   assert.ok(Math.min(...middles) < 130 && Math.max(...middles) > 400)
 })
+
+test('すばやいチョウは、ふつうのチョウより速く進む。12秒以内に飛び終わる', () => {
+  const speed = (fast: boolean) => {
+    let sum = 0
+    for (const f of many({ ...sky, style: 'flutter', fast } as typeof sky)) {
+      assert.ok(f.durationMs <= 11500)
+      sum += f.frames.slice(1).reduce((n, p, i) => n + Math.abs(p.x - f.frames[i].x), 0) / f.durationMs
+    }
+    return sum / 400
+  }
+  assert.ok(speed(true) > speed(false) * 1.35, `${speed(true)} ${speed(false)}`)
+})

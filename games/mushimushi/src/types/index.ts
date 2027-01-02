@@ -28,7 +28,7 @@ export type BugMaster = {
   zone: BugZone
   movement: BugMovement
   /** movement が fly の虫の飛び方。高さは 0＝画面の上、1＝下の表示のすぐ上。noseUp は絵の中で頭が上を向いている角度（度） */
-  flight?: { yMin: number; yMax: number; noseUp: number; style?: 'glide' | 'flutter' }
+  flight?: { yMin: number; yMax: number; noseUp: number; style?: 'glide' | 'flutter'; fast?: boolean }
   /** 羽ばたきで絵をちぢめる向き。side＝上から見た絵の左右の羽、up＝横から見た絵の立てた羽 */
   flap?: 'side' | 'up'
   /** フィールドでの表示倍率（省略時は1） */

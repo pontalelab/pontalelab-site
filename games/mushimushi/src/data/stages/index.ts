@@ -42,10 +42,13 @@ export const stageMasters: StageMaster[] = [
       { bugId: 'amenbo', weight: 20 },
       { bugId: 'gin_yanma', weight: 20 },
       { bugId: 'chou_tonbo', weight: 4 },
+      { bugId: 'aosuji_ageha', weight: 20 },
+      { bugId: 'tamamushi', weight: 1.8 },
     ],
     // 画像構成: 上半分が青空、左右に木、中央下が岸に囲まれた池、手前が草地
     zones: {
       sky:   [{ xMin: 8, xMax: 92, yMin: 58, yMax: 82 }], // トンボは flight の高さで飛ぶので、使うのはほかの虫を足したときだけ
+      tree:  [{ xMin: 59.5, xMax: 63, yMin: 39, yMax: 47, inPicture: true }], // 右奥の木の葉（スマホでも見える所だけ）
       water: [ // 岸とスイレンの葉を避ける
         { xMin: 36, xMax: 58, yMin: 82, yMax: 88 },
         { xMin: 30, xMax: 66, yMin: 88, yMax: 95 },
@@ -66,6 +69,7 @@ export const stageMasters: StageMaster[] = [
       { bugId: 'kabutomushi', weight: 20 },
       { bugId: 'nokogiri_kuwagata', weight: 20 },
       { bugId: 'higurashi', weight: 20 },
+      { bugId: 'aburazemi', weight: 20 },
       { bugId: 'haguro_tonbo', weight: 20 },
       { bugId: 'oniyanma', weight: 4 },
       { bugId: 'oomurasaki', weight: 4 },
@@ -154,6 +158,7 @@ export const stageMasters: StageMaster[] = [
       { bugId: 'kokuwagata', weight: 20 },
       { bugId: 'miyama_kuwagata', weight: 20 },
       { bugId: 'oomizuao', weight: 20 },
+      { bugId: 'ookuwagata', weight: 1.8 },
     ],
     // 画像構成: 上部が月明かりの空、左右に木、中央下が林道
     zones: {

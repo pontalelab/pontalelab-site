@@ -1,8 +1,10 @@
 // tools/mushitan-bg/measure_bugs.py が作る。手で直さない
 /** 虫本体の中心（絵の中心からのずれ）と半径。72px の枠に描いたときの px */
 export const HIT_AREAS: Record<string, { x: number; y: number; r: number }> = {
+  aburazemi: { x: 0.8, y: 0.4, r: 13.7 },
   aki_akane: { x: 0.6, y: 0.5, r: 14.8 },
   amenbo: { x: -0.2, y: -2.3, r: 15.8 },
+  aosuji_ageha: { x: 1.8, y: 0.6, r: 15.3 },
   chou_tonbo: { x: -1.6, y: -1.7, r: 16.4 },
   enma_korogi: { x: 0.1, y: -1.1, r: 13.1 },
   genji_botaru: { x: -0.8, y: -3.3, r: 12.2 },
@@ -20,11 +22,13 @@ export const HIT_AREAS: Record<string, { x: number; y: number; r: number }> = {
   nokogiri_kuwagata: { x: -0.1, y: 1.8, r: 13.2 },
   oniyanma: { x: 1.5, y: -0.7, r: 15.6 },
   ookamakiri: { x: -1.1, y: -0.4, r: 14.5 },
+  ookuwagata: { x: -0.0, y: 0.1, r: 13.7 },
   oomizuao: { x: 1.0, y: -1.1, r: 16.9 },
   oomurasaki: { x: 0.7, y: -1.3, r: 13.6 },
   shiokara_tonbo: { x: 0.6, y: -1.4, r: 14.8 },
   suzumushi: { x: 1.3, y: -2.0, r: 13.1 },
   syouryou_batta: { x: 0.4, y: -0.5, r: 14.5 },
+  tamamushi: { x: 0.6, y: -1.0, r: 12.7 },
   tsukutsuku_boushi: { x: 0.6, y: 0.3, r: 10.5 },
   usubaki_tonbo: { x: 0.6, y: 0.5, r: 14.8 },
 }
