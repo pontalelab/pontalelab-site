@@ -6,6 +6,11 @@ export const SCOOP_MS = 220
 /** 網を持ち上げ始めてから「はっけん！」につなぐまで */
 export const REVEAL_AT_MS = SWING_MS + COVER_MS + 130
 export const TOTAL_MS = SWING_MS + COVER_MS + SCOOP_MS
+/** 空振りのとき、タップした所を通りすぎてから消えるまで */
+export const FOLLOW_MS = 300
+export const MISS_TOTAL_MS = SWING_MS + FOLLOW_MS
+/** 空振りの網の大きさ（虫の大きさに換算）と、この網が届く半径 */
+export const MISS_SIZE = 100
 /** 動きを減らす設定のときの表示時間 */
 export const REDUCED_MS = 350
 
@@ -32,7 +37,7 @@ export type NetPose = {
   impact: number | null
 }
 
-export type NetScene = { bug: Vec; size: number; width: number; height: number }
+export type NetScene = { /** ねらう所（虫の中心か、タップした所） */ bug: Vec; size: number; width: number; height: number }
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
@@ -115,3 +120,45 @@ export function netPose(ms: number, scene: NetScene): NetPose {
     alpha: 1 - smooth(clamp01((t - 0.5) / 0.5)), impact: null,
   }
 }
+
+const curve = (p: Vec, q: Vec, r: Vec, k: number): Vec => ({
+  x: (1 - k) ** 2 * p.x + 2 * k * (1 - k) * q.x + k * k * r.x,
+  y: (1 - k) ** 2 * p.y + 2 * k * (1 - k) * q.y + k * k * r.y,
+})
+
+/** 空振り：弧を描いてタップした所を通り、止まらずに反対側へ振りぬく */
+export function missPose(ms: number, scene: NetScene): NetPose {
+  const { bug: target, size, width, height } = scene
+  const side = swingSide(target.x, width)
+  const a = hoopRadius(size)
+  const reach = Math.min(width * 0.55, 380)
+  const from: Vec = { x: target.x + side * (reach + a), y: height + a * 2.2 }
+  const over: Vec = { x: target.x + side * reach * 0.42, y: target.y - Math.max(150, height * 0.24) }
+  const under: Vec = { x: target.x + (target.x - over.x) * 0.5, y: target.y + (target.y - over.y) * 0.5 }
+  const end: Vec = { x: target.x - side * a * 2.6, y: target.y - a * 0.3 }
+  const at = (time: number): Vec => {
+    if (time < SWING_MS) return curve(from, over, target, clamp01(time / SWING_MS) ** 1.5)
+    return curve(target, under, end, 1 - (1 - clamp01((time - SWING_MS) / FOLLOW_MS)) ** 2)
+  }
+  const hoop = at(ms)
+  const before = at(Math.max(0, Math.min(ms, MISS_TOTAL_MS - 20) - 20))
+  const after = at(Math.min(MISS_TOTAL_MS, Math.max(ms, 20) + 20))
+  const dx = after.x - before.x
+  const dy = after.y - before.y
+  const len = Math.hypot(dx, dy) || 1
+  const t = clamp01(ms / MISS_TOTAL_MS)
+  const past = clamp01((ms - SWING_MS) / FOLLOW_MS)
+  return {
+    hoop, a, b: lerp(a * 0.82, a * 0.5, smooth(t)),
+    tilt: side * lerp(0.75, -0.35, smooth(t)),
+    // 袋は、動く向きと反対へなびいたまま
+    bag: { x: (-dx / len) * a * 1.6, y: (-dy / len) * a * 1.6 },
+    hand: { x: target.x + side * (reach + lerp(60, -40, t)), y: height + 90 },
+    bug: target, bugTilt: 0,
+    alpha: 1 - smooth(clamp01((past - 0.45) / 0.55)), impact: null,
+  }
+}
+
+/** 空振りの風のすじ。網が少し前に通った所（古い順） */
+export const missTrail = (ms: number, scene: NetScene): Vec[] =>
+  Array.from({ length: 46 }, (_, i) => missPose(Math.max(0, ms - (45 - i) * 4), scene).hoop)
