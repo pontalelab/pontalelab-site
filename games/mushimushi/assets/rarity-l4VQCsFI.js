@@ -1,0 +1,1 @@
+var e={common:`コモン`,uncommon:`アンコモン`,rare:`レア`,epic:`エピック`,legendary:`レジェンダリー`},t={common:`#9E9E9E`,uncommon:`#4CAF50`,rare:`#2196F3`,epic:`#9C27B0`,legendary:`#FF8F00`};export{e as n,t};
