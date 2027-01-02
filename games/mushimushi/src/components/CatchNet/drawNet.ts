@@ -178,12 +178,32 @@ function drawBug(ctx: CanvasRenderingContext2D, pose: NetPose, look: BugLook) {
   ctx.restore()
 }
 
+/** 空振りの風のすじ。先へ行くほど太く、こくなる。side は振る側（網の外まわりにすじを出す） */
+export function drawSwish(ctx: CanvasRenderingContext2D, trail: Vec[], radius: number, side: number, alpha: number) {
+  const last = trail.length - 1
+  for (const [offset, strength] of [[0.05, 0.5], [0.45, 0.75], [0.85, 0.5]]) {
+    const edge = (sign: number) => trail.map((p, i) => {
+      const a = trail[Math.max(0, i - 1)]
+      const b = trail[Math.min(last, i + 1)]
+      const len = Math.hypot(b.x - a.x, b.y - a.y) || 1
+      const out = radius * offset * side + sign * 2.4 * (i / last)
+      return { x: p.x - ((b.y - a.y) / len) * out, y: p.y + ((b.x - a.x) / len) * out }
+    })
+    const color = ctx.createLinearGradient(trail[0].x, trail[0].y, trail[last].x, trail[last].y)
+    color.addColorStop(0, 'rgba(255,255,255,0)')
+    color.addColorStop(1, `rgba(255,255,255,${(alpha * strength).toFixed(3)})`)
+    trace(ctx, [...edge(1), ...edge(-1).reverse()], true)
+    ctx.fillStyle = color
+    ctx.fill()
+  }
+}
+
 /** 奥の網 → 虫 → 手前の網 の順に重ねて、虫が網の中にいるように見せる */
-export function drawNet(ctx: CanvasRenderingContext2D, pose: NetPose, look: BugLook, showBug: boolean) {
+export function drawNet(ctx: CanvasRenderingContext2D, pose: NetPose, look: BugLook | null) {
   const caught = pose.impact !== null || pose.alpha < 1
   ctx.lineJoin = 'round'
   ctx.lineCap = 'round'
-  if (showBug && !caught) drawBug(ctx, pose, look)
+  if (look && !caught) drawBug(ctx, pose, look)
   ctx.globalAlpha = pose.alpha
 
   const points = steps(10).flatMap((s) => steps(30).map((q) => surface(pose, q * TAU, s)))
@@ -198,7 +218,7 @@ export function drawNet(ctx: CanvasRenderingContext2D, pose: NetPose, look: BugL
   drawMesh(ctx, pose, false)
   drawHoop(ctx, pose, false)
 
-  if (showBug && caught) {
+  if (look && caught) {
     ctx.globalAlpha = 1
     drawBug(ctx, pose, look)
     ctx.globalAlpha = pose.alpha

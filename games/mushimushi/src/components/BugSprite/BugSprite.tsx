@@ -164,6 +164,7 @@ export const BugSprite = memo(function BugSprite({ bug, onCapture, onCaptureComp
       onTouchStart={(e) => { e.preventDefault(); handleTap() }}
       onAnimationEnd={handleAnimationEnd}
       aria-label={master.name}
+      data-idle={bug.state === 'idle' || undefined}
     >
       {/* Wrapper div handles horizontal flip without conflicting with animation */}
       <div ref={poseRef} style={flipStyle}>
