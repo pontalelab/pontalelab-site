@@ -13,6 +13,8 @@ export type FlightArea = {
   yMin: number
   yMax: number
   style?: 'glide' | 'flutter'
+  /** すばやく飛ぶ虫。速さを上げ、そのぶん長い道のりを飛ばせる */
+  fast?: boolean
 }
 
 export type FlightFrame = Point & {
@@ -37,6 +39,9 @@ const MAX_MS = 11500
 /** よけた所から飛び直すときの、飛んでいる時間 */
 const RESUME_MIN_MS = 4500
 const RESUME_MAX_MS = 9500
+/** すばやく飛ぶ虫の、速さの倍率と、多めに通る点の数 */
+const FAST_SPEED = 1.7
+const FAST_EXTRA_POINTS = 2
 const STEPS_PER_LEG = 14
 /** 止まる場所の近くで、ゆっくりになる範囲と、一番おそいときの速さの割合 */
 const HOVER_RANGE = 85
@@ -124,6 +129,7 @@ function addFlutter(frames: FlightFrame[], durationMs: number, random: () => num
 /** avoid には、前のトンボが入ってきた向きを渡す（続けて同じ所から出さない）。start があれば、そこから飛び始めて外へ出ていく */
 export function planFlight(range: FlightArea, avoid: Side | null = null, random: () => number = Math.random, start?: Point): Flight {
   const style = range.style ?? 'glide'
+  const speed = SPEED[style] * (range.fast ? FAST_SPEED : 1)
   // チョウは、飛ぶ高さを毎回ひとつ選び、その近くだけを飛ぶ
   const highest = range.yMax - FLUTTER_BAND
   const low = start
@@ -136,7 +142,7 @@ export function planFlight(range: FlightArea, avoid: Side | null = null, random:
   const to = pick(sides.filter((s) => s !== from), random)
 
   const points = [from ? edgePoint(from, area, random) : start!]
-  const inner = (random() < 0.5 ? 2 : 3) - (start ? 1 : 0)
+  const inner = (random() < 0.5 ? 2 : 3) - (start ? 1 : 0) + (range.fast ? FAST_EXTRA_POINTS : 0)
   let high = start ? start.y / range.height > (range.yMin + range.yMax) / 2 : from === 'top' ? false : random() < 0.5
   for (let i = 0; i < inner; i++) {
     points.push(innerPoint(area, points[points.length - 1], high, random))
@@ -150,7 +156,7 @@ export function planFlight(range: FlightArea, avoid: Side | null = null, random:
   for (let i = 1; i < path.length; i++) {
     const near = Math.min(...hovers.map((h) => Math.hypot(path[i].x - h.x, path[i].y - h.y)))
     const slow = HOVER_SPEED + (1 - HOVER_SPEED) * Math.min(1, near / HOVER_RANGE)
-    times.push(times[i - 1] + Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y) / (SPEED[style] * slow))
+    times.push(times[i - 1] + Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y) / (speed * slow))
   }
   const total = times[times.length - 1]
 

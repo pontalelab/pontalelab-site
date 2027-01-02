@@ -44,6 +44,7 @@
 | むしたん ミヤマクワガタ・オオミズアオの絵（`games/mushimushi/public/bugs/miyama_kuwagata.png`・`oomizuao.png`） | 生成AI で作成（オーナー提供、2027-01-01） | **Gemini**（無料版。オーナー確認 2027-01-01） | 上の Gemini の画像と同じ | Claude が背景を切り抜き、大きさを調整。オオミズアオは少し傾けた | 不要と考えられる | 出どころ・プラン確認済み。利用条件は要確認 |
 | むしたん 田んぼ（夕方）の背景（`games/mushimushi/public/bg/rice_evening.png`） | 生成AI で作成（オーナー提供、2027-01-02） | **Gemini**（無料版。オーナー確認 2027-01-02） | 上の Gemini の画像と同じ | 形式の変換だけ。手前の稲と草（`bg/layers/rice_evening/`）は Claude がコードで描いた | 不要と考えられる | 出どころ・プラン確認済み。利用条件は要確認 |
 | むしたん アキアカネ・コバネイナゴ・ツクツクボウシ・ウスバキトンボの絵（`games/mushimushi/public/bugs/aki_akane.png`・`kobane_inago.png`・`tsukutsuku_boushi.png`・`usubaki_tonbo.png`） | 生成AI で作成（オーナー提供、2027-01-02） | **Gemini**（無料版。オーナー確認 2027-01-02） | 上の Gemini の画像と同じ | Claude が白い背景を切り抜き、大きさを調整。アキアカネ・ツクツクボウシ・ウスバキトンボの羽は半透明にした | 不要と考えられる | 出どころ・プラン確認済み。利用条件は要確認 |
+| むしたん タマムシ・アブラゼミ・アオスジアゲハ・オオクワガタの絵（`games/mushimushi/public/bugs/tamamushi.png`・`aburazemi.png`・`aosuji_ageha.png`・`ookuwagata.png`） | 生成AI で作成（オーナー提供、2027-01-02） | **Gemini**（無料版。オーナー確認 2027-01-02） | 上の Gemini の画像と同じ | Claude が白い背景を切り抜き、大きさを調整 | 不要と考えられる | 出どころ・プラン確認済み。利用条件は要確認 |
 | けんけんちず 都道府県の写真（47枚） | Wikimedia Commons | 各撮影者 | CC BY-SA / CC BY / CC0 / パブリックドメイン | 縮小・圧縮 | 必要なものはゲーム内に表示 | 確認済み（一覧はリポジトリ外の `クレジット一覧.txt`） |
 | 昆虫図鑑の写真 | むしたんのイラスト、Wikimedia Commons など | 各撮影者 | 各図鑑ページに記載 | — | 各図鑑ページに表示 | 確認済み（`tools/zukan-build/image-sourcing.md`） |
 | にょろにょろチンアナゴ の絵（チンアナゴ・背景・障害物）、サムネ・共有画像 | コード（Canvas）で描画。サムネ（`games/thumbs/chinanago.webp`）・共有画像（`ogp/chinanago.jpg`）はタイトル画面を撮影して作成 | 自作（Claude がコードで作成、2026-12-13） | 外部素材なし | — | 不要 | 確認済み |
