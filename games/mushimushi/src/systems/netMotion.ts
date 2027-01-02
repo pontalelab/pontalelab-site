@@ -9,7 +9,7 @@ export const TOTAL_MS = SWING_MS + COVER_MS + SCOOP_MS
 /** 空振りのとき、タップした所を通りすぎてから消えるまで */
 export const FOLLOW_MS = 300
 export const MISS_TOTAL_MS = SWING_MS + FOLLOW_MS
-/** 空振りの網の大きさ（虫の大きさに換算）と、この網が届く半径 */
+/** 空振りの網の大きさ（虫の大きさに換算） */
 export const MISS_SIZE = 100
 /** 動きを減らす設定のときの表示時間 */
 export const REDUCED_MS = 350

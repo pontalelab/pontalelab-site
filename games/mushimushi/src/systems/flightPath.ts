@@ -24,7 +24,8 @@ export type FlightFrame = Point & {
   right: boolean
 }
 
-export type Flight = { from: Side; to: Side; durationMs: number; frames: FlightFrame[] }
+/** from は入ってきた側。途中から飛び直したときは null */
+export type Flight = { from: Side | null; to: Side; durationMs: number; frames: FlightFrame[] }
 
 /** 画面の外へ出す余裕（虫の絵より大きく） */
 const MARGIN = 80
@@ -33,6 +34,9 @@ const SPEED = { glide: 165, flutter: 105 }
 /** 小さな子でもタップできる速さと、消える時間（12秒）の両方に収める */
 const MIN_MS = 7500
 const MAX_MS = 11500
+/** よけた所から飛び直すときの、飛んでいる時間 */
+const RESUME_MIN_MS = 4500
+const RESUME_MAX_MS = 9500
 const STEPS_PER_LEG = 14
 /** 止まる場所の近くで、ゆっくりになる範囲と、一番おそいときの速さの割合 */
 const HOVER_RANGE = 85
@@ -103,8 +107,10 @@ function addFlutter(frames: FlightFrame[], durationMs: number, random: () => num
     const t = Math.min(1, Math.max(0, (at - a.at) / (b.at - a.at || 1)))
     const phase = (at * durationMs / BOB_MS) * Math.PI * 2 + shift
     // 2つの波を重ねて、同じゆれのくり返しに見えないようにする
-    const bob = Math.sin(phase) * BOB_PX + Math.sin(phase * 0.43 + 1) * BOB_PX * 0.8
-    const sideways = Math.sin(phase * 0.61) * BOB_PX * 0.6
+    // 飛び始めの位置がずれないように、ゆれは少しずつ大きくする
+    const grow = Math.min(1, (at * durationMs) / 500)
+    const bob = grow * (Math.sin(phase) * BOB_PX + Math.sin(phase * 0.43 + 1) * BOB_PX * 0.8)
+    const sideways = grow * Math.sin(phase * 0.61) * BOB_PX * 0.6
     return {
       at,
       x: a.x + (b.x - a.x) * t + sideways,
@@ -115,20 +121,23 @@ function addFlutter(frames: FlightFrame[], durationMs: number, random: () => num
   })
 }
 
-/** avoid には、前のトンボが入ってきた向きを渡す（続けて同じ所から出さない） */
-export function planFlight(range: FlightArea, avoid: Side | null = null, random: () => number = Math.random): Flight {
+/** avoid には、前のトンボが入ってきた向きを渡す（続けて同じ所から出さない）。start があれば、そこから飛び始めて外へ出ていく */
+export function planFlight(range: FlightArea, avoid: Side | null = null, random: () => number = Math.random, start?: Point): Flight {
   const style = range.style ?? 'glide'
   // チョウは、飛ぶ高さを毎回ひとつ選び、その近くだけを飛ぶ
-  const low = range.yMin + random() * (range.yMax - range.yMin - FLUTTER_BAND)
+  const highest = range.yMax - FLUTTER_BAND
+  const low = start
+    ? Math.max(range.yMin, Math.min(highest, start.y / range.height - FLUTTER_BAND / 2))
+    : range.yMin + random() * (highest - range.yMin)
   const area = style === 'flutter' ? { ...range, yMin: low, yMax: low + FLUTTER_BAND } : range
   // チョウと、低い所だけを飛ぶトンボは、上からは出入りしない
   const sides: Side[] = style === 'glide' && area.yMin < 0.3 ? ['left', 'right', 'top'] : ['left', 'right']
-  const from = pick(sides.filter((s) => s !== avoid), random)
+  const from = start ? null : pick(sides.filter((s) => s !== avoid), random)
   const to = pick(sides.filter((s) => s !== from), random)
 
-  const points = [edgePoint(from, area, random)]
-  const inner = random() < 0.5 ? 2 : 3
-  let high = from === 'top' ? false : random() < 0.5
+  const points = [from ? edgePoint(from, area, random) : start!]
+  const inner = (random() < 0.5 ? 2 : 3) - (start ? 1 : 0)
+  let high = start ? start.y / range.height > (range.yMin + range.yMax) / 2 : from === 'top' ? false : random() < 0.5
   for (let i = 0; i < inner; i++) {
     points.push(innerPoint(area, points[points.length - 1], high, random))
     high = !high
@@ -156,6 +165,8 @@ export function planFlight(range: FlightArea, avoid: Side | null = null, random:
     const climb = Math.atan2(-dy, Math.abs(dx)) * 180 / Math.PI
     return { ...p, at: times[i] / total, climb: Math.max(-65, Math.min(65, climb)), right }
   })
-  const durationMs = Math.max(MIN_MS, Math.min(MAX_MS, total * 1000))
+  const durationMs = start
+    ? Math.max(RESUME_MIN_MS, Math.min(RESUME_MAX_MS, total * 1000))
+    : Math.max(MIN_MS, Math.min(MAX_MS, total * 1000))
   return { from, to, durationMs, frames: style === 'flutter' ? addFlutter(frames, durationMs, random) : frames }
 }

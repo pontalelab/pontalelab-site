@@ -1,8 +1,16 @@
-import { useState, useEffect, useRef, memo } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef, memo } from 'react'
 import type { ActiveBug, Rarity } from '../../types'
 import { bugMap } from '../../data/bugs'
 import { RARITY_COLOR } from '../../data/rarity'
 import { planFlight, type Side } from '../../systems/flightPath'
+import { catchRadius } from '../../systems/catchJudge'
+import { dodgeInAir, dodgeOnGround } from '../../systems/dodge'
+import { bugAreas } from '../../systems/spawnSystem'
+import { HIT_AREAS } from '../../data/bugs/hitAreas'
+import { stageMap } from '../../data/stages'
+import { useGameStore } from '../../stores/gameStore'
+import { DODGE_DELAY_MS, DODGE_MS } from '../../constants/catch'
+import type { Vec } from '../../systems/netMotion'
 import type { BugLook } from '../CatchNet/drawNet'
 import styles from './BugSprite.module.css'
 
@@ -20,19 +28,35 @@ const SPRITE_PX = 72
 /** 前に飛んできた虫が入ってきた側。続けて同じ所から出さない */
 let lastSide: Side | null = null
 
+/** よけるときに、画面のはしに近づきすぎないようにする余裕（px） */
+const EDGE_PX = 44
+
+/** 画面側（StageScreen）から虫を操作する口 */
+export type BugHandle = {
+  /** 虫本体の中心（画面の座標）と、判定の半径。つかまえられない間は null */
+  target: () => (Vec & { radius: number }) | null
+  capture: () => void
+  /** ヒョンとよけて、よけた先から動きを続ける */
+  dodge: (tap: Vec) => void
+}
+
 type Props = {
   bug: ActiveBug
   onCapture: (instanceId: string, bugId: string, rect: DOMRect, look: BugLook) => void
   onCaptureComplete: (instanceId: string) => void
+  register: (instanceId: string, handle: BugHandle | null) => void
 }
 
-export const BugSprite = memo(function BugSprite({ bug, onCapture, onCaptureComplete }: Props) {
+export const BugSprite = memo(function BugSprite({ bug, onCapture, onCaptureComplete, register }: Props) {
   const [showParticles, setShowParticles] = useState(false)
   const [facingRight, setFacingRight] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const imgRef = useRef<HTMLImageElement>(null)
   const poseRef = useRef<HTMLDivElement>(null)
   const spawnEndedRef = useRef(false)
+  const dodgeRef = useRef<Animation | null>(null)
+  const landedRef = useRef(false)
+  const flightRef = useRef<{ pause: () => void; restart: (from: Vec) => void } | null>(null)
   const wanderRef = useRef<{ dx: string; dy: string; dur: string; goRight: boolean } | null>(null)
 
   const master = bugMap.get(bug.bugId)
@@ -74,28 +98,52 @@ export const BugSprite = memo(function BugSprite({ bug, onCapture, onCaptureComp
     const pose = poseRef.current
     const area = button?.parentElement
     if (!flight || !button || !pose || !area) return
-    const plan = planFlight({ width: area.clientWidth, height: area.clientHeight, ...flight }, lastSide)
-    lastSide = plan.from
-    const timing = { duration: plan.durationMs, fill: 'both' as const }
-    const move = button.animate(plan.frames.map((f) => ({
-      offset: f.at,
-      transform: `translate(${f.x}px, ${f.y}px) translate(-50%, -50%)`,
-    })), timing)
-    const turn = pose.animate(plan.frames.map((f) => {
-      // 絵の頭の上向き分を少し戻してから、進む向きへ傾ける
-      const angle = f.climb * 0.8 - flight.noseUp * 0.6
-      return {
+    let move: Animation | null = null
+    let turn: Animation | null = null
+    const stop = () => {
+      if (move) move.onfinish = null
+      move?.cancel()
+      turn?.cancel()
+    }
+    const start = (from?: Vec) => {
+      const plan = planFlight({ width: area.clientWidth, height: area.clientHeight, ...flight }, lastSide, Math.random, from)
+      if (plan.from) lastSide = plan.from
+      stop()
+      const timing = { duration: plan.durationMs, fill: 'both' as const }
+      move = button.animate(plan.frames.map((f) => ({
         offset: f.at,
-        transform: `rotate(${f.right ? -angle : angle}deg) scale(${f.right ? -fieldScale : fieldScale}, ${fieldScale})`,
-      }
-    }), timing)
-    move.onfinish = () => onCaptureComplete(bug.instanceId)
+        transform: `translate(${f.x}px, ${f.y}px) translate(-50%, -50%)`,
+      })), timing)
+      turn = pose.animate(plan.frames.map((f) => {
+        // 絵の頭の上向き分を少し戻してから、進む向きへ傾ける
+        const angle = f.climb * 0.8 - flight.noseUp * 0.6
+        return {
+          offset: f.at,
+          transform: `rotate(${f.right ? -angle : angle}deg) scale(${f.right ? -fieldScale : fieldScale}, ${fieldScale})`,
+        }
+      }), timing)
+      move.onfinish = () => onCaptureComplete(bug.instanceId)
+    }
+    start()
+    flightRef.current = { pause: () => { move?.pause(); turn?.pause() }, restart: start }
     return () => {
-      move.onfinish = null
-      move.cancel()
-      turn.cancel()
+      flightRef.current = null
+      stop()
     }
   }, [flight, fieldScale, bug.instanceId, onCaptureComplete])
+
+  // よけ終わって場所が移ったら、よける動きの分のずれを外す（同じ描画の中で入れかわるので、とんで見えない）
+  useLayoutEffect(() => {
+    if (!landedRef.current) return
+    landedRef.current = false
+    dodgeRef.current?.cancel()
+    dodgeRef.current = null
+  }, [bug])
+
+  useEffect(() => {
+    register(bug.instanceId, { target, capture: handleTap, dodge })
+    return () => register(bug.instanceId, null)
+  })
 
   if (!master) return null
 
@@ -126,6 +174,92 @@ export const BugSprite = memo(function BugSprite({ bug, onCapture, onCaptureComp
       '--wander-dur': wanderRef.current.dur,
     } : {}),
   } as React.CSSProperties
+
+  function target() {
+    const button = buttonRef.current
+    const pose = poseRef.current
+    if (bug.state !== 'idle' || dodgeRef.current || !button || !pose) return null
+    const rect = button.getBoundingClientRect()
+    const body = HIT_AREAS[bug.bugId] ?? { x: 0, y: 0, r: SPRITE_PX / 4 }
+    // 絵の中での本体のずれを、今の向き・傾き・大きさに合わせる
+    const m = new DOMMatrix(getComputedStyle(pose).transform)
+    return {
+      x: rect.left + rect.width / 2 + m.a * body.x + m.c * body.y,
+      y: rect.top + rect.height / 2 + m.b * body.x + m.d * body.y,
+      radius: catchRadius(body.r * fieldScale),
+    }
+  }
+
+  function dodge(tap: Vec) {
+    const button = buttonRef.current
+    const pose = poseRef.current
+    const area = button?.parentElement
+    const stage = stageMap.get(useGameStore.getState().currentStageId)
+    if (!button || !pose || !area || !stage || dodgeRef.current) return
+    const width = area.clientWidth
+    const height = area.clientHeight
+    const rect = button.getBoundingClientRect()
+    const frame = area.getBoundingClientRect()
+    const now = { x: rect.left + rect.width / 2 - frame.left, y: rect.top + rect.height / 2 - frame.top }
+    const at = { x: tap.x - frame.left, y: tap.y - frame.top }
+    const box = { xMin: EDGE_PX, xMax: width - EDGE_PX, yMin: EDGE_PX * 1.6, yMax: height - EDGE_PX }
+    const base = { x: (bug.x / 100) * width, y: (bug.y / 100) * height }
+
+    let dx = 0
+    let dy = 0
+    if (flight) {
+      const to = dodgeInAir(now, at, { ...box, yMin: Math.max(box.yMin, flight.yMin * height), yMax: Math.min(box.yMax, flight.yMax * height) })
+      dx = to.x - now.x
+      dy = to.y - now.y
+    } else if (wanderRef.current) {
+      // 横切って飛ぶ虫は、進む向きへよけて、そのまま飛んでいく
+      const to = dodgeInAir(now, at, box, wanderRef.current.goRight ? 1 : -1)
+      dx = to.x - now.x
+      dy = to.y - now.y
+    } else {
+      const px = (v: number, full: number) => (v / 100) * full
+      const areas = bugAreas(bug.bugId, stage).map((a) => ({
+        xMin: px(a.xMin, width), xMax: px(a.xMax, width), yMin: px(a.yMin, height), yMax: px(a.yMax, height),
+      }))
+      const others = useGameStore.getState().activeBugs
+        .filter((b) => b.instanceId !== bug.instanceId && b.state === 'idle')
+        .map((b) => ({ x: px(b.x, width), y: px(b.y, height) }))
+      const to = dodgeOnGround(base, at, areas, others)
+      dx = to.x - base.x
+      dy = to.y - base.y
+    }
+
+    flightRef.current?.pause()
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const timing = { delay: DODGE_DELAY_MS, duration: DODGE_MS, fill: 'both' as const }
+    const hop = reduced ? 0 : 24
+    // ヒョンと弧を描いてよける
+    const jump = button.animate([
+      { translate: '0px 0px', easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)' },
+      { translate: `${dx * 0.62}px ${dy * 0.62 - hop}px`, offset: 0.45, easing: 'cubic-bezier(0.5, 0, 0.6, 1)' },
+      { translate: `${dx}px ${dy}px` },
+    ], timing)
+    if (!reduced) {
+      const lean = dx >= 0 ? 16 : -16
+      pose.animate([
+        { rotate: '0deg', scale: '1' },
+        { rotate: `${lean}deg`, scale: '1.12', offset: 0.4 },
+        { rotate: `${-lean * 0.35}deg`, scale: '0.96', offset: 0.85 },
+        { rotate: '0deg', scale: '1' },
+      ], { delay: DODGE_DELAY_MS, duration: DODGE_MS, easing: 'ease-out' })
+    }
+    dodgeRef.current = jump
+    jump.onfinish = () => {
+      if (flightRef.current) {
+        flightRef.current.restart({ x: now.x + dx, y: now.y + dy })
+        jump.cancel()
+        dodgeRef.current = null
+      } else {
+        landedRef.current = true
+        useGameStore.getState().moveBug(bug.instanceId, ((base.x + dx) / width) * 100, ((base.y + dy) / height) * 100)
+      }
+    }
+  }
 
   function handleTap() {
     if (bug.state !== 'idle') return
@@ -160,13 +294,12 @@ export const BugSprite = memo(function BugSprite({ bug, onCapture, onCaptureComp
       ref={buttonRef}
       className={`${styles.bug} ${movementClass} ${isCapturing ? styles.capturing : ''} ${isDespawning ? styles.despawning : ''}`}
       style={inlineStyle}
-      // 指やマウスは、ふれた瞬間だけを使う。スマホでは後から届く click が、そばの別の虫に当たることがある
-      onPointerDown={(e) => { if (e.button === 0) handleTap() }}
-      // キーボードなどの操作（detail が 0）
+      // 指やマウスは StageScreen が判定する。ここはキーボードなどの操作（detail が 0）だけ
       onClick={(e) => { if (e.detail === 0) handleTap() }}
       onAnimationEnd={handleAnimationEnd}
       aria-label={master.name}
       data-idle={bug.state === 'idle' || undefined}
+      data-escaped={bug.escaped || undefined}
     >
       {/* Wrapper div handles horizontal flip without conflicting with animation */}
       <div ref={poseRef} style={flipStyle}>
