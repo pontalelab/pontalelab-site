@@ -3,13 +3,14 @@ import { useGameStore } from '../../stores/gameStore'
 import { useEncyclopediaStore } from '../../stores/encyclopediaStore'
 import { stageMap } from '../../data/stages'
 import { useSpawnLoop } from '../../hooks/useSpawnLoop'
-import { BugSprite } from '../../components/BugSprite/BugSprite'
+import { BugSprite, type BugHandle } from '../../components/BugSprite/BugSprite'
 import { BackgroundMotion } from '../../components/BackgroundMotion/BackgroundMotion'
 import { Foreground } from '../../components/Foreground/Foreground'
 import { CatchNet } from '../../components/CatchNet/CatchNet'
 import { MissNet } from '../../components/CatchNet/MissNet'
 import type { BugLook } from '../../components/CatchNet/drawNet'
-import { hoopRadius, MISS_SIZE, type Vec } from '../../systems/netMotion'
+import type { Vec } from '../../systems/netMotion'
+import { catchChance, nearestTarget } from '../../systems/catchJudge'
 import { processCatch, type ScreenEffect } from '../../systems/captureSystem'
 import { saveGame } from '../../systems/saveSystem'
 import { audioSystem } from '../../systems/audioSystem'
@@ -341,6 +342,7 @@ export function StageScreen({ onNavigate }: Props) {
   const currentStageId = useGameStore((s) => s.currentStageId)
   const captureBugInStore = useGameStore((s) => s.captureBug)
   const removeBugFromStore = useGameStore((s) => s.removeBug)
+  const escapeBug = useGameStore((s) => s.escapeBug)
   const setStage = useGameStore((s) => s.setStage)
   const discoverBug = useEncyclopediaStore((s) => s.discoverBug)
   const incrementCapture = useEncyclopediaStore((s) => s.incrementCapture)
@@ -352,6 +354,7 @@ export function StageScreen({ onNavigate }: Props) {
   const [nets, setNets] = useState<NetEntry[]>([])
   const [miss, setMiss] = useState<{ id: number; at: Vec } | null>(null)
   const [transition, setTransition] = useState<{ nextStageId: string | null } | null>(null)
+  const bugHandlesRef = useRef(new Map<string, BugHandle>())
   const captureCountRef = useRef(0)
   const runCaptureCountRef = useRef(0)
   const pendingRevealCountRef = useRef(0)
@@ -414,23 +417,33 @@ export function StageScreen({ onNavigate }: Props) {
     }
   }, [captureBugInStore, discoverBug, incrementCapture, currentStageId])
 
-  // 虫のいない所をタップしたら空振り。ただし網が届く所に虫がいれば、つかまえる
+  const registerBug = useCallback((instanceId: string, handle: BugHandle | null) => {
+    if (handle) bugHandlesRef.current.set(instanceId, handle)
+    else bugHandlesRef.current.delete(instanceId)
+  }, [])
+
+  // タップした所に一番近い虫を、中心からの距離で判定する。つかまらなければ網は空を切り、虫がよける
   const handleFieldPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.target !== e.currentTarget || e.button !== 0 || stageDoneRef.current) return
-    if (miss || nets.length > 0 || revealQueue.length > 0) return
+    if (e.button !== 0 || stageDoneRef.current) return
     const at = { x: e.clientX, y: e.clientY }
-    let near: HTMLButtonElement | null = null
-    let nearest = hoopRadius(MISS_SIZE)
-    for (const button of e.currentTarget.querySelectorAll<HTMLButtonElement>('button[data-idle]')) {
-      const r = button.getBoundingClientRect()
-      const d = Math.hypot(r.left + r.width / 2 - at.x, r.top + r.height / 2 - at.y)
-      if (d <= nearest) {
-        near = button
-        nearest = d
-      }
+    const targets = [...bugHandlesRef.current].flatMap(([id, handle]) => {
+      const t = handle.target()
+      return t ? [{ ...t, id, handle }] : []
+    })
+    const hit = nearestTarget(at, targets)
+    if (!hit) {
+      if (!miss && nets.length === 0 && revealQueue.length === 0) setMiss({ id: e.timeStamp, at })
+      return
     }
-    if (near) near.click()
-    else setMiss({ id: e.timeStamp, at })
+    const { id, handle } = hit.target
+    const escaped = useGameStore.getState().activeBugs.find((b) => b.instanceId === id)?.escaped ?? false
+    if (Math.random() < (catchChance(hit.ratio, escaped) ?? 0)) {
+      handle.capture()
+    } else if (nets.length === 0 && revealQueue.length === 0) {
+      escapeBug(id)
+      handle.dodge(at)
+      setMiss({ id: e.timeStamp, at })
+    }
   }
 
   const handleCaptureComplete = useCallback((instanceId: string) => {
@@ -478,6 +491,7 @@ export function StageScreen({ onNavigate }: Props) {
             bug={bug}
             onCapture={handleCapture}
             onCaptureComplete={handleCaptureComplete}
+            register={registerBug}
           />
         ))}
       </div>

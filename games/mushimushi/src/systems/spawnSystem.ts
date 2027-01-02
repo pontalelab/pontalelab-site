@@ -16,15 +16,18 @@ function weightedRandom(table: SpawnEntry[]): string {
 /** 出る範囲の書き忘れがあっても、画面の中ほどに出して止まらないようにする */
 const FALLBACK_AREA: ZoneArea = { xMin: 20, xMax: 80, yMin: 40, yMax: 70 };
 
+/** その虫が出てよい範囲（画面の%） */
+export function bugAreas(bugId: string, { zones, focusX }: Pick<StageMaster, 'zones' | 'focusX'>): ZoneArea[] {
+  const zone: BugZone = bugMap.get(bugId)?.zone ?? 'grass';
+  return (zones[zone] ?? [FALLBACK_AREA]).map((a) => toScreenArea(a, window.innerWidth, window.innerHeight, focusX));
+}
+
 export function createActiveBug(
-  { spawnTable, zones, focusX }: Pick<StageMaster, 'spawnTable' | 'zones' | 'focusX'>,
+  stage: Pick<StageMaster, 'spawnTable' | 'zones' | 'focusX'>,
   others: ActiveBug[] = [],
 ): ActiveBug {
-  const bugId = weightedRandom(spawnTable);
-  const master = bugMap.get(bugId);
-  const zone: BugZone = master?.zone ?? 'grass';
-  const areas = (zones[zone] ?? [FALLBACK_AREA]).map((a) => toScreenArea(a, window.innerWidth, window.innerHeight, focusX));
-  const { x, y } = pickPosition(areas, others);
+  const bugId = weightedRandom(stage.spawnTable);
+  const { x, y } = pickPosition(bugAreas(bugId, stage), others);
   return {
     instanceId: `${Date.now()}-${Math.random()}`,
     bugId,

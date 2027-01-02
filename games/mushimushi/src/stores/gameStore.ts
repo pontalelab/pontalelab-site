@@ -14,6 +14,10 @@ type GameState = {
   removeBug: (instanceId: string) => void
   despawnBug: (instanceId: string) => void
   captureBug: (instanceId: string) => void
+  /** よけた虫の印をつけ、消えるまでの時間を数え直す */
+  escapeBug: (instanceId: string) => void
+  /** よけた先へ、虫のいる場所（%）を移す */
+  moveBug: (instanceId: string, x: number, y: number) => void
   unlockStage: (stageId: string) => void
   loadFromSave: (unlockedStages: string[], recentNightStages?: string[], recentDayStages?: string[], recentEveningStages?: string[]) => void
   /** 直近の昼ステージ（新しいものが後ろ、最大2件） */
@@ -62,6 +66,18 @@ export const useGameStore = create<GameState>((set) => ({
       activeBugs: s.activeBugs.map((b) =>
         b.instanceId === instanceId ? { ...b, state: 'captured' as const } : b,
       ),
+    })),
+
+  escapeBug: (instanceId) =>
+    set((s) => ({
+      activeBugs: s.activeBugs.map((b) =>
+        b.instanceId === instanceId ? { ...b, escaped: true, spawnedAt: Date.now() } : b,
+      ),
+    })),
+
+  moveBug: (instanceId, x, y) =>
+    set((s) => ({
+      activeBugs: s.activeBugs.map((b) => (b.instanceId === instanceId ? { ...b, x, y } : b)),
     })),
 
   unlockStage: (stageId) =>

@@ -84,4 +84,6 @@ export type ActiveBug = {
   y: number
   spawnedAt: number
   state: 'idle' | 'captured' | 'despawning'
+  /** 一度よけた虫。次は必ずつかまる */
+  escaped?: boolean
 }
