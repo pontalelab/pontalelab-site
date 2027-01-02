@@ -14,11 +14,13 @@ import { catchChance, nearestTarget } from '../../systems/catchJudge'
 import { processCatch, type ScreenEffect } from '../../systems/captureSystem'
 import { saveGame } from '../../systems/saveSystem'
 import { audioSystem } from '../../systems/audioSystem'
+import { barSlot, BAR_HEIGHT_RATIO } from '../../systems/captureBar'
 import { pickNextStage } from '../../systems/stagePicker'
 import type { ScreenName } from '../../types/screen'
 import { SCREENS } from '../../constants/screens'
 import { CAPTURES_PER_STAGE } from '../../constants/run'
 import { HudButton } from './components/HudButton/HudButton'
+import { SwipeHint } from './components/SwipeHint/SwipeHint'
 import { BottomInfoArea } from './components/BottomInfoArea/BottomInfoArea'
 import styles from './StageScreen.module.css'
 
@@ -28,10 +30,6 @@ const SCREEN_EFFECT_CLASS: Record<ScreenEffect, string> = {
 }
 
 // ── CaptureReveal: field → center → bottom bar ──
-const ICONS_PER_ROW = 5
-const BAR_PADDING_PX = 12
-const BAR_ICON_GAP_PX = 5
-const BAR_HEIGHT_VH = 0.25
 
 interface RevealEntry {
   key: string
@@ -59,6 +57,9 @@ const SWIPE_DOWN_THRESHOLD_PX = 55
 // the JSX `top` styles, or the two will visually drift apart).
 const TEXT_AND_HINT_BLOCK_PX = 76
 const HINT_GAP_PX = 40
+// 名前が出てから、ひと呼吸おいて指を見せる。指が1回なぞり終えたら、虫が自動で下へ飛ぶ
+const HINT_DELAY_MS = 700
+const HINT_CYCLE_MS = 2000
 
 function CaptureReveal({ bugId, bugName, from, size, targetIndex, onComplete }: RevealEntry & { onComplete: () => void }) {
   const imgRef = useRef<HTMLImageElement>(null)
@@ -75,18 +76,12 @@ function CaptureReveal({ bugId, bugName, from, size, targetIndex, onComplete }: 
 
     // Reveal size: 88% of screen width, max 340px
     const revealSize = Math.min(340, Math.floor(window.innerWidth * 0.88))
-    // Bar / icon metrics (must match CSS)
-    const barHeight = window.innerHeight * BAR_HEIGHT_VH
-    const iconSize = Math.floor(
-      (window.innerWidth - BAR_PADDING_PX * 2 - BAR_ICON_GAP_PX * (ICONS_PER_ROW - 1)) / ICONS_PER_ROW
-    )
-    const col = targetIndex % ICONS_PER_ROW
-    const row = Math.floor(targetIndex / ICONS_PER_ROW)
-    const rawTx = BAR_PADDING_PX + col * (iconSize + BAR_ICON_GAP_PX)
-    const rawTy = window.innerHeight - barHeight + 6 + row * (iconSize + BAR_ICON_GAP_PX)
-    const endScale = iconSize / revealSize
-    const tx = rawTx + iconSize / 2 - revealSize / 2
-    const ty = rawTy + iconSize / 2 - revealSize / 2
+    const barHeight = window.innerHeight * BAR_HEIGHT_RATIO
+    // 下の「つかまえた虫」の、置く場所の中心へ
+    const slot = barSlot(targetIndex, window.innerWidth, window.innerHeight)
+    const endScale = slot.size / revealSize
+    const tx = slot.left + slot.size / 2 - revealSize / 2
+    const ty = window.innerHeight - slot.bottom - slot.size / 2 - revealSize / 2
 
     // Center display position
     const sx = from.x - revealSize / 2
@@ -115,7 +110,6 @@ function CaptureReveal({ bugId, bugName, from, size, targetIndex, onComplete }: 
 
     let finished = false
     let holdTimer: ReturnType<typeof setTimeout> | null = null
-    let hintBounce: Animation | null = null
     let tracking = false
     let startX = 0
     let startY = 0
@@ -150,7 +144,6 @@ function CaptureReveal({ bugId, bugName, from, size, targetIndex, onComplete }: 
       if (finished) return
       finished = true
       if (holdTimer) clearTimeout(holdTimer)
-      hintBounce?.cancel()
       hint.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' })
       stopGestureListening()
       bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' })
@@ -172,30 +165,30 @@ function CaptureReveal({ bugId, bugName, from, size, targetIndex, onComplete }: 
       bg.addEventListener('pointerup', onPointerUp)
       bg.addEventListener('pointercancel', onPointerUp)
 
-      hint.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 300, fill: 'forwards' })
-      hintBounce = hint.animate(
-        [{ transform: 'translateY(0)' }, { transform: 'translateY(8px)' }, { transform: 'translateY(0)' }],
-        { duration: 900, delay: 600, easing: 'ease-in-out', iterations: Infinity }
-      )
+      // 指の動きを、見え始めたところから始める
+      for (const a of hint.getAnimations({ subtree: true })) a.currentTime = -HINT_DELAY_MS
+      hint.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: HINT_DELAY_MS, fill: 'forwards' })
 
-      holdTimer = setTimeout(flyToBar, 2000)
+      holdTimer = setTimeout(flyToBar, HINT_DELAY_MS + HINT_CYCLE_MS * 0.9)
     }
 
     return () => {
       phase1.cancel()
       if (holdTimer) clearTimeout(holdTimer)
-      hintBounce?.cancel()
       stopGestureListening()
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const _revealSize = Math.min(340, Math.floor(window.innerWidth * 0.88))
-  const _barHeight = window.innerHeight * BAR_HEIGHT_VH
+  const _barHeight = window.innerHeight * BAR_HEIGHT_RATIO
   const _usableTop = 70
   const _blockHeight = _revealSize + 4 + TEXT_AND_HINT_BLOCK_PX
   const _cy = _usableTop + Math.max(0, (window.innerHeight - _barHeight - _usableTop - _blockHeight) / 2)
   const textTop = _cy + _revealSize + 4
+  // 長い名前でも1行に収める（1文字の幅は、文字の大きさの約1.08倍）
+  const message = `${bugName}はっけん！`
+  const textSize = Math.min(25.6, (window.innerWidth * 0.94) / (message.length * 1.08))
   const hintTop = textTop + HINT_GAP_PX
 
   return (
@@ -225,24 +218,21 @@ function CaptureReveal({ bugId, bugName, from, size, targetIndex, onComplete }: 
           position: 'fixed', top: `${textTop}px`, left: 0, right: 0,
           textAlign: 'center', pointerEvents: 'none',
           zIndex: 500, opacity: 0,
-          color: '#fff', fontSize: '1.6rem', fontWeight: '700',
+          color: '#fff', fontSize: `${textSize}px`, whiteSpace: 'nowrap', fontWeight: '700',
           letterSpacing: '0.08em',
           textShadow: '0 2px 16px rgba(0,0,0,0.8), 0 0 40px rgba(255,255,200,0.3)',
         }}
       >
-        {bugName}はっけん！
+        {message}
       </div>
       <div
         ref={hintRef}
         style={{
           position: 'fixed', top: `${hintTop}px`, left: 0, right: 0,
-          textAlign: 'center', pointerEvents: 'none',
-          zIndex: 500, opacity: 0,
-          color: 'rgba(255,255,255,0.85)', fontSize: '1.6rem',
-          textShadow: '0 2px 10px rgba(0,0,0,0.7)',
+          pointerEvents: 'none', zIndex: 500, opacity: 0,
         }}
       >
-        ⬇
+        <SwipeHint />
       </div>
     </>
   )

@@ -1,0 +1,93 @@
+/* 指先がなぞる道のりを --travel に合わせる */
+.hint {
+  --travel: 74px;
+  --cycle: 2s; /* StageScreen.tsx の HINT_CYCLE_MS と同じ */
+  position: relative;
+  width: 52px;
+  height: 130px;
+  margin: 0 auto;
+}
+
+/* なぞった跡の光 */
+.trail {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 14px;
+  height: calc(var(--travel) + 8px);
+  margin-left: -7px;
+  border-radius: 7px;
+  background: linear-gradient(to bottom, rgba(255, 240, 180, 0), rgba(255, 240, 180, 0.85));
+  transform-origin: 50% 0;
+  animation: swipe-trail var(--cycle) infinite;
+}
+
+.finger {
+  position: absolute;
+  inset: 0;
+  animation: swipe-finger var(--cycle) infinite;
+}
+
+.hand {
+  position: absolute;
+  /* 指先を中心線に合わせる */
+  left: 7px;
+  top: 2px;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+  transform-origin: 36% 6%;
+  animation: swipe-press var(--cycle) infinite;
+}
+
+/* ふれた所に広がる輪 */
+.ripple {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 240, 180, 0.95);
+  animation: swipe-ripple var(--cycle) infinite;
+}
+
+/* ふれる → 下へなぞる → はなす */
+@keyframes swipe-finger {
+  0% { transform: translateY(-6px); opacity: 0; }
+  12%, 22% { transform: translateY(0); opacity: 1; }
+  22% { animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
+  72% { transform: translateY(var(--travel)); opacity: 1; }
+  90%, 100% { transform: translateY(var(--travel)); opacity: 0; }
+}
+
+@keyframes swipe-press {
+  0%, 10% { transform: rotate(-10deg) scale(1.14); }
+  22%, 70% { transform: rotate(-10deg) scale(1); }
+  88%, 100% { transform: rotate(-10deg) scale(1.14); }
+}
+
+@keyframes swipe-ripple {
+  0%, 14% { transform: scale(0.3); opacity: 0; }
+  20% { transform: scale(0.45); opacity: 1; }
+  46%, 100% { transform: scale(1.25); opacity: 0; }
+}
+
+@keyframes swipe-trail {
+  0%, 22% { transform: scaleY(0); opacity: 0.9; animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
+  72% { transform: scaleY(1); opacity: 0.9; }
+  90%, 100% { transform: scaleY(1); opacity: 0; }
+}
+
+/* 動きを減らす設定では、なぞり終わりの形で止めて見せる */
+@media (prefers-reduced-motion: reduce) {
+  .trail,
+  .finger,
+  .hand,
+  .ripple {
+    animation: none;
+  }
+
+  .finger { transform: translateY(var(--travel)); }
+  .hand { transform: rotate(-10deg); }
+  .ripple { display: none; }
+}
