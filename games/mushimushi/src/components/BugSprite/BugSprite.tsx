@@ -160,8 +160,10 @@ export const BugSprite = memo(function BugSprite({ bug, onCapture, onCaptureComp
       ref={buttonRef}
       className={`${styles.bug} ${movementClass} ${isCapturing ? styles.capturing : ''} ${isDespawning ? styles.despawning : ''}`}
       style={inlineStyle}
-      onClick={handleTap}
-      onTouchStart={(e) => { e.preventDefault(); handleTap() }}
+      // 指やマウスは、ふれた瞬間だけを使う。スマホでは後から届く click が、そばの別の虫に当たることがある
+      onPointerDown={(e) => { if (e.button === 0) handleTap() }}
+      // キーボードなどの操作（detail が 0）
+      onClick={(e) => { if (e.detail === 0) handleTap() }}
       onAnimationEnd={handleAnimationEnd}
       aria-label={master.name}
       data-idle={bug.state === 'idle' || undefined}
