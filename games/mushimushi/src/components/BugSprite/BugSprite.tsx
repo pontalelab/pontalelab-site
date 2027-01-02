@@ -9,6 +9,7 @@ import { bugAreas } from '../../systems/spawnSystem'
 import { HIT_AREAS } from '../../data/bugs/hitAreas'
 import { stageMap } from '../../data/stages'
 import { useGameStore } from '../../stores/gameStore'
+import { clipToView } from '../../systems/lookAround'
 import { lookView } from '../../systems/lookView'
 import { FLYER_LIFE_MS } from '../../constants/look'
 import { DODGE_DELAY_MS, DODGE_MS } from '../../constants/catch'
@@ -235,7 +236,10 @@ export const BugSprite = memo(function BugSprite({ bug, onCapture, onCaptureComp
       dy = to.y - now.y
     } else {
       const px = (v: number, full: number) => (v / 100) * full
-      const areas = bugAreas(bug.bugId, stage).map((a) => ({
+      // 見えない所へ跳んで見失わないように、今見えている範囲の中でよける
+      const all = bugAreas(bug.bugId, stage)
+      const inView = clipToView(all, (box.xMin / width) * 100, (box.xMax / width) * 100)
+      const areas = (inView.length ? inView : all).map((a) => ({
         xMin: px(a.xMin, width), xMax: px(a.xMax, width), yMin: px(a.yMin, height), yMax: px(a.yMax, height),
       }))
       const others = useGameStore.getState().activeBugs
